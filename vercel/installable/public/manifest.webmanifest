@@ -1,0 +1,31 @@
+{
+  "background_color": "#faf6f1",
+  "description": "POS COFFEE loyalty \u2014 one shop, every phone. 1 stamp per Rp 40,000, redeem at 10 stamps.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "POS COFFEE \u2014 Loyalty",
+  "orientation": "portrait",
+  "scope": "/",
+  "short_name": "POS COFFEE",
+  "start_url": "/",
+  "theme_color": "#6f4e37"
+}
