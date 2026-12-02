@@ -1,0 +1,14 @@
+# Shared shop data service — the ONE shop store both apps use.
+# Deploy first, then point both apps at this service's URL with SHOP_API_URL.
+services:
+  - type: web
+    name: pos-coffee-shop-api
+    env: node
+    plan: free
+    rootDir: shop-api
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: "node server.js"
+    envVars:
+      - key: PORT
+        value: 10000
+    healthCheckPath: /health

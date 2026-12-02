@@ -1,0 +1,13 @@
+{
+  "name": "pos-coffee-shop-api",
+  "version": "1.0.0",
+  "description": "Shared shop data service for the POS COFFEE loyalty apps (Installable + Owner). One shop store, no Muse, no sign-in.",
+  "main": "server.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
