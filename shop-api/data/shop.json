@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "shopName": "POS COFFEE",
+    "stampValue": 40000,
+    "redeemAt": 10,
+    "ownerCode": "666666",
+    "cashierPin": null,
+    "cashierPinSet": false
+  },
+  "members": [],
+  "receipts": [],
+  "redemptions": [],
+  "expenses": [],
+  "activity": [],
+  "counters": {
+    "member": 0,
+    "receipt": 0,
+    "redemption": 0,
+    "expense": 0,
+    "activity": 0
+  }
+}
