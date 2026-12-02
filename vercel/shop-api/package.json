@@ -1,0 +1,1 @@
+{"description":"Shared shop data service for the POS COFFEE loyalty apps (Installable + Owner) — Vercel serverless version. One shop store, no Muse, no sign-in.","engines":{"node":">=18"},"license":"MIT","name":"pos-coffee-shop-api","version":"1.0.0"}
