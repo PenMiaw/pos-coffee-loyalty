@@ -1,0 +1,1 @@
+{"description":"POS COFFEE loyalty — Installable app (separate app, own link) — Vercel serverless version. Member + Cashier only. Same design and same shop data as the Owner app.","engines":{"node":">=18"},"license":"MIT","name":"pos-coffee-loyalty-installable","version":"1.0.0"}
