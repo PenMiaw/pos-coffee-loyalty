@@ -1,0 +1,44 @@
+# POS COFFEE loyalty — 2 separate apps + 1 shared shop data service.
+# Deploy order: the shop-api FIRST, then the two apps (they point at it
+# with SHOP_API_URL). All three are free-tier web services.
+#   App 1 Installable: https://pos-coffee-loyalty-installable.onrender.com
+#   App 2 Owner:       https://pos-coffee-loyalty-owner.onrender.com
+#   Shared shop data:  https://pos-coffee-shop-api.onrender.com (API only)
+services:
+  - type: web
+    name: pos-coffee-shop-api
+    env: node
+    plan: free
+    rootDir: shop-api
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: "node server.js"
+    envVars:
+      - key: PORT
+        value: 10000
+    healthCheckPath: /health
+  - type: web
+    name: pos-coffee-loyalty-installable
+    env: node
+    plan: free
+    rootDir: apps/installable
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: "node server.js"
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: SHOP_API_URL
+        value: https://pos-coffee-shop-api.onrender.com
+    healthCheckPath: /
+  - type: web
+    name: pos-coffee-loyalty-owner
+    env: node
+    plan: free
+    rootDir: apps/owner
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: "node server.js"
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: SHOP_API_URL
+        value: https://pos-coffee-shop-api.onrender.com
+    healthCheckPath: /
