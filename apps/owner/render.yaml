@@ -1,0 +1,17 @@
+# POS COFFEE — Owner app (separate app, own link).
+# Deploy AFTER the shop-api service, and set SHOP_API_URL to the
+# shop-api service's public URL (e.g. https://pos-coffee-shop-api.onrender.com).
+services:
+  - type: web
+    name: pos-coffee-loyalty-owner
+    env: node
+    plan: free
+    rootDir: apps/owner
+    buildCommand: "npm install --omit=dev || true"
+    startCommand: "node server.js"
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: SHOP_API_URL
+        value: https://pos-coffee-shop-api.onrender.com
+    healthCheckPath: /
