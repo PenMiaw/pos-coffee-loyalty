@@ -30,7 +30,7 @@ function freshState() {
   return {
     settings: { shopName: 'POS COFFEE', stampValue: STAMP_VALUE, redeemAt: REDEEM_AT,
                 ownerCode: DEFAULT_OWNER_CODE, cashierPin: null, cashierPinSet: false },
-    members: [],        // {id, name, phone, joinedAt, mealStamps, bevStamps}
+    members: [],        // {id, name, pin (4-6 digits, never sent to clients), joinedAt, mealStamps, bevStamps}
     receipts: [],       // {id, nota, memberId, total, passType, stamps, claimed, createdAt}
     redemptions: [],    // {id, memberId, passType, createdAt}
     expenses: [],       // {id, label, amount, createdAt}

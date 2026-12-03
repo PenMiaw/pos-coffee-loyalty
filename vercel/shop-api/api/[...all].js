@@ -5,7 +5,9 @@
 // redeem only after 10 stamps, member picks Meal/Beverage when claiming,
 // no savings, no TRX-0000, secret reset (PIN-gated, type RESET), owner-only
 // powers (cashier PIN, set stamps 0-10, expenses/profit, delete receipt
-// with claim reversal). Member registration is KEPT.
+// with claim reversal). Member registration is KEPT — new members sign up
+// with Name + PIN (4-6 digits) and sign in with name/ID + PIN; the member
+// PIN is stored server-side and never sent to any client.
 // Data lives in api/_store.js: Vercel KV when attached, in-memory otherwise
 // (see _store.js — the in-memory fallback does NOT persist across cold starts).
 
@@ -19,6 +21,8 @@ let db = null; // the shop state for this request (loaded from the store)
 const nextId = (kind, prefix) => { db.counters[kind] += 1; return prefix + String(db.counters[kind]).padStart(6, '0'); };
 function log(text) { db.activity.unshift({ id: nextId('activity', 'ACT-'), text, createdAt: nowISO() }); }
 function memberById(id) { return db.members.find(m => m.id === id); }
+// Public member shape — the member PIN is NEVER sent to any client.
+function pub(m) { if (!m) return m; const { pin, ...rest } = m; return rest; }
 
 function send(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -78,31 +82,46 @@ module.exports = async (req, res) => {
       if (q) members = members.filter(x => x.name.toLowerCase().includes(q) || x.id.toLowerCase().includes(q) || (x.phone || '').includes(q));
       const sort = url.searchParams.get('sort') || 'newest';
       const byDate = (a, b) => sort === 'oldest' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt);
-      return send(res, 200, { ok: true, members,
+      return send(res, 200, { ok: true, members: members.map(pub),
         receipts: db.receipts.slice().sort(byDate),
         redemptions: db.redemptions.slice().sort(byDate),
         activity: db.activity.slice(0, 100),
         settings: { shopName: db.settings.shopName, stampValue: db.settings.stampValue, redeemAt: db.settings.redeemAt } });
     }
 
-    // --- Member registration (KEPT — new members must be able to sign up) ---
+    // --- Member registration WITH PIN (new member signs up with Name + PIN 4–6 digits) ---
     if (m === 'POST' && p === '/api/members/register') {
       const b = await readBody(req);
       const name = String(b.name || '').trim();
       if (!name) return send(res, 400, { ok: false, error: 'Name is required.' });
-      const member = { id: nextId('member', 'POS-'), name, phone: String(b.phone || '').trim(),
+      if (!/^\d{4,6}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–6 digits.' });
+      const member = { id: nextId('member', 'POS-'), name, pin: String(b.pin),
         joinedAt: nowISO(), mealStamps: 0, bevStamps: 0 };
       db.members.push(member);
       log(`${name} (${member.id}) registered.`);
       await store.save(db);
-      return send(res, 200, { ok: true, member });
+      return send(res, 200, { ok: true, member: pub(member) });
+    }
+    // --- Member sign-in: name or member ID + PIN (returning members) ---
+    if (m === 'POST' && p === '/api/members/login') {
+      const b = await readBody(req);
+      const q = String(b.query || '').trim();
+      const pin = String(b.pin || '');
+      const member = /^POS-/i.test(q)
+        ? memberById(q.toUpperCase())
+        : db.members.find(x => x.name.toLowerCase() === q.toLowerCase());
+      if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
+      if (member.pin !== pin) return send(res, 403, { ok: false, error: 'Wrong PIN.' });
+      return send(res, 200, { ok: true, member: pub(member),
+        receipts: db.receipts.filter(r => r.memberId === member.id),
+        redemptions: db.redemptions.filter(r => r.memberId === member.id) });
     }
     // Member lookup by id / name / phone (also used by barcode scan)
     if (m === 'GET' && p.startsWith('/api/members/')) {
       const id = decodeURIComponent(p.split('/')[3] || '');
       const member = memberById(id);
       if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
-      return send(res, 200, { ok: true, member,
+      return send(res, 200, { ok: true, member: pub(member),
         receipts: db.receipts.filter(r => r.memberId === id),
         redemptions: db.redemptions.filter(r => r.memberId === id) });
     }
@@ -138,7 +157,7 @@ module.exports = async (req, res) => {
       const leftover = receipt.total - stamps * db.settings.stampValue;
       log(`${member.name} claimed ${receipt.id} (${fmtRp(receipt.total)}) as ${passType}: +${stamps} stamp${stamps === 1 ? '' : 's'}${leftover ? `, ${fmtRp(leftover)} leftover does not carry over` : ''}.`);
       await store.save(db);
-      return send(res, 200, { ok: true, receipt, member, stamps, leftover,
+      return send(res, 200, { ok: true, receipt, member: pub(member), stamps, leftover,
         warnWaste: stamps === 0 });
     }
     // --- Redeem: only after 10 stamps on that pass ---
@@ -155,7 +174,7 @@ module.exports = async (req, res) => {
       db.redemptions.unshift(red);
       log(`${member.name} redeemed a free ${passType} (10 stamps).`);
       await store.save(db);
-      return send(res, 200, { ok: true, redemption: red, member });
+      return send(res, 200, { ok: true, redemption: red, member: pub(member) });
     }
     // --- Cashier Daily / Monthly selling ---
     if (m === 'GET' && p === '/api/sales') {
@@ -213,7 +232,7 @@ module.exports = async (req, res) => {
       if (b.passType === 'meal') member.mealStamps = n; else if (b.passType === 'beverage') member.bevStamps = n;
       else return send(res, 400, { ok: false, error: 'Choose Meal or Beverage.' });
       log(`${member.name}'s ${b.passType} stamps were set to ${n}.`); await store.save(db);
-      return send(res, 200, { ok: true, member });
+      return send(res, 200, { ok: true, member: pub(member) });
     }
     if (m === 'POST' && p === '/api/owner/expenses') {
       const b = await readBody(req);
