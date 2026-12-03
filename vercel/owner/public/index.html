@@ -19,7 +19,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 .topbar{display:flex;align-items:center;justify-content:space-between}
 .circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#2e2e2e;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
-.avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #222;background:#fff}
+.logo{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #222;background:#fff}
 .menuwrap{position:relative}
 .menulist{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px;z-index:30;overflow:hidden}
 .menulist.left{left:0}
@@ -84,11 +84,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         <button id="nav-owner" onclick="goView('owner')" data-i18n="tabOwner">Owner</button>
       </div>
     </div>
-    <img class="avatar" src="/bubu-avatar.png" alt="Bubu">
+    <img class="logo" src="/icon-192.png" alt="POS COFFEE">
     <div class="menuwrap">
       <button class="circlebtn" onclick="toggleMenu(event,'moreList')" aria-label="More">•••</button>
       <div class="menulist right hidden" id="moreList">
-        <button onclick="menuReset()" data-i18n="resetApp">Reset app</button>
         <button onclick="menuAbout()" data-i18n="aboutApp">About</button>
       </div>
     </div>
@@ -143,17 +142,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <div class="err" id="s-err"></div>
       <button class="linklike" onclick="toggleSignin(false)" data-i18n="newHere">New here? Register.</button>
     </div>
-    <div class="card">
+    <div class="card hidden" id="my-card">
       <h2 data-i18n="memberTitle">My Loyalty Card</h2>
-      <p class="muted" data-i18n="memberHint">Register once, or find your card by name, member ID or barcode.</p>
-      <div class="row">
-        <input id="m-search" data-i18n-ph="searchPh" placeholder="Name or member ID (e.g. POS-000001)">
-        <button class="ghost" style="flex:0 0 auto" onclick="findMember()" data-i18n="findBtn">Find</button>
-        <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('m-search')">📷 Scan</button>
-      </div>
-      <video id="m-video" class="hidden" playsinline></video>
-      <div class="err" id="m-err"></div>
       <div id="member-card"></div>
+      <button class="linklike" onclick="signOutMember()" data-i18n="signOutBtn">Sign out</button>
     </div>
   </section>
 
@@ -196,7 +188,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         <div class="row">
           <input id="c-find" data-i18n-ph="searchPh" placeholder="Name or member ID">
           <button class="ghost" style="flex:0 0 auto" onclick="cashierFindList()" data-i18n="findBtn">Find</button>
+          <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('c-find')">📷 Scan</button>
         </div>
+        <video id="c-find-video" class="hidden" playsinline></video>
         <div id="c-find-result"></div>
       </div>
       <div class="card">
@@ -284,7 +278,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 // This app is only for the shop owner. It sets window.APP_MODE in its
 // own config.js and talks to the SAME shared shop data service as the
 // shop's other app. The design (this file) matches the Spaces loyalty
-// app: top bar with Bubu avatar, POS COFFEE title, Language + Theme
+// app: top bar with POS logo, POS COFFEE title, Language + Theme
 // dropdowns. The Owner desk is reached ONLY through the ≡ menu and
 // opens straight on the owner code entry.
 const APP_MODE = (window.APP_MODE === 'install' || window.APP_MODE === 'owner') ? window.APP_MODE
@@ -342,7 +336,7 @@ const T = {
     nameLbl:'Name',registerBtn:'Register me',createCard:'Create my card',
     memberPinLbl:'PIN (4–6 digits)',signInTitle:'Sign in',
     signInHint:'Use your name or member ID and your PIN.',nameOrIdLbl:'Name or member ID',
-    signInBtn:'Sign in',alreadyHave:'Already have a card? Sign in.',newHere:'New here? Register.',
+    signInBtn:'Sign in',alreadyHave:'Already have a card? Sign in.',newHere:'New here? Register.',signOutBtn:'Sign out',
     pinWrong:'Wrong PIN.',pinRequired:'PIN must be 4–6 digits.',
     heroSub:'One card. Every full Rp 40,000 in one receipt earns 1 stamp.',
     languageLbl:'Language',themeLbl:'Theme',resetApp:'Reset app',aboutApp:'About',
@@ -363,7 +357,7 @@ const T = {
     nameLbl:'Nama',registerBtn:'Daftarkan saya',createCard:'Buat kartu saya',
     memberPinLbl:'PIN (4–6 digit)',signInTitle:'Masuk',
     signInHint:'Gunakan nama atau ID member dan PIN Anda.',nameOrIdLbl:'Nama atau ID member',
-    signInBtn:'Masuk',alreadyHave:'Sudah punya kartu? Masuk.',newHere:'Baru di sini? Daftar.',
+    signInBtn:'Masuk',alreadyHave:'Sudah punya kartu? Masuk.',newHere:'Baru di sini? Daftar.',signOutBtn:'Keluar',
     pinWrong:'PIN salah.',pinRequired:'PIN harus 4–6 digit.',
     heroSub:'Satu kartu. Setiap kelipatan Rp 40.000 dalam satu nota dapat 1 stempel.',
     languageLbl:'Bahasa',themeLbl:'Tema',resetApp:'Reset aplikasi',aboutApp:'Tentang',
@@ -384,7 +378,7 @@ const T = {
     nameLbl:'姓名 Xìngmíng',registerBtn:'为我注册 Wèi wǒ zhùcè',createCard:'创建我的卡 Chuàngjiàn wǒ de kǎ',
     memberPinLbl:'密码 (4–6 位数字) Mìmǎ (4–6 wèi shùzì)',signInTitle:'登录 Dēnglù',
     signInHint:'用姓名或会员号和密码登录。Yòng xìngmíng huò huìyuán hào hé mìmǎ dēnglù.',nameOrIdLbl:'姓名或会员号 Xìngmíng huò huìyuán hào',
-    signInBtn:'登录 Dēnglù',alreadyHave:'已经有卡了？登录。Yǐjīng yǒu kǎ le? Dēnglù.',newHere:'新来的？注册。Xīn lái de? Zhùcè.',
+    signInBtn:'登录 Dēnglù',alreadyHave:'已经有卡了？登录。Yǐjīng yǒu kǎ le? Dēnglù.',newHere:'新来的？注册。Xīn lái de? Zhùcè.',signOutBtn:'退出 Tuìchū',
     pinWrong:'密码错误。Mìmǎ cuòwù.',pinRequired:'密码必须是 4–6 位数字。Mìmǎ bìxū shì 4–6 wèi shùzì.',
     heroSub:'一张卡。每张收据每满 Rp 40,000 得 1 个印章。Yì zhāng kǎ. Měi zhāng shōujù měi mǎn Rp 40,000 dé 1 gè yìnzhāng.',
     languageLbl:'语言 Yǔyán',themeLbl:'主题 Zhǔtí',resetApp:'重置应用 Chóngzhì yìngyòng',aboutApp:'关于 Guānyú',
@@ -405,7 +399,7 @@ const T = {
     nameLbl:'Miâ 名',registerBtn:'Kā góa chù-chheh 幫我註冊',createCard:'Chò góa ê khah 做我的卡',
     memberPinLbl:'Bi̍t-bé (4–6 ê sò͘-jī) 密碼 (4–6 個數字)',signInTitle:'Ji̍p-lâi 登入',
     signInHint:'Iōng miâ ia̍h hōe-oân hō kap bi̍t-bé ji̍p-lâi. 用姓名或會員號和密碼登入。',nameOrIdLbl:'Miâ ia̍h hōe-oân hō 姓名或會員號',
-    signInBtn:'Ji̍p-lâi 登入',alreadyHave:'Í-keng ū khah? Ji̍p-lâi. 已經有卡？登入。',newHere:'Sin lâi--ê? Chù-chheh. 新來的？註冊。',
+    signInBtn:'Ji̍p-lâi 登入',alreadyHave:'Í-keng ū khah? Ji̍p-lâi. 已經有卡？登入。',newHere:'Sin lâi--ê? Chù-chheh. 新來的？註冊。',signOutBtn:'Chhut-khì 出去',
     pinWrong:'Bi̍t-bé m̄-tio̍h. 密碼不對。',pinRequired:'Bi̍t-bé tio̍h 4–6 ê sò͘-jī. 密碼要 4–6 個數字。',
     heroSub:'Chi̍t-tiuⁿ khah. Múi-tiuⁿ siu-kù múi móa Rp 40,000 tit 1 ê ìn-chiong. 一張卡。每張收據每滿 Rp 40,000 得 1 個印章。',
     languageLbl:'Gí-giân 語言',themeLbl:'Chú-tê 主題',resetApp:'Tiông-tì èng-iōng 重置應用',aboutApp:'Koan-î 關於',
@@ -441,7 +435,6 @@ function toggleMenu(e, id){
 }
 function closeMenus(){ ['navList','moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
 document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
-function menuReset(){ closeMenus(); goView('cashier'); showReset(); }
 function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nOne card. Every full Rp 40,000 in one receipt earns 1 stamp. Redeem at 10 stamps.\nOne shop, every phone.'); }
 
 // ---------- api ----------
@@ -475,6 +468,19 @@ function toggleSignin(show){
   document.getElementById('signin-card').classList.toggle('hidden', !show);
   document.getElementById('s-err').textContent = '';
 }
+// Member's own card only appears after register / sign-in — never before.
+function showMyCard(){
+  document.getElementById('register-card').classList.add('hidden');
+  document.getElementById('signin-card').classList.add('hidden');
+  document.getElementById('my-card').classList.remove('hidden');
+}
+function signOutMember(){
+  currentMember = null;
+  document.getElementById('member-card').innerHTML = '';
+  document.getElementById('my-card').classList.add('hidden');
+  document.getElementById('signin-card').classList.add('hidden');
+  document.getElementById('register-card').classList.remove('hidden');
+}
 
 // ---------- member ----------
 let currentMember = null;
@@ -488,7 +494,7 @@ async function registerMember(){
     const j = await api('/api/members/register', { method:'POST', body: JSON.stringify({ name, pin }) });
     ok.textContent = 'Welcome, ' + j.member.name + '! Your member ID is ' + j.member.id;
     document.getElementById('r-name').value = ''; document.getElementById('r-pin').value = '';
-    currentMember = j.member; renderMemberCard(j.member);
+    currentMember = j.member; renderMemberCard(j.member); showMyCard();
   } catch(e){ err.textContent = e.message; }
 }
 async function signInMember(){
@@ -499,18 +505,7 @@ async function signInMember(){
   try {
     const j = await api('/api/members/login', { method:'POST', body: JSON.stringify({ query, pin }) });
     currentMember = j.member; renderMemberCard(j.member, j.receipts, j.redemptions);
-    toggleSignin(false);
-  } catch(e){ err.textContent = e.message; }
-}
-async function findMember(){
-  const q = document.getElementById('m-search').value.trim();
-  const err = document.getElementById('m-err'); err.textContent = '';
-  if (!q) return;
-  try {
-    if (/^POS-/i.test(q)) { const j = await api('/api/members/' + encodeURIComponent(q.toUpperCase())); currentMember = j.member; renderMemberCard(j.member, j.receipts, j.redemptions); }
-    else { const s = await api('/api/state?search=' + encodeURIComponent(q));
-      if (!s.members.length) throw new Error(t('noMember'));
-      currentMember = s.members[0]; const j = await api('/api/members/' + currentMember.id); renderMemberCard(j.member, j.receipts, j.redemptions); }
+    showMyCard();
   } catch(e){ err.textContent = e.message; }
 }
 function dots(n){ let h = ''; for (let i=0;i<10;i++) h += `<span class="dot ${i<n?'full':''}">${i<n?'✓':i+1}</span>`; return `<div class="dots">${h}</div>`; }
@@ -692,7 +687,7 @@ async function deleteReceipt(id){
 // ---------- barcode scan ----------
 let scanStream = null;
 async function scanBarcode(targetInputId){
-  const videoId = targetInputId === 'm-search' ? 'm-video' : 'c-video';
+  const videoId = targetInputId === 'c-find' ? 'c-find-video' : 'c-video';
   const video = document.getElementById(videoId);
   if (!('BarcodeDetector' in window)) { alert('Camera scan not supported on this phone — type the member ID instead.'); return; }
   try {
@@ -703,7 +698,7 @@ async function scanBarcode(targetInputId){
       if (!scanStream) return;
       try { const codes = await detector.detect(video);
         if (codes.length) { stopScan(videoId); document.getElementById(targetInputId).value = codes[0].rawValue;
-          if (targetInputId === 'm-search') findMember(); else findCashierMember(); return; }
+          if (targetInputId === 'c-find') cashierFindList(); else findCashierMember(); return; }
       } catch(e){}
       requestAnimationFrame(tick);
     };
