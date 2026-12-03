@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>POS COFFEE — Loyalty</title>
-<meta name="theme-color" content="#6f4e37">
+<meta name="theme-color" content="#4a2c17">
 <link rel="manifest" href="/manifest.webmanifest">
 <script src="/config.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,28 +13,35 @@
 <meta name="apple-mobile-web-app-title" content="POS COFFEE">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-:root{--bg:#faf6f1;--card:#fff;--ink:#2b2118;--muted:#8a7a6b;--line:#e8ddd2;--brand:#6f4e37;--brand2:#a9805b;--green:#2e7d32;--red:#c62828;--gold:#b8860b}
+:root{--bg:#f8f3ea;--card:#fffdf8;--ink:#2b2118;--muted:#8a7a6b;--line:#e8ddd2;--brand:#4a2c17;--brand2:#a9805b;--green:#2e7d32;--red:#c62828;--gold:#b8860b}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-body.dark{--bg:#1d1712;--card:#2a211a;--ink:#f3e9dd;--muted:#b39d8a;--line:#453729;--brand:#c9a06c;--brand2:#a9805b}
-header{position:sticky;top:0;background:var(--brand);color:#fff;padding:12px 16px;z-index:5}
-header h1{margin:0;font-size:19px}
-header p{margin:2px 0 0;font-size:12px;opacity:.85}
-.topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:4;flex-wrap:wrap}
-.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 10px;font-size:13px;cursor:pointer}
-.logo{width:30px;height:30px;vertical-align:-8px;border-radius:8px;margin-right:2px}
-.langmenu,.navmenu{position:relative}
-.langlist,.navlist{position:absolute;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.14);min-width:190px;z-index:20;overflow:hidden}
-.langlist button,.navlist button{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);padding:11px 12px;font-size:14px;cursor:pointer}
-.langlist button:hover,.navlist button:hover{background:var(--bg)}
-.langlist button.on,.navlist button.on{font-weight:700;color:var(--brand)}
-main{padding:0 12px 60px;max-width:720px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.card h2{margin:0 0 8px;font-size:16px}
-.card h3{margin:12px 0 6px;font-size:14px}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink)}
-button.primary{width:100%;padding:13px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between}
+.circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#2e2e2e;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
+.avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #222;background:#fff}
+.menuwrap{position:relative}
+.menulist{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px;z-index:30;overflow:hidden}
+.menulist.left{left:0}
+.menulist.right{right:0}
+.menulist button{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);padding:12px 14px;font-size:15px;cursor:pointer}
+.menulist button:hover{background:var(--bg)}
+.menulist button.on{font-weight:700;color:var(--brand)}
+.hero{margin:28px 0 20px}
+.hero h1{margin:0;font-size:36px;font-weight:800;letter-spacing:.5px}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+.controls{display:flex;gap:20px;margin:4px 0 20px;flex-wrap:wrap}
+.ctl label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.ctl select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7a6b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:11px 36px 11px 14px;font-size:15px;color:var(--ink);cursor:pointer;min-width:150px}
+.viewtoggle{display:flex;gap:12px;margin:0 0 18px}
+.viewtoggle button{flex:1;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
+.viewtoggle button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:21px;font-weight:700}
+.card h3{margin:14px 0 6px;font-size:15px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 5px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink)}
+button.primary{width:100%;padding:15px;border:none;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
 button.primary:disabled{background:#b9a99a;cursor:not-allowed}
 button.ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 button.danger{border-color:var(--red);color:var(--red)}
@@ -42,6 +49,7 @@ button.danger{border-color:var(--red);color:var(--red)}
 .row>*{flex:1}
 .muted{color:var(--muted);font-size:13px}
 .small{font-size:12px}
+.linklike{background:none;border:none;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;padding:0;margin-top:16px}
 .dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--brand2);display:flex;align-items:center;justify-content:center;font-size:11px}
 .dot.full{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -66,24 +74,74 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><h1><img class="logo" src="/icon-192.png" alt="POS COFFEE logo"> POS COFFEE</h1><p id="hdr-sub">Loyalty — one shop, every phone</p></header>
-<div class="topbar">
-  <div class="langmenu">
-    <button class="chipbtn" id="langBtn" onclick="toggleLangMenu(event)">🇬🇧 ENG ▾</button>
-    <div class="langlist hidden" id="langList"></div>
-  </div>
-  <div class="navmenu">
-    <button class="chipbtn" id="navBtn" onclick="toggleNavMenu(event)">☰ Menu</button>
-    <div class="navlist hidden" id="navList">
-      <button id="nav-member" onclick="goView('member')" data-i18n="tabMember">Member</button>
-      <button id="nav-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
+<div class="wrap">
+  <div class="topbar">
+    <div class="menuwrap">
+      <button class="circlebtn" onclick="toggleMenu(event,'navList')" aria-label="Menu">☰</button>
+      <div class="menulist left hidden" id="navList">
+        <button id="nav-member" onclick="goView('member')" data-i18n="tabMember">Member</button>
+        <button id="nav-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
+      </div>
+    </div>
+    <img class="avatar" src="/bubu-avatar.png" alt="Bubu">
+    <div class="menuwrap">
+      <button class="circlebtn" onclick="toggleMenu(event,'moreList')" aria-label="More">•••</button>
+      <div class="menulist right hidden" id="moreList">
+        <button onclick="menuReset()" data-i18n="resetApp">Reset app</button>
+        <button onclick="menuAbout()" data-i18n="aboutApp">About</button>
+      </div>
     </div>
   </div>
-  <button class="chipbtn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
-</div>
-<main>
+
+  <div class="hero">
+    <h1>POS COFFEE</h1>
+    <p data-i18n="heroSub">One card. Every full Rp 40,000 in one receipt earns 1 stamp.</p>
+  </div>
+
+  <div class="controls">
+    <div class="ctl">
+      <label data-i18n="languageLbl">Language</label>
+      <select id="langSel" onchange="setLang(this.value)">
+        <option value="en">🇬🇧 ENG</option>
+        <option value="id">🇮🇩 IND</option>
+        <option value="zh">🇨🇳 ZH</option>
+        <option value="hok">🇹🇼 HOK</option>
+      </select>
+    </div>
+    <div class="ctl">
+      <label data-i18n="themeLbl">Theme</label>
+      <select id="themeSel" onchange="setTheme(this.value)"></select>
+    </div>
+  </div>
+
+  <div class="viewtoggle">
+    <button id="vt-member" class="on" onclick="goView('member')" data-i18n="tabMember">Member</button>
+    <button id="vt-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
+  </div>
+
   <!-- ============ MEMBER ============ -->
   <section id="view-member">
+    <div class="card" id="register-card">
+      <h2 data-i18n="registerTitle">Register</h2>
+      <label data-i18n="nameLbl">Name</label>
+      <input id="r-name" placeholder="name">
+      <label data-i18n="memberPinLbl">PIN (4–6 digits)</label>
+      <input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+      <button class="primary" onclick="registerMember()" data-i18n="createCard">Create my card</button>
+      <div class="okmsg" id="r-ok"></div><div class="err" id="r-err"></div>
+      <button class="linklike" onclick="toggleSignin(true)" data-i18n="alreadyHave">Already have a card? Sign in.</button>
+    </div>
+    <div class="card hidden" id="signin-card">
+      <h2 data-i18n="signInTitle">Sign in</h2>
+      <p class="muted" data-i18n="signInHint">Use your name or member ID and your PIN.</p>
+      <label data-i18n="nameOrIdLbl">Name or member ID</label>
+      <input id="s-name" placeholder="name">
+      <label data-i18n="memberPinLbl">PIN (4–6 digits)</label>
+      <input id="s-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+      <button class="primary" onclick="signInMember()" data-i18n="signInBtn">Sign in</button>
+      <div class="err" id="s-err"></div>
+      <button class="linklike" onclick="toggleSignin(false)" data-i18n="newHere">New here? Register.</button>
+    </div>
     <div class="card">
       <h2 data-i18n="memberTitle">My Loyalty Card</h2>
       <p class="muted" data-i18n="memberHint">Register once, or find your card by name, member ID or barcode.</p>
@@ -95,15 +153,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <video id="m-video" class="hidden" playsinline></video>
       <div class="err" id="m-err"></div>
       <div id="member-card"></div>
-    </div>
-    <div class="card">
-      <h2 data-i18n="registerTitle">Register — new member</h2>
-      <label data-i18n="nameLbl">Name</label>
-      <input id="r-name" placeholder="name">
-      <label data-i18n="phoneLbl">Phone (optional)</label>
-      <input id="r-phone" inputmode="tel" placeholder="08xxxxxxxxxx">
-      <button class="primary" onclick="registerMember()" data-i18n="registerBtn">Register me</button>
-      <div class="okmsg" id="r-ok"></div><div class="err" id="r-err"></div>
     </div>
   </section>
 
@@ -227,14 +276,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
       <button class="ghost" onclick="exitOwner()" data-i18n="exitBtn">Exit desk</button>
     </div>
   </section>
-</main>
-<footer>POS COFFEE • 1 stamp per Rp 40,000 • Redeem at 10 stamps</footer>
+  <footer>POS COFFEE • 1 stamp per Rp 40,000 • Redeem at 10 stamps</footer>
+</div>
 <script>
 // ---------- Installable app (Member + Cashier only, PWA) ----------
 // This app is given to customers. It has no Owner section and no reference
 // to any other app. It sets window.APP_MODE in its own config.js and
 // talks to the SAME shared shop data service as the shop's other app.
-// The design (this file) is shared — nothing about the look changes.
+// The design (this file) matches the Spaces loyalty app: top bar with
+// Bubu avatar, POS COFFEE title, Language + Theme dropdowns.
 const APP_MODE = (window.APP_MODE === 'install' || window.APP_MODE === 'owner') ? window.APP_MODE
   : (location.pathname.replace(/\/+$/, '') === '/install'
   || new URLSearchParams(location.search).get('app') === 'install') ? 'install' : 'owner';
@@ -248,6 +298,34 @@ if (IS_INSTALL) {
   }
 }
 
+// ---------- themes (10, like the Spaces apps; Espresso is the default) ----------
+const THEMES = {
+  Espresso:   {bg:'#f8f3ea', card:'#fffdf8', ink:'#2b2118', muted:'#8a7a6b', line:'#e8ddd2', brand:'#4a2c17', brand2:'#a9805b'},
+  Latte:      {bg:'#fbf6ee', card:'#fffdf7', ink:'#3a2e22', muted:'#97836c', line:'#ecdfcd', brand:'#8a6d4b', brand2:'#c0a077'},
+  Cappuccino: {bg:'#f3ece1', card:'#fffaf2', ink:'#33261a', muted:'#93795f', line:'#e3d5c2', brand:'#7b5a3a', brand2:'#b08d63'},
+  Mocha:      {bg:'#f5efe9', card:'#fffaf4', ink:'#2e211a', muted:'#8d7a6d', line:'#e6d9cb', brand:'#5d3a29', brand2:'#a06a4e'},
+  Americano:  {bg:'#f7f3ec', card:'#fffefa', ink:'#2a2019', muted:'#8c7c6c', line:'#e7dccb', brand:'#3d2b1f', brand2:'#8a6f52'},
+  Macchiato:  {bg:'#faf5ec', card:'#fffdf8', ink:'#35281c', muted:'#93806a', line:'#eadcc8', brand:'#96684a', brand2:'#c49a6e'},
+  'Flat White':{bg:'#fbf9f5', card:'#ffffff', ink:'#2f2620', muted:'#948372', line:'#eae1d4', brand:'#a0805e', brand2:'#c8a887'},
+  Cortado:    {bg:'#f4ede2', card:'#fffaf1', ink:'#2c221a', muted:'#8f7d6a', line:'#e4d6c2', brand:'#6b4a2f', brand2:'#ab8560'},
+  Affogato:   {bg:'#f2ebe0', card:'#fff8ec', ink:'#2a1e14', muted:'#907b66', line:'#e2d2bd', brand:'#4e3421', brand2:'#9c744e'},
+  Midnight:   {bg:'#1d1712', card:'#2a211a', ink:'#f3e9dd', muted:'#b39d8a', line:'#453729', brand:'#c9a06c', brand2:'#a9805b'},
+};
+let themeName = localStorage.getItem('pos-theme-name') || 'Espresso';
+function applyTheme(name){
+  themeName = THEMES[name] ? name : 'Espresso';
+  const th = THEMES[themeName];
+  const r = document.documentElement.style;
+  r.setProperty('--bg', th.bg); r.setProperty('--card', th.card); r.setProperty('--ink', th.ink);
+  r.setProperty('--muted', th.muted); r.setProperty('--line', th.line); r.setProperty('--brand', th.brand);
+  r.setProperty('--brand2', th.brand2);
+  localStorage.setItem('pos-theme-name', themeName);
+  const sel = document.getElementById('themeSel');
+  if (sel) sel.value = themeName;
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', th.brand);
+}
+function setTheme(name){ applyTheme(name); }
+
 // ---------- i18n (EN / ID / ZH with pinyin / HOK with Pe̍h-ōe-jī) ----------
 const LANGS = [
   {code:'en', flag:'🇬🇧', short:'ENG', name:'English'},
@@ -258,8 +336,14 @@ const LANGS = [
 const T = {
   en:{tabMember:'Member',tabCashier:'Cashier',tabOwner:'Owner',memberTitle:'My Loyalty Card',
     memberHint:'Register once, or find your card by name, member ID or barcode.',
-    searchPh:'Name or member ID (e.g. POS-000001)',findBtn:'Find',registerTitle:'Register — new member',
-    nameLbl:'Name',phoneLbl:'Phone (optional)',registerBtn:'Register me',
+    searchPh:'Name or member ID (e.g. POS-000001)',findBtn:'Find',registerTitle:'Register',
+    nameLbl:'Name',registerBtn:'Register me',createCard:'Create my card',
+    memberPinLbl:'PIN (4–6 digits)',signInTitle:'Sign in',
+    signInHint:'Use your name or member ID and your PIN.',nameOrIdLbl:'Name or member ID',
+    signInBtn:'Sign in',alreadyHave:'Already have a card? Sign in.',newHere:'New here? Register.',
+    pinWrong:'Wrong PIN.',pinRequired:'PIN must be 4–6 digits.',
+    heroSub:'One card. Every full Rp 40,000 in one receipt earns 1 stamp.',
+    languageLbl:'Language',themeLbl:'Theme',resetApp:'Reset app',aboutApp:'About',
     cashierTitle:'Cashier Desk',pinHint:'Enter the cashier PIN to open the desk.',pinLbl:'Cashier PIN',
     openDesk:'Open desk',salesTitle:'Selling',dailyLbl:'Daily',monthlyLbl:'Monthly',
     regReceipt:'Register a paid receipt',receiptNote:'Receipt is just an example entry — no photo needed.',
@@ -273,8 +357,14 @@ const T = {
     unclaimed:'Not claimed yet',joined:'Joined',noMember:'Member not found.'},
   id:{tabMember:'Member',tabCashier:'Kasir',tabOwner:'Owner',memberTitle:'Kartu Loyalitas Saya',
     memberHint:'Daftar sekali, atau cari kartu Anda dengan nama, ID member, atau barcode.',
-    searchPh:'Nama atau ID member (cth. POS-000001)',findBtn:'Cari',registerTitle:'Daftar — member baru',
-    nameLbl:'Nama',phoneLbl:'Telepon (opsional)',registerBtn:'Daftarkan saya',
+    searchPh:'Nama atau ID member (cth. POS-000001)',findBtn:'Cari',registerTitle:'Daftar',
+    nameLbl:'Nama',registerBtn:'Daftarkan saya',createCard:'Buat kartu saya',
+    memberPinLbl:'PIN (4–6 digit)',signInTitle:'Masuk',
+    signInHint:'Gunakan nama atau ID member dan PIN Anda.',nameOrIdLbl:'Nama atau ID member',
+    signInBtn:'Masuk',alreadyHave:'Sudah punya kartu? Masuk.',newHere:'Baru di sini? Daftar.',
+    pinWrong:'PIN salah.',pinRequired:'PIN harus 4–6 digit.',
+    heroSub:'Satu kartu. Setiap kelipatan Rp 40.000 dalam satu nota dapat 1 stempel.',
+    languageLbl:'Bahasa',themeLbl:'Tema',resetApp:'Reset aplikasi',aboutApp:'Tentang',
     cashierTitle:'Meja Kasir',pinHint:'Masukkan PIN kasir untuk membuka meja.',pinLbl:'PIN Kasir',
     openDesk:'Buka meja',salesTitle:'Penjualan',dailyLbl:'Harian',monthlyLbl:'Bulanan',
     regReceipt:'Daftarkan nota yang sudah dibayar',receiptNote:'Nota hanya contoh — tidak perlu foto.',
@@ -288,8 +378,14 @@ const T = {
     unclaimed:'Belum diklaim',joined:'Bergabung',noMember:'Member tidak ditemukan.'},
   zh:{tabMember:'会员 Huìyuán',tabCashier:'收银 Shōuyín',tabOwner:'店主 Diànzhǔ',memberTitle:'我的会员卡 Wǒ de huìyuán kǎ',
     memberHint:'注册一次，或用姓名、会员号或条码查找。Zhùcè yí cì, huò yòng xìngmíng, huìyuán hào huò tiáomǎ cházhǎo.',
-    searchPh:'姓名或会员号 (如 POS-000001)',findBtn:'查找 Cházhǎo',registerTitle:'注册 — 新会员 Zhùcè — xīn huìyuán',
-    nameLbl:'姓名 Xìngmíng',phoneLbl:'电话 (可选) Diànhuà (kěxuǎn)',registerBtn:'为我注册 Wèi wǒ zhùcè',
+    searchPh:'姓名或会员号 (如 POS-000001)',findBtn:'查找 Cházhǎo',registerTitle:'注册 Zhùcè',
+    nameLbl:'姓名 Xìngmíng',registerBtn:'为我注册 Wèi wǒ zhùcè',createCard:'创建我的卡 Chuàngjiàn wǒ de kǎ',
+    memberPinLbl:'密码 (4–6 位数字) Mìmǎ (4–6 wèi shùzì)',signInTitle:'登录 Dēnglù',
+    signInHint:'用姓名或会员号和密码登录。Yòng xìngmíng huò huìyuán hào hé mìmǎ dēnglù.',nameOrIdLbl:'姓名或会员号 Xìngmíng huò huìyuán hào',
+    signInBtn:'登录 Dēnglù',alreadyHave:'已经有卡了？登录。Yǐjīng yǒu kǎ le? Dēnglù.',newHere:'新来的？注册。Xīn lái de? Zhùcè.',
+    pinWrong:'密码错误。Mìmǎ cuòwù.',pinRequired:'密码必须是 4–6 位数字。Mìmǎ bìxū shì 4–6 wèi shùzì.',
+    heroSub:'一张卡。每张收据每满 Rp 40,000 得 1 个印章。Yì zhāng kǎ. Měi zhāng shōujù měi mǎn Rp 40,000 dé 1 gè yìnzhāng.',
+    languageLbl:'语言 Yǔyán',themeLbl:'主题 Zhǔtí',resetApp:'重置应用 Chóngzhì yìngyòng',aboutApp:'关于 Guānyú',
     cashierTitle:'收银台 Shōuyín tái',pinHint:'输入收银密码打开。Shūrù shōuyín mìmǎ dǎkāi.',pinLbl:'收银密码 Shōuyín mìmǎ',
     openDesk:'打开 Open',salesTitle:'销售 Xiāoshòu',dailyLbl:'今天 Jīntiān',monthlyLbl:'本月 Běnyuè',
     regReceipt:'登记已付款收据 Dēngjì yǐ fùkuǎn shōujù',receiptNote:'收据只是例子 — 不需要照片。Shōujù zhǐshì lìzi — bù xūyào zhàopiàn.',
@@ -303,8 +399,14 @@ const T = {
     unclaimed:'尚未领取 Shàngwèi lǐngqǔ',joined:'加入 Jiārù',noMember:'找不到会员。Zhǎo bù dào huìyuán.'},
   hok:{tabMember:'Hōe-oân 會員',tabCashier:'Siu-gîn 收銀',tabOwner:'Tiàm-chú 店主',memberTitle:'Góa ê hōe-oân-khah 阮的會員卡',
     memberHint:'Chù-chheh chi̍t-pái, á-sī iōng miâ, hōe-oân hō, á-sī tiâu-má chhōe. 註冊一次，或用姓名、會員號或條碼查找。',
-    searchPh:'Miâ ia̍h hōe-oân hō (pí-jû POS-000001)',findBtn:'Chhōe 找',registerTitle:'Chù-chheh — sin hōe-oân 註冊 — 新會員',
-    nameLbl:'Miâ 名',phoneLbl:'Tiān-ōe (khó-lêng) 電話 (可選)',registerBtn:'Kā góa chù-chheh 幫我註冊',
+    searchPh:'Miâ ia̍h hōe-oân hō (pí-jû POS-000001)',findBtn:'Chhōe 找',registerTitle:'Chù-chheh 註冊',
+    nameLbl:'Miâ 名',registerBtn:'Kā góa chù-chheh 幫我註冊',createCard:'Chò góa ê khah 做我的卡',
+    memberPinLbl:'Bi̍t-bé (4–6 ê sò͘-jī) 密碼 (4–6 個數字)',signInTitle:'Ji̍p-lâi 登入',
+    signInHint:'Iōng miâ ia̍h hōe-oân hō kap bi̍t-bé ji̍p-lâi. 用姓名或會員號和密碼登入。',nameOrIdLbl:'Miâ ia̍h hōe-oân hō 姓名或會員號',
+    signInBtn:'Ji̍p-lâi 登入',alreadyHave:'Í-keng ū khah? Ji̍p-lâi. 已經有卡？登入。',newHere:'Sin lâi--ê? Chù-chheh. 新來的？註冊。',
+    pinWrong:'Bi̍t-bé m̄-tio̍h. 密碼不對。',pinRequired:'Bi̍t-bé tio̍h 4–6 ê sò͘-jī. 密碼要 4–6 個數字。',
+    heroSub:'Chi̍t-tiuⁿ khah. Múi-tiuⁿ siu-kù múi móa Rp 40,000 tit 1 ê ìn-chiong. 一張卡。每張收據每滿 Rp 40,000 得 1 個印章。',
+    languageLbl:'Gí-giân 語言',themeLbl:'Chú-tê 主題',resetApp:'Tiông-tì èng-iōng 重置應用',aboutApp:'Koan-î 關於',
     cashierTitle:'Siu-gîn-tâi 收銀台',pinHint:'Su-ji̍p siu-gîn bi̍t-bé lâi khui. 輸入收銀密碼來開。',pinLbl:'Siu-gîn bi̍t-bé 收銀密碼',
     openDesk:'Khui 開',salesTitle:'Siau-siū 銷售',dailyLbl:'Kin-á-ji̍t 今日',monthlyLbl:'Chit goe̍h 本月',
     regReceipt:'Teng-kì í-keng hù-khoán ê siu-kù 登記已經付款的收據',receiptNote:'Siu-kù kan-na sī lē-chú — bián siòng-phìⁿ. 收據只是例子 — 不用相片。',
@@ -322,21 +424,23 @@ const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
 function applyLang(){
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
-  document.getElementById('langBtn').textContent = cur.flag + ' ' + cur.short + ' ▾';
-  document.getElementById('langList').innerHTML = LANGS.map(l =>
-    `<button class="${l.code===lang?'on':''}" onclick="setLang('${l.code}')">${l.flag} ${l.short} — ${l.name}</button>`).join('');
-  document.getElementById('themeBtn').textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+  const sel = document.getElementById('langSel');
+  if (sel) sel.value = lang;
   if (currentMember) renderMemberCard(currentMember);
   renderCashierLists();
 }
 function setLang(c){ lang = c; localStorage.setItem('pos-lang', c); closeMenus(); applyLang(); }
-function toggleLangMenu(e){ e.stopPropagation(); document.getElementById('navList').classList.add('hidden'); document.getElementById('langList').classList.toggle('hidden'); }
-function toggleNavMenu(e){ e.stopPropagation(); document.getElementById('langList').classList.add('hidden'); document.getElementById('navList').classList.toggle('hidden'); }
-function closeMenus(){ const a = document.getElementById('langList'), b = document.getElementById('navList'); if (a) a.classList.add('hidden'); if (b) b.classList.add('hidden'); }
-document.addEventListener('click', e => { if (!e.target.closest('.langmenu') && !e.target.closest('.navmenu')) closeMenus(); });
-function toggleTheme(){ document.body.classList.toggle('dark'); localStorage.setItem('pos-theme', document.body.classList.contains('dark')?'dark':'light'); applyLang(); }
-if (localStorage.getItem('pos-theme') === 'dark') document.body.classList.add('dark');
+function toggleMenu(e, id){
+  e.stopPropagation();
+  const el = document.getElementById(id);
+  const wasHidden = el.classList.contains('hidden');
+  closeMenus();
+  if (wasHidden) el.classList.remove('hidden');
+}
+function closeMenus(){ ['navList','moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
+document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
+function menuReset(){ closeMenus(); goView('cashier'); showReset(); }
+function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nOne card. Every full Rp 40,000 in one receipt earns 1 stamp. Redeem at 10 stamps.\nOne shop, every phone.'); }
 
 // ---------- api ----------
 const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('en-US');
@@ -356,25 +460,44 @@ function showTab(tab){
     if (v) v.classList.toggle('hidden', x !== tab);
     const nb = document.getElementById('nav-'+x);
     if (nb) nb.classList.toggle('on', x === tab);
+    const vt = document.getElementById('vt-'+x);
+    if (vt) vt.classList.toggle('on', x === tab);
   });
   closeMenus();
   if (tab === 'cashier') loadSales();
   if (tab === 'owner' && ownerCode) loadOwnerDash();
 }
 function goView(tab){ showTab(tab); }
+function toggleSignin(show){
+  document.getElementById('register-card').classList.toggle('hidden', show);
+  document.getElementById('signin-card').classList.toggle('hidden', !show);
+  document.getElementById('s-err').textContent = '';
+}
 
 // ---------- member ----------
 let currentMember = null;
 async function registerMember(){
   const name = document.getElementById('r-name').value.trim();
-  const phone = document.getElementById('r-phone').value.trim();
+  const pin = document.getElementById('r-pin').value.trim();
   const err = document.getElementById('r-err'), ok = document.getElementById('r-ok');
   err.textContent = ''; ok.textContent = '';
+  if (!/^\d{4,6}$/.test(pin)) { err.textContent = t('pinRequired'); return; }
   try {
-    const j = await api('/api/members/register', { method:'POST', body: JSON.stringify({ name, phone }) });
+    const j = await api('/api/members/register', { method:'POST', body: JSON.stringify({ name, pin }) });
     ok.textContent = 'Welcome, ' + j.member.name + '! Your member ID is ' + j.member.id;
-    document.getElementById('r-name').value = ''; document.getElementById('r-phone').value = '';
+    document.getElementById('r-name').value = ''; document.getElementById('r-pin').value = '';
     currentMember = j.member; renderMemberCard(j.member);
+  } catch(e){ err.textContent = e.message; }
+}
+async function signInMember(){
+  const query = document.getElementById('s-name').value.trim();
+  const pin = document.getElementById('s-pin').value.trim();
+  const err = document.getElementById('s-err'); err.textContent = '';
+  if (!query) return;
+  try {
+    const j = await api('/api/members/login', { method:'POST', body: JSON.stringify({ query, pin }) });
+    currentMember = j.member; renderMemberCard(j.member, j.receipts, j.redemptions);
+    toggleSignin(false);
   } catch(e){ err.textContent = e.message; }
 }
 async function findMember(){
@@ -591,11 +714,13 @@ function stopScan(videoId){ if (scanStream) { scanStream.getTracks().forEach(tr 
 
 // ---------- init ----------
 (async function init(){
+  const themeSel = document.getElementById('themeSel');
+  themeSel.innerHTML = Object.keys(THEMES).map(n => `<option value="${n}">${n}</option>`).join('');
+  applyTheme(themeName);
   try { const info = await api('/api/info');
     document.getElementById('pin-not-set').textContent = info.cashierPinSet ? '' :
       'No cashier PIN yet — please ask the shop to set one first.';
-    document.getElementById('hdr-sub').textContent = info.shopName + ' — Loyalty · 1 stamp per ' + fmtRp(info.stampValue) + ' · Redeem at ' + info.redeemAt;
-  } catch(e){ document.getElementById('hdr-sub').textContent = 'Server not reachable — is it running?'; }
+  } catch(e){}
   applyLang();
   setInterval(() => { if (cashierPin) { loadSales(); renderCashierLists(); } }, 5000); // live shared view
 })();
