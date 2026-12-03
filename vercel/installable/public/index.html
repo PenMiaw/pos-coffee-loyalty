@@ -66,8 +66,8 @@ button.danger{border-color:var(--red);color:var(--red)}
 .badge.gold{background:#f7ead0;color:var(--gold)}
 .err{color:var(--red);font-size:13px;margin-top:8px;min-height:16px}
 .okmsg{color:var(--green);font-size:13px;margin-top:8px;min-height:16px}
-.secret{opacity:.45;font-size:11px;margin-top:26px;text-align:center}
-.secret button{opacity:.8}
+.secret{margin-top:48px;text-align:right}
+.secret button{background:none;border:none;padding:4px 8px;font-size:11px;font-weight:600;color:var(--muted);opacity:.4;cursor:pointer}
 video{width:100%;border-radius:12px;background:#000}
 .hidden{display:none!important}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
@@ -206,7 +206,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
         <h2 data-i18n="activityTitle">Activity</h2>
         <ul class="list" id="c-activity"></ul>
       </div>
-      <div class="secret"><button class="ghost danger" onclick="showReset()">Reset app</button></div>
+      <div class="secret"><button onclick="showReset()" data-i18n="resetApp">Reset app</button></div>
       <div class="card hidden" id="reset-card">
         <h2 data-i18n="resetTitle">Reset app — wipes everything</h2>
         <p class="muted small" data-i18n="resetWarn">This deletes all members, receipts, stamps and activity. Type RESET to confirm.</p>
