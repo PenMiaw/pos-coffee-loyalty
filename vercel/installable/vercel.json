@@ -1,14 +1,1 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "rewrites": [
-    {
-      "source": "/install",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/install/",
-      "destination": "/index.html"
-    }
-  ]
-}
+{"$schema":"https://openapi.vercel.sh/vercel.json","framework":null,"rewrites":[{"destination":"/index.html","source":"/install"},{"destination":"/index.html","source":"/install/"},{"destination":"https://pos-coffee-shop-api.vercel.app/api/:path*","source":"/api/:path*"}]}
