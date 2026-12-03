@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>POS COFFEE — Loyalty</title>
-<meta name="theme-color" content="#4a2c17">
+<meta name="theme-color" content="#141210">
 <link rel="manifest" href="/manifest.webmanifest">
 <script src="/config.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,14 +13,14 @@
 <meta name="apple-mobile-web-app-title" content="POS COFFEE">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-:root{--bg:#f8f3ea;--card:#fffdf8;--ink:#2b2118;--muted:#8a7a6b;--line:#e8ddd2;--brand:#4a2c17;--brand2:#a9805b;--green:#2e7d32;--red:#c62828;--gold:#b8860b}
+:root{--bg:#141210;--card:#221d18;--ink:#f5ead9;--muted:#b3a48f;--line:#3d332a;--brand:#c9a86a;--brand2:#8a6d3f;--brandink:#1a1512;--green:#8fce8f;--red:#e57373;--gold:#d9c07a}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 .topbar{display:flex;align-items:center;justify-content:space-between}
-.circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#2e2e2e;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
+.circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#262019;color:#d9c07a;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
 .topspace{width:56px;height:56px;flex:0 0 auto}
-.logo{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #222;background:#fff}
+.logo{width:88px;height:88px;border-radius:50%;object-fit:cover;border:none;background:#1d3a2f}
 .menuwrap{position:relative}
 .menulist{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px;z-index:30;overflow:hidden}
 .menulist.left{left:0}
@@ -28,22 +28,22 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .menulist button{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);padding:12px 14px;font-size:15px;cursor:pointer}
 .menulist button:hover{background:var(--bg)}
 .menulist button.on{font-weight:700;color:var(--brand)}
-.hero{margin:28px 0 20px}
-.hero h1{margin:0;font-size:36px;font-weight:800;letter-spacing:.5px}
-.hero p{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.45}
+.hero{margin:28px 0 20px;text-align:center}
+.hero h1{margin:0;font-family:Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif;font-size:42px;font-weight:700;letter-spacing:2px}
+.hero p{margin:10px 0 0;color:var(--muted);font-family:Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif;font-size:15px;line-height:1.55}
 .controls{display:flex;gap:20px;margin:4px 0 20px;flex-wrap:wrap}
 .ctl label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
-.ctl select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7a6b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:11px 36px 11px 14px;font-size:15px;color:var(--ink);cursor:pointer;min-width:150px}
+.ctl select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b3a48f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:11px 36px 11px 14px;font-size:15px;color:var(--ink);cursor:pointer;min-width:150px}
 .viewtoggle{display:flex;gap:12px;margin:0 0 18px}
 .viewtoggle button{flex:1;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
-.viewtoggle button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.viewtoggle button.on{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
 .card h2{margin:0 0 10px;font-size:21px;font-weight:700}
 .card h3{margin:14px 0 6px;font-size:15px}
 label{display:block;font-size:14px;color:var(--muted);margin:12px 0 5px}
 input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink)}
-button.primary{width:100%;padding:15px;border:none;border-radius:14px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
-button.primary:disabled{background:#b9a99a;cursor:not-allowed}
+button.primary{width:100%;padding:15px;border:none;border-radius:14px;background:var(--brand);color:var(--brandink);font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
+button.primary:disabled{background:#453b31;color:var(--muted);cursor:not-allowed}
 button.ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
 button.danger{border-color:var(--red);color:var(--red)}
 .row{display:flex;gap:8px;align-items:center}
@@ -53,7 +53,7 @@ button.danger{border-color:var(--red);color:var(--red)}
 .linklike{background:none;border:none;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;padding:0;margin-top:16px}
 .dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--brand2);display:flex;align-items:center;justify-content:center;font-size:11px}
-.dot.full{background:var(--brand);color:#fff;border-color:var(--brand)}
+.dot.full{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
 .passgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pass{border:1px solid var(--line);border-radius:12px;padding:10px}
 .pass b{font-size:14px}
@@ -62,9 +62,9 @@ button.danger{border-color:var(--red);color:var(--red)}
 .tile b{font-size:20px;display:block}
 .list{list-style:none;margin:8px 0 0;padding:0}
 .list li{border-top:1px solid var(--line);padding:9px 2px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.badge{display:inline-block;background:#efe6da;color:#6f4e37;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
-.badge.green{background:#e2f2e4;color:var(--green)}
-.badge.gold{background:#f7ead0;color:var(--gold)}
+.badge{display:inline-block;background:#3a2f24;color:#e8c98a;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.badge.green{background:#1e3d31;color:var(--green)}
+.badge.gold{background:#3a2f1a;color:var(--gold)}
 .err{color:var(--red);font-size:13px;margin-top:8px;min-height:16px}
 .okmsg{color:var(--green);font-size:13px;margin-top:8px;min-height:16px}
 .secret{margin-top:48px;text-align:right}
@@ -89,7 +89,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
   <div class="hero">
     <h1>POS COFFEE</h1>
-    <p data-i18n="heroSub">One card. Every full Rp 40,000 in one receipt earns 1 stamp.</p>
+    <p data-i18n="heroSub">Loyalty card — Buy 10 Free 1. Every member has their own card and stamps.</p>
   </div>
 
   <div class="controls">
@@ -263,9 +263,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 // ---------- Owner app (Member + Cashier + Owner) ----------
 // This app is only for the shop owner. It sets window.APP_MODE in its
 // own config.js and talks to the SAME shared shop data service as the
-// shop's other app. The design (this file) matches the Spaces loyalty
-// app: top bar with POS logo, POS COFFEE title, Language + Theme
-// dropdowns. Navigation is the Member/Cashier buttons only, like the
+// shop's other app. The design (this file) is the dark elegant look Pen chose: near-black
+// background, gold cup in a green circle, big serif POS COFFEE title. Navigation is the Member/Cashier buttons only, like the
 // Spaces apps — there is no hamburger menu. The Owner desk is reached
 // by typing the hidden owner code into the Cashier PIN field, like the
 // Owner Space — there is no Owner button or menu item.
@@ -284,16 +283,16 @@ if (IS_INSTALL) {
 
 // ---------- themes (10, like the Spaces apps; Espresso is the default) ----------
 const THEMES = {
-  Espresso:   {bg:'#f8f3ea', card:'#fffdf8', ink:'#2b2118', muted:'#8a7a6b', line:'#e8ddd2', brand:'#4a2c17', brand2:'#a9805b'},
-  Latte:      {bg:'#fbf6ee', card:'#fffdf7', ink:'#3a2e22', muted:'#97836c', line:'#ecdfcd', brand:'#8a6d4b', brand2:'#c0a077'},
-  Cappuccino: {bg:'#f3ece1', card:'#fffaf2', ink:'#33261a', muted:'#93795f', line:'#e3d5c2', brand:'#7b5a3a', brand2:'#b08d63'},
-  Mocha:      {bg:'#f5efe9', card:'#fffaf4', ink:'#2e211a', muted:'#8d7a6d', line:'#e6d9cb', brand:'#5d3a29', brand2:'#a06a4e'},
-  Americano:  {bg:'#f7f3ec', card:'#fffefa', ink:'#2a2019', muted:'#8c7c6c', line:'#e7dccb', brand:'#3d2b1f', brand2:'#8a6f52'},
-  Macchiato:  {bg:'#faf5ec', card:'#fffdf8', ink:'#35281c', muted:'#93806a', line:'#eadcc8', brand:'#96684a', brand2:'#c49a6e'},
-  'Flat White':{bg:'#fbf9f5', card:'#ffffff', ink:'#2f2620', muted:'#948372', line:'#eae1d4', brand:'#a0805e', brand2:'#c8a887'},
-  Cortado:    {bg:'#f4ede2', card:'#fffaf1', ink:'#2c221a', muted:'#8f7d6a', line:'#e4d6c2', brand:'#6b4a2f', brand2:'#ab8560'},
-  Affogato:   {bg:'#f2ebe0', card:'#fff8ec', ink:'#2a1e14', muted:'#907b66', line:'#e2d2bd', brand:'#4e3421', brand2:'#9c744e'},
-  Midnight:   {bg:'#1d1712', card:'#2a211a', ink:'#f3e9dd', muted:'#b39d8a', line:'#453729', brand:'#c9a06c', brand2:'#a9805b'},
+  Espresso:   {bg:'#141210', card:'#221d18', ink:'#f5ead9', muted:'#b3a48f', line:'#3d332a', brand:'#c9a86a', brand2:'#8a6d3f', brandink:'#1a1512', green:'#8fce8f', red:'#e57373', gold:'#d9c07a'},
+  Latte:      {bg:'#fbf6ee', card:'#fffdf7', ink:'#3a2e22', muted:'#97836c', line:'#ecdfcd', brand:'#8a6d4b', brand2:'#c0a077', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Cappuccino: {bg:'#f3ece1', card:'#fffaf2', ink:'#33261a', muted:'#93795f', line:'#e3d5c2', brand:'#7b5a3a', brand2:'#b08d63', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Mocha:      {bg:'#f5efe9', card:'#fffaf4', ink:'#2e211a', muted:'#8d7a6d', line:'#e6d9cb', brand:'#5d3a29', brand2:'#a06a4e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Americano:  {bg:'#f7f3ec', card:'#fffefa', ink:'#2a2019', muted:'#8c7c6c', line:'#e7dccb', brand:'#3d2b1f', brand2:'#8a6f52', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Macchiato:  {bg:'#faf5ec', card:'#fffdf8', ink:'#35281c', muted:'#93806a', line:'#eadcc8', brand:'#96684a', brand2:'#c49a6e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  'Flat White':{bg:'#fbf9f5', card:'#ffffff', ink:'#2f2620', muted:'#948372', line:'#eae1d4', brand:'#a0805e', brand2:'#c8a887', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Cortado:    {bg:'#f4ede2', card:'#fffaf1', ink:'#2c221a', muted:'#8f7d6a', line:'#e4d6c2', brand:'#6b4a2f', brand2:'#ab8560', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Affogato:   {bg:'#f2ebe0', card:'#fff8ec', ink:'#2a1e14', muted:'#907b66', line:'#e2d2bd', brand:'#4e3421', brand2:'#9c744e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
+  Midnight:   {bg:'#1d1712', card:'#2a211a', ink:'#f3e9dd', muted:'#b39d8a', line:'#453729', brand:'#c9a06c', brand2:'#a9805b', brandink:'#1a1512', green:'#8fce8f', red:'#e57373', gold:'#d9c07a'},
 };
 let themeName = localStorage.getItem('pos-theme-name') || 'Espresso';
 function applyTheme(name){
@@ -303,6 +302,7 @@ function applyTheme(name){
   r.setProperty('--bg', th.bg); r.setProperty('--card', th.card); r.setProperty('--ink', th.ink);
   r.setProperty('--muted', th.muted); r.setProperty('--line', th.line); r.setProperty('--brand', th.brand);
   r.setProperty('--brand2', th.brand2);
+  r.setProperty('--brandink', th.brandink); r.setProperty('--green', th.green); r.setProperty('--red', th.red); r.setProperty('--gold', th.gold);
   localStorage.setItem('pos-theme-name', themeName);
   const sel = document.getElementById('themeSel');
   if (sel) sel.value = themeName;
@@ -326,7 +326,7 @@ const T = {
     signInHint:'Use your name or member ID and your PIN.',nameOrIdLbl:'Name or member ID',
     signInBtn:'Sign in',alreadyHave:'Already have a card? Sign in.',newHere:'New here? Register.',signOutBtn:'Sign out',
     pinWrong:'Wrong PIN.',pinRequired:'PIN must be 4–6 digits.',
-    heroSub:'One card. Every full Rp 40,000 in one receipt earns 1 stamp.',
+    heroSub:'Loyalty card — Buy 10 Free 1. Every member has their own card and stamps.',
     languageLbl:'Language',themeLbl:'Theme',resetApp:'Reset app',aboutApp:'About',
     cashierTitle:'Cashier Desk',pinHint:'Enter the cashier PIN to open the desk.',pinLbl:'Cashier PIN',
     openDesk:'Open desk',salesTitle:'Selling',dailyLbl:'Daily',monthlyLbl:'Monthly',
@@ -347,7 +347,7 @@ const T = {
     signInHint:'Gunakan nama atau ID member dan PIN Anda.',nameOrIdLbl:'Nama atau ID member',
     signInBtn:'Masuk',alreadyHave:'Sudah punya kartu? Masuk.',newHere:'Baru di sini? Daftar.',signOutBtn:'Keluar',
     pinWrong:'PIN salah.',pinRequired:'PIN harus 4–6 digit.',
-    heroSub:'Satu kartu. Setiap kelipatan Rp 40.000 dalam satu nota dapat 1 stempel.',
+    heroSub:'Kartu loyalitas — Beli 10 Gratis 1. Setiap member punya kartu dan stempelnya sendiri.',
     languageLbl:'Bahasa',themeLbl:'Tema',resetApp:'Reset aplikasi',aboutApp:'Tentang',
     cashierTitle:'Meja Kasir',pinHint:'Masukkan PIN kasir untuk membuka meja.',pinLbl:'PIN Kasir',
     openDesk:'Buka meja',salesTitle:'Penjualan',dailyLbl:'Harian',monthlyLbl:'Bulanan',
@@ -368,7 +368,7 @@ const T = {
     signInHint:'用姓名或会员号和密码登录。Yòng xìngmíng huò huìyuán hào hé mìmǎ dēnglù.',nameOrIdLbl:'姓名或会员号 Xìngmíng huò huìyuán hào',
     signInBtn:'登录 Dēnglù',alreadyHave:'已经有卡了？登录。Yǐjīng yǒu kǎ le? Dēnglù.',newHere:'新来的？注册。Xīn lái de? Zhùcè.',signOutBtn:'退出 Tuìchū',
     pinWrong:'密码错误。Mìmǎ cuòwù.',pinRequired:'密码必须是 4–6 位数字。Mìmǎ bìxū shì 4–6 wèi shùzì.',
-    heroSub:'一张卡。每张收据每满 Rp 40,000 得 1 个印章。Yì zhāng kǎ. Měi zhāng shōujù měi mǎn Rp 40,000 dé 1 gè yìnzhāng.',
+    heroSub:'会员卡 Huìyuán kǎ — 买 10 送 1。Mǎi 10 sòng 1. 每位会员都有自己的卡和印章。Měi wèi huìyuán dōu yǒu zìjǐ de kǎ hé yìnzhāng.',
     languageLbl:'语言 Yǔyán',themeLbl:'主题 Zhǔtí',resetApp:'重置应用 Chóngzhì yìngyòng',aboutApp:'关于 Guānyú',
     cashierTitle:'收银台 Shōuyín tái',pinHint:'输入收银密码打开。Shūrù shōuyín mìmǎ dǎkāi.',pinLbl:'收银密码 Shōuyín mìmǎ',
     openDesk:'打开 Open',salesTitle:'销售 Xiāoshòu',dailyLbl:'今天 Jīntiān',monthlyLbl:'本月 Běnyuè',
@@ -389,7 +389,7 @@ const T = {
     signInHint:'Iōng miâ ia̍h hōe-oân hō kap bi̍t-bé ji̍p-lâi. 用姓名或會員號和密碼登入。',nameOrIdLbl:'Miâ ia̍h hōe-oân hō 姓名或會員號',
     signInBtn:'Ji̍p-lâi 登入',alreadyHave:'Í-keng ū khah? Ji̍p-lâi. 已經有卡？登入。',newHere:'Sin lâi--ê? Chù-chheh. 新來的？註冊。',signOutBtn:'Chhut-khì 出去',
     pinWrong:'Bi̍t-bé m̄-tio̍h. 密碼不對。',pinRequired:'Bi̍t-bé tio̍h 4–6 ê sò͘-jī. 密碼要 4–6 個數字。',
-    heroSub:'Chi̍t-tiuⁿ khah. Múi-tiuⁿ siu-kù múi móa Rp 40,000 tit 1 ê ìn-chiong. 一張卡。每張收據每滿 Rp 40,000 得 1 個印章。',
+    heroSub:'Hōe-oân-khah 會員卡 — Bé 10 sàng 1. Múi-chi̍t-ê hōe-oân lóng ū ka-tī ê khah kap ìn-chiong. 買 10 送 1。每位會員都有自己的卡和印章。',
     languageLbl:'Gí-giân 語言',themeLbl:'Chú-tê 主題',resetApp:'Tiông-tì èng-iōng 重置應用',aboutApp:'Koan-î 關於',
     cashierTitle:'Siu-gîn-tâi 收銀台',pinHint:'Su-ji̍p siu-gîn bi̍t-bé lâi khui. 輸入收銀密碼來開。',pinLbl:'Siu-gîn bi̍t-bé 收銀密碼',
     openDesk:'Khui 開',salesTitle:'Siau-siū 銷售',dailyLbl:'Kin-á-ji̍t 今日',monthlyLbl:'Chit goe̍h 本月',
@@ -423,7 +423,7 @@ function toggleMenu(e, id){
 }
 function closeMenus(){ ['moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
 document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
-function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nOne card. Every full Rp 40,000 in one receipt earns 1 stamp. Redeem at 10 stamps.\nOne shop, every phone.'); }
+function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nLoyalty card — Buy 10 Free 1. Every member has their own card and stamps.\nOne shop, every phone.'); }
 
 // ---------- api ----------
 const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('en-US');
