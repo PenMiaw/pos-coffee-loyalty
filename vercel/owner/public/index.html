@@ -19,6 +19,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;b
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 .topbar{display:flex;align-items:center;justify-content:space-between}
 .circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#2e2e2e;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
+.topspace{width:56px;height:56px;flex:0 0 auto}
 .logo{width:78px;height:78px;border-radius:50%;object-fit:cover;border:3px solid #222;background:#fff}
 .menuwrap{position:relative}
 .menulist{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px;z-index:30;overflow:hidden}
@@ -76,14 +77,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <div class="menuwrap">
-      <button class="circlebtn" onclick="toggleMenu(event,'navList')" aria-label="Menu">☰</button>
-      <div class="menulist left hidden" id="navList">
-        <button id="nav-member" onclick="goView('member')" data-i18n="tabMember">Member</button>
-        <button id="nav-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
-        <button id="nav-owner" onclick="goView('owner')" data-i18n="tabOwner">Owner</button>
-      </div>
-    </div>
+    <div class="topspace" aria-hidden="true"></div>
     <img class="logo" src="/icon-192.png" alt="POS COFFEE">
     <div class="menuwrap">
       <button class="circlebtn" onclick="toggleMenu(event,'moreList')" aria-label="More">•••</button>
@@ -120,7 +114,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
   </div>
 
   <!-- ============ MEMBER ============ -->
-  <section id="view-member" class="hidden">
+  <section id="view-member">
     <div class="card" id="register-card">
       <h2 data-i18n="registerTitle">Register</h2>
       <label data-i18n="nameLbl">Name</label>
@@ -223,14 +217,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 
   <!-- ============ OWNER ============ -->
   <section id="view-owner" class="hidden">
-    <div class="card" id="owner-gate">
-      <h2 data-i18n="ownerTitle">Owner Desk</h2>
-      <p class="muted" data-i18n="ownerHint">Owner only. Sign in below.</p>
-      <label data-i18n="codeLbl">Owner code</label>
-      <input id="o-code" type="password" inputmode="numeric" placeholder="••••••">
-      <button class="primary" onclick="ownerLogin()" data-i18n="openDesk">Open desk</button>
-      <div class="err" id="o-err"></div>
-    </div>
     <div id="owner-desk" class="hidden">
       <div class="card"><h2 data-i18n="profitTitle">Profit</h2>
         <div class="tiles">
@@ -279,8 +265,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 // own config.js and talks to the SAME shared shop data service as the
 // shop's other app. The design (this file) matches the Spaces loyalty
 // app: top bar with POS logo, POS COFFEE title, Language + Theme
-// dropdowns. The Owner desk is reached ONLY through the ≡ menu and
-// opens straight on the owner code entry.
+// dropdowns. Navigation is the Member/Cashier buttons only, like the
+// Spaces apps — there is no hamburger menu. The Owner desk is reached
+// by typing the hidden owner code into the Cashier PIN field, like the
+// Owner Space — there is no Owner button or menu item.
 const APP_MODE = (window.APP_MODE === 'install' || window.APP_MODE === 'owner') ? window.APP_MODE
   : (location.pathname.replace(/\/+$/, '') === '/install'
   || new URLSearchParams(location.search).get('app') === 'install') ? 'install' : 'owner';
@@ -433,7 +421,7 @@ function toggleMenu(e, id){
   closeMenus();
   if (wasHidden) el.classList.remove('hidden');
 }
-function closeMenus(){ ['navList','moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
+function closeMenus(){ ['moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
 document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
 function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nOne card. Every full Rp 40,000 in one receipt earns 1 stamp. Redeem at 10 stamps.\nOne shop, every phone.'); }
 
@@ -453,8 +441,6 @@ function showTab(tab){
   ['member','cashier','owner'].forEach(x => {
     const v = document.getElementById('view-'+x);
     if (v) v.classList.toggle('hidden', x !== tab);
-    const nb = document.getElementById('nav-'+x);
-    if (nb) nb.classList.toggle('on', x === tab);
     const vt = document.getElementById('vt-'+x);
     if (vt) vt.classList.toggle('on', x === tab);
   });
@@ -551,6 +537,19 @@ let cashierMember = null;
 async function cashierLogin(){
   const pin = document.getElementById('c-pin').value.trim();
   const err = document.getElementById('c-err'); err.textContent = '';
+  // The hidden owner code goes in this same PIN field, like the Owner Space:
+  // it opens the Owner desk instead of the Cashier desk. (Owner app only —
+  // the Installable app has no Owner section, so the code never matches.)
+  if (!IS_INSTALL) {
+    try {
+      await api('/api/owner/login', { method:'POST', body: JSON.stringify({ code: pin }) });
+      ownerCode = pin; sessionStorage.setItem('pos-owner', pin);
+      document.getElementById('c-pin').value = '';
+      document.getElementById('owner-desk').classList.remove('hidden');
+      showTab('owner'); // loads the owner dashboard (ownerCode is set)
+      return;
+    } catch(e){ /* not the owner code — try the cashier PIN below */ }
+  }
   try {
     const info = await api('/api/info');
     if (!info.cashierPinSet) { err.textContent = 'No cashier PIN set yet — please ask the shop to set one first.'; return; }
@@ -628,19 +627,9 @@ async function doReset(){
 
 // ---------- owner ----------
 let ownerCode = sessionStorage.getItem('pos-owner') || '';
-async function ownerLogin(){
-  const code = document.getElementById('o-code').value.trim();
-  const err = document.getElementById('o-err'); err.textContent='';
-  try { await api('/api/owner/login', { method:'POST', body: JSON.stringify({ code }) });
-    ownerCode = code; sessionStorage.setItem('pos-owner', code);
-    document.getElementById('owner-gate').classList.add('hidden');
-    document.getElementById('owner-desk').classList.remove('hidden');
-    loadOwnerDash();
-  } catch(e){ err.textContent = e.message; }
-}
 function exitOwner(){ ownerCode=''; sessionStorage.removeItem('pos-owner');
   document.getElementById('owner-desk').classList.add('hidden');
-  document.getElementById('owner-gate').classList.remove('hidden'); }
+  showTab('cashier'); } // back to the Cashier PIN gate, like the Owner Space
 async function loadOwnerDash(){
   if (!ownerCode) return;
   try { const d = await api('/api/owner/dashboard?code=' + encodeURIComponent(ownerCode));
@@ -719,7 +708,6 @@ function stopScan(videoId){ if (scanStream) { scanStream.getTracks().forEach(tr 
       'No cashier PIN yet — please ask the shop to set one first.';
   } catch(e){}
   applyLang();
-  if (!IS_INSTALL) showTab('owner'); // Owner app opens straight on the code entry, no tabs
   setInterval(() => { if (cashierPin) { loadSales(); renderCashierLists(); } }, 5000); // live shared view
 })();
 </script>
