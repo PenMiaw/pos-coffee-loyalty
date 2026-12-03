@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POS COFFEE — Loyalty</title>
+<meta name="theme-color" content="#6f4e37">
+<link rel="manifest" href="/manifest.webmanifest">
+<script src="/config.js"></script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="POS COFFEE">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--bg:#faf6f1;--card:#fff;--ink:#2b2118;--muted:#8a7a6b;--line:#e8ddd2;--brand:#6f4e37;--brand2:#a9805b;--green:#2e7d32;--red:#c62828;--gold:#b8860b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body.dark{--bg:#1d1712;--card:#2a211a;--ink:#f3e9dd;--muted:#b39d8a;--line:#453729;--brand:#c9a06c;--brand2:#a9805b}
+header{position:sticky;top:0;background:var(--brand);color:#fff;padding:12px 16px;z-index:5}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;font-size:12px;opacity:.85}
+.topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:57px;z-index:4;flex-wrap:wrap}
+.chipbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 10px;font-size:13px;cursor:pointer}
+.logo{width:30px;height:30px;vertical-align:-8px;border-radius:8px;margin-right:2px}
+.langmenu,.navmenu{position:relative}
+.langlist,.navlist{position:absolute;left:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.14);min-width:190px;z-index:20;overflow:hidden}
+.langlist button,.navlist button{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);padding:11px 12px;font-size:14px;cursor:pointer}
+.langlist button:hover,.navlist button:hover{background:var(--bg)}
+.langlist button.on,.navlist button.on{font-weight:700;color:var(--brand)}
+main{padding:0 12px 60px;max-width:720px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 8px;font-size:16px}
+.card h3{margin:12px 0 6px;font-size:14px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--card);color:var(--ink)}
+button.primary{width:100%;padding:13px;border:none;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+button.primary:disabled{background:#b9a99a;cursor:not-allowed}
+button.ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+button.danger{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--brand2);display:flex;align-items:center;justify-content:center;font-size:11px}
+.dot.full{background:var(--brand);color:#fff;border-color:var(--brand)}
+.passgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pass{border:1px solid var(--line);border-radius:12px;padding:10px}
+.pass b{font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.tile b{font-size:20px;display:block}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{border-top:1px solid var(--line);padding:9px 2px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.badge{display:inline-block;background:#efe6da;color:#6f4e37;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.badge.green{background:#e2f2e4;color:var(--green)}
+.badge.gold{background:#f7ead0;color:var(--gold)}
+.err{color:var(--red);font-size:13px;margin-top:8px;min-height:16px}
+.okmsg{color:var(--green);font-size:13px;margin-top:8px;min-height:16px}
+.secret{opacity:.45;font-size:11px;margin-top:26px;text-align:center}
+.secret button{opacity:.8}
+video{width:100%;border-radius:12px;background:#000}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1><img class="logo" src="/icon-192.png" alt="POS COFFEE logo"> POS COFFEE</h1><p id="hdr-sub">Loyalty — one shop, every phone</p></header>
+<div class="topbar">
+  <div class="langmenu">
+    <button class="chipbtn" id="langBtn" onclick="toggleLangMenu(event)">🇬🇧 ENG ▾</button>
+    <div class="langlist hidden" id="langList"></div>
+  </div>
+  <div class="navmenu">
+    <button class="chipbtn" id="navBtn" onclick="toggleNavMenu(event)">☰ Menu</button>
+    <div class="navlist hidden" id="navList">
+      <button id="nav-member" onclick="goView('member')" data-i18n="tabMember">Member</button>
+      <button id="nav-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
+      <button id="nav-owner" onclick="goView('owner')" data-i18n="tabOwner">Owner</button>
+    </div>
+  </div>
+  <button class="chipbtn" id="themeBtn" onclick="toggleTheme()">🌙 Dark</button>
+</div>
+<main>
+  <!-- ============ MEMBER ============ -->
+  <section id="view-member" class="hidden">
+    <div class="card">
+      <h2 data-i18n="memberTitle">My Loyalty Card</h2>
+      <p class="muted" data-i18n="memberHint">Register once, or find your card by name, member ID or barcode.</p>
+      <div class="row">
+        <input id="m-search" data-i18n-ph="searchPh" placeholder="Name or member ID (e.g. POS-000001)">
+        <button class="ghost" style="flex:0 0 auto" onclick="findMember()" data-i18n="findBtn">Find</button>
+        <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('m-search')">📷 Scan</button>
+      </div>
+      <video id="m-video" class="hidden" playsinline></video>
+      <div class="err" id="m-err"></div>
+      <div id="member-card"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="registerTitle">Register — new member</h2>
+      <label data-i18n="nameLbl">Name</label>
+      <input id="r-name" placeholder="name">
+      <label data-i18n="phoneLbl">Phone (optional)</label>
+      <input id="r-phone" inputmode="tel" placeholder="08xxxxxxxxxx">
+      <button class="primary" onclick="registerMember()" data-i18n="registerBtn">Register me</button>
+      <div class="okmsg" id="r-ok"></div><div class="err" id="r-err"></div>
+    </div>
+  </section>
+
+  <!-- ============ CASHIER ============ -->
+  <section id="view-cashier" class="hidden">
+    <div class="card" id="cashier-gate">
+      <h2 data-i18n="cashierTitle">Cashier Desk</h2>
+      <p class="muted" data-i18n="pinHint">Enter the cashier PIN to open the desk.</p>
+      <label data-i18n="pinLbl">Cashier PIN</label>
+      <input id="c-pin" type="password" inputmode="numeric" placeholder="••••">
+      <button class="primary" onclick="cashierLogin()" data-i18n="openDesk">Open desk</button>
+      <div class="err" id="c-err"></div>
+      <p class="muted small" id="pin-not-set"></p>
+    </div>
+    <div id="cashier-desk" class="hidden">
+      <div class="card"><h2 data-i18n="salesTitle">Selling</h2><div class="tiles">
+        <div class="tile"><span class="muted" data-i18n="dailyLbl">Daily</span><b id="sale-daily">Rp 0</b><span class="muted small" id="sale-daily-n"></span></div>
+        <div class="tile"><span class="muted" data-i18n="monthlyLbl">Monthly</span><b id="sale-monthly">Rp 0</b><span class="muted small" id="sale-monthly-n"></span></div>
+      </div></div>
+      <div class="card">
+        <h2 data-i18n="regReceipt">Register a paid receipt</h2>
+        <p class="muted small" data-i18n="receiptNote">Receipt is just an example entry — no photo needed.</p>
+        <label data-i18n="memberLbl">Member</label>
+        <div class="row">
+          <input id="c-member" data-i18n-ph="searchPh" placeholder="Name or member ID">
+          <button class="ghost" style="flex:0 0 auto" onclick="findCashierMember()" data-i18n="findBtn">Find</button>
+          <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('c-member')">📷 Scan</button>
+        </div>
+        <video id="c-video" class="hidden" playsinline></video>
+        <div id="c-member-pick" class="muted" style="margin-top:6px"></div>
+        <label data-i18n="totalLbl">Total (Rp)</label>
+        <input id="c-total" inputmode="numeric" placeholder="e.g. 40,000" oninput="fmtTotal(this)">
+        <label data-i18n="notaLbl">Nota / receipt no. (optional)</label>
+        <input id="c-nota" placeholder="e.g. TRX-1234">
+        <button class="primary" onclick="registerReceipt()" data-i18n="addReceipt">Add receipt</button>
+        <div class="okmsg" id="c-ok"></div><div class="err" id="c-err2"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="findMemberTitle">Find / manage member</h2>
+        <div class="row">
+          <input id="c-find" data-i18n-ph="searchPh" placeholder="Name or member ID">
+          <button class="ghost" style="flex:0 0 auto" onclick="cashierFindList()" data-i18n="findBtn">Find</button>
+        </div>
+        <div id="c-find-result"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="membersTitle">Members</h2>
+        <div class="row">
+          <select id="c-sort" onchange="renderCashierLists()">
+            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name A–Z</option>
+          </select>
+          <button class="ghost" onclick="exitCashier()" data-i18n="exitBtn">Exit desk</button>
+        </div>
+        <ul class="list" id="c-members"></ul>
+      </div>
+      <div class="card">
+        <h2 data-i18n="activityTitle">Activity</h2>
+        <ul class="list" id="c-activity"></ul>
+      </div>
+      <div class="secret"><button class="ghost danger" onclick="showReset()">Reset app</button></div>
+      <div class="card hidden" id="reset-card">
+        <h2 data-i18n="resetTitle">Reset app — wipes everything</h2>
+        <p class="muted small" data-i18n="resetWarn">This deletes all members, receipts, stamps and activity. Type RESET to confirm.</p>
+        <label data-i18n="pinLbl">Cashier PIN</label>
+        <input id="reset-pin" type="password" inputmode="numeric">
+        <label>Type RESET</label>
+        <input id="reset-confirm" placeholder="RESET">
+        <button class="primary danger" style="background:var(--red)" onclick="doReset()" data-i18n="resetBtn">Reset everything</button>
+        <div class="err" id="reset-err"></div><div class="okmsg" id="reset-ok"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ OWNER ============ -->
+  <section id="view-owner" class="hidden">
+    <div class="card" id="owner-gate">
+      <h2 data-i18n="ownerTitle">Owner Desk</h2>
+      <p class="muted" data-i18n="ownerHint">Owner only. Sign in below.</p>
+      <label data-i18n="codeLbl">Owner code</label>
+      <input id="o-code" type="password" inputmode="numeric" placeholder="••••••">
+      <button class="primary" onclick="ownerLogin()" data-i18n="openDesk">Open desk</button>
+      <div class="err" id="o-err"></div>
+    </div>
+    <div id="owner-desk" class="hidden">
+      <div class="card"><h2 data-i18n="profitTitle">Profit</h2>
+        <div class="tiles">
+          <div class="tile"><span class="muted">Income</span><b id="o-income">Rp 0</b></div>
+          <div class="tile"><span class="muted">Expenses</span><b id="o-exp">Rp 0</b></div>
+        </div>
+        <p style="text-align:center"><b id="o-profit">Rp 0</b> <span class="muted">profit</span></p>
+      </div>
+      <div class="card"><h2 data-i18n="pinCtl">Cashier PIN</h2>
+        <label>New cashier PIN (4–8 digits)</label>
+        <input id="o-pin" inputmode="numeric" placeholder="e.g. 1234">
+        <button class="primary" onclick="setCashierPin()">Set cashier PIN</button>
+        <div class="okmsg" id="o-pin-ok"></div><div class="err" id="o-pin-err"></div>
+      </div>
+      <div class="card"><h2 data-i18n="codeCtl">Change owner code</h2>
+        <label>New owner code (4–8 digits)</label>
+        <input id="o-newcode" inputmode="numeric" placeholder="e.g. 246810">
+        <button class="primary" onclick="changeOwnerCode()">Change my owner code</button>
+        <div class="okmsg" id="o-code-ok"></div><div class="err" id="o-code-err"></div>
+      </div>
+      <div class="card"><h2 data-i18n="setStamps">Set member stamps (0–10)</h2>
+        <label data-i18n="memberLbl">Member</label>
+        <input id="o-member" placeholder="Member ID (e.g. POS-000001)">
+        <label>Pass</label>
+        <select id="o-pass"><option value="meal">Meal</option><option value="beverage">Beverage</option></select>
+        <label>Stamps</label>
+        <input id="o-stamps" type="number" min="0" max="10" value="10">
+        <button class="primary" onclick="setStamps()">Set stamps</button>
+        <div class="okmsg" id="o-st-ok"></div><div class="err" id="o-st-err"></div>
+      </div>
+      <div class="card"><h2 data-i18n="expensesTitle">Add expense</h2>
+        <label>Label</label><input id="o-ex-label" placeholder="e.g. Coffee beans">
+        <label>Amount (Rp)</label><input id="o-ex-amount" inputmode="numeric" placeholder="e.g. 150,000" oninput="fmtTotal(this)">
+        <button class="primary" onclick="addExpense()">Add expense</button>
+        <div class="okmsg" id="o-ex-ok"></div><div class="err" id="o-ex-err"></div>
+      </div>
+      <div class="card"><h2 data-i18n="receiptsTitle">All receipts</h2><ul class="list" id="o-receipts"></ul></div>
+      <button class="ghost" onclick="exitOwner()" data-i18n="exitBtn">Exit desk</button>
+    </div>
+  </section>
+</main>
+<footer>POS COFFEE • 1 stamp per Rp 40,000 • Redeem at 10 stamps</footer>
+<script>
+// ---------- two SEPARATE apps, SAME design ----------
+// App 1 Installable (Member + Cashier only, PWA; no Owner tab)
+// App 2 Owner       (Member + Cashier + Owner tabs, full powers)
+// Each app is its own folder + its own link, and sets window.APP_MODE in
+// its own config.js. Both talk to the SAME shared shop data service.
+// The design (this file) is one shared file — nothing about the look
+// changes between the two apps.
+const APP_MODE = (window.APP_MODE === 'install' || window.APP_MODE === 'owner') ? window.APP_MODE
+  : (location.pathname.replace(/\/+$/, '') === '/install'
+  || new URLSearchParams(location.search).get('app') === 'install') ? 'install' : 'owner';
+const IS_INSTALL = APP_MODE === 'install';
+if (IS_INSTALL) {
+  // Installable version: no Owner section at all (features only — no design change).
+  document.getElementById('view-owner').classList.add('hidden');
+  // Service worker makes it installable as a PWA (offline app shell, add to home screen).
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+}
+
+// ---------- i18n (EN / ID / ZH with pinyin / HOK with Pe̍h-ōe-jī) ----------
+const LANGS = [
+  {code:'en', flag:'🇬🇧', short:'ENG', name:'English'},
+  {code:'id', flag:'🇮🇩', short:'IND', name:'Indonesia'},
+  {code:'zh', flag:'🇨🇳', short:'ZH', name:'中文 Zhōngwén'},
+  {code:'hok', flag:'🇹🇼', short:'HOK', name:'台語 Tâi-gí'},
+];
+const T = {
+  en:{tabMember:'Member',tabCashier:'Cashier',tabOwner:'Owner',memberTitle:'My Loyalty Card',
+    memberHint:'Register once, or find your card by name, member ID or barcode.',
+    searchPh:'Name or member ID (e.g. POS-000001)',findBtn:'Find',registerTitle:'Register — new member',
+    nameLbl:'Name',phoneLbl:'Phone (optional)',registerBtn:'Register me',
+    cashierTitle:'Cashier Desk',pinHint:'Enter the cashier PIN to open the desk.',pinLbl:'Cashier PIN',
+    openDesk:'Open desk',salesTitle:'Selling',dailyLbl:'Daily',monthlyLbl:'Monthly',
+    regReceipt:'Register a paid receipt',receiptNote:'Receipt is just an example entry — no photo needed.',
+    memberLbl:'Member',totalLbl:'Total (Rp)',notaLbl:'Nota / receipt no. (optional)',addReceipt:'Add receipt',
+    findMemberTitle:'Find / manage member',membersTitle:'Members',exitBtn:'Exit desk',activityTitle:'Activity',
+    resetTitle:'Reset app — wipes everything',resetWarn:'This deletes all members, receipts, stamps and activity. Type RESET to confirm.',
+    resetBtn:'Reset everything',ownerTitle:'Owner Desk',ownerHint:'Owner only. Sign in below.',
+    codeLbl:'Owner code',profitTitle:'Profit',pinCtl:'Cashier PIN',codeCtl:'Change owner code',
+    setStamps:'Set member stamps (0–10)',expensesTitle:'Add expense',receiptsTitle:'All receipts',
+    meal:'Meal',beverage:'Beverage',claim:'Claim',redeem:'Redeem free',claimed:'Claimed',stamps:'stamps',
+    unclaimed:'Not claimed yet',joined:'Joined',noMember:'Member not found.'},
+  id:{tabMember:'Member',tabCashier:'Kasir',tabOwner:'Owner',memberTitle:'Kartu Loyalitas Saya',
+    memberHint:'Daftar sekali, atau cari kartu Anda dengan nama, ID member, atau barcode.',
+    searchPh:'Nama atau ID member (cth. POS-000001)',findBtn:'Cari',registerTitle:'Daftar — member baru',
+    nameLbl:'Nama',phoneLbl:'Telepon (opsional)',registerBtn:'Daftarkan saya',
+    cashierTitle:'Meja Kasir',pinHint:'Masukkan PIN kasir untuk membuka meja.',pinLbl:'PIN Kasir',
+    openDesk:'Buka meja',salesTitle:'Penjualan',dailyLbl:'Harian',monthlyLbl:'Bulanan',
+    regReceipt:'Daftarkan nota yang sudah dibayar',receiptNote:'Nota hanya contoh — tidak perlu foto.',
+    memberLbl:'Member',totalLbl:'Total (Rp)',notaLbl:'No. nota (opsional)',addReceipt:'Tambah nota',
+    findMemberTitle:'Cari / kelola member',membersTitle:'Member',exitBtn:'Keluar',activityTitle:'Aktivitas',
+    resetTitle:'Reset aplikasi — menghapus semuanya',resetWarn:'Ini menghapus semua member, nota, stempel, dan aktivitas. Ketik RESET untuk konfirmasi.',
+    resetBtn:'Reset semuanya',ownerTitle:'Meja Owner',ownerHint:'Hanya owner. Masuk di bawah.',
+    codeLbl:'Kode owner',profitTitle:'Keuntungan',pinCtl:'PIN Kasir',codeCtl:'Ganti kode owner',
+    setStamps:'Atur stempel member (0–10)',expensesTitle:'Tambah pengeluaran',receiptsTitle:'Semua nota',
+    meal:'Makanan',beverage:'Minuman',claim:'Klaim',redeem:'Tukar gratis',claimed:'Sudah diklaim',stamps:'stempel',
+    unclaimed:'Belum diklaim',joined:'Bergabung',noMember:'Member tidak ditemukan.'},
+  zh:{tabMember:'会员 Huìyuán',tabCashier:'收银 Shōuyín',tabOwner:'店主 Diànzhǔ',memberTitle:'我的会员卡 Wǒ de huìyuán kǎ',
+    memberHint:'注册一次，或用姓名、会员号或条码查找。Zhùcè yí cì, huò yòng xìngmíng, huìyuán hào huò tiáomǎ cházhǎo.',
+    searchPh:'姓名或会员号 (如 POS-000001)',findBtn:'查找 Cházhǎo',registerTitle:'注册 — 新会员 Zhùcè — xīn huìyuán',
+    nameLbl:'姓名 Xìngmíng',phoneLbl:'电话 (可选) Diànhuà (kěxuǎn)',registerBtn:'为我注册 Wèi wǒ zhùcè',
+    cashierTitle:'收银台 Shōuyín tái',pinHint:'输入收银密码打开。Shūrù shōuyín mìmǎ dǎkāi.',pinLbl:'收银密码 Shōuyín mìmǎ',
+    openDesk:'打开 Open',salesTitle:'销售 Xiāoshòu',dailyLbl:'今天 Jīntiān',monthlyLbl:'本月 Běnyuè',
+    regReceipt:'登记已付款收据 Dēngjì yǐ fùkuǎn shōujù',receiptNote:'收据只是例子 — 不需要照片。Shōujù zhǐshì lìzi — bù xūyào zhàopiàn.',
+    memberLbl:'会员 Huìyuán',totalLbl:'总额 (Rp) Zǒng\'é',notaLbl:'收据号 (可选) Shōujù hào (kěxuǎn)',addReceipt:'添加收据 Tiānjiā shōujù',
+    findMemberTitle:'查找 / 管理会员 Cházhǎo / guǎnlǐ huìyuán',membersTitle:'会员 Huìyuán',exitBtn:'退出 Tuìchū',activityTitle:'动态 Dòngtài',
+    resetTitle:'重置应用 — 清除全部 Chóngzhì yìngyòng — qīngchú quánbù',resetWarn:'这将删除所有会员、收据、印章和动态。输入 RESET 确认。Zhè jiāng shānchú suǒyǒu huìyuán, shōujù, yìnzhāng hé dòngtài. Shūrù RESET quèrèn.',
+    resetBtn:'全部重置 Quánbù chóngzhì',ownerTitle:'店主台 Diànzhǔ tái',ownerHint:'仅限店主。请在下方登录。Jǐn xiàn diànzhǔ. Qǐng zài xiàfāng dēnglù.',
+    codeLbl:'店主代码 Diànzhǔ dàimǎ',profitTitle:'利润 Lìrùn',pinCtl:'收银密码 Shōuyín mìmǎ',codeCtl:'更改店主代码 Gēnggǎi diànzhǔ dàimǎ',
+    setStamps:'设置会员印章 (0–10) Shèzhì huìyuán yìnzhāng',expensesTitle:'添加支出 Tiānjiā zhīchū',receiptsTitle:'全部收据 Quánbù shōujù',
+    meal:'餐 Cān',beverage:'饮料 Yǐnliào',claim:'领取 Lǐngqǔ',redeem:'免费兑换 Miǎnfèi duìhuàn',claimed:'已领取 Yǐ lǐngqǔ',stamps:'印章 Yìnzhāng',
+    unclaimed:'尚未领取 Shàngwèi lǐngqǔ',joined:'加入 Jiārù',noMember:'找不到会员。Zhǎo bù dào huìyuán.'},
+  hok:{tabMember:'Hōe-oân 會員',tabCashier:'Siu-gîn 收銀',tabOwner:'Tiàm-chú 店主',memberTitle:'Góa ê hōe-oân-khah 阮的會員卡',
+    memberHint:'Chù-chheh chi̍t-pái, á-sī iōng miâ, hōe-oân hō, á-sī tiâu-má chhōe. 註冊一次，或用姓名、會員號或條碼查找。',
+    searchPh:'Miâ ia̍h hōe-oân hō (pí-jû POS-000001)',findBtn:'Chhōe 找',registerTitle:'Chù-chheh — sin hōe-oân 註冊 — 新會員',
+    nameLbl:'Miâ 名',phoneLbl:'Tiān-ōe (khó-lêng) 電話 (可選)',registerBtn:'Kā góa chù-chheh 幫我註冊',
+    cashierTitle:'Siu-gîn-tâi 收銀台',pinHint:'Su-ji̍p siu-gîn bi̍t-bé lâi khui. 輸入收銀密碼來開。',pinLbl:'Siu-gîn bi̍t-bé 收銀密碼',
+    openDesk:'Khui 開',salesTitle:'Siau-siū 銷售',dailyLbl:'Kin-á-ji̍t 今日',monthlyLbl:'Chit goe̍h 本月',
+    regReceipt:'Teng-kì í-keng hù-khoán ê siu-kù 登記已經付款的收據',receiptNote:'Siu-kù kan-na sī lē-chú — bián siòng-phìⁿ. 收據只是例子 — 不用相片。',
+    memberLbl:'Hōe-oân 會員',totalLbl:'Chóng-gia̍h (Rp) 總額',notaLbl:'Siu-kù hō (khó-lêng) 收據號 (可選)',addReceipt:'Ke siu-kù 加收據',
+    findMemberTitle:'Chhōe / koán-lí hōe-oân 找 / 管理會員',membersTitle:'Hōe-oân 會員',exitBtn:'Chhut-khì 出去',activityTitle:'Oa̍h-tāng 活動',
+    resetTitle:'Tiông-tì èng-iōng — chheng-lí lóng-chóng 重置應用 — 清除全部',resetWarn:'Che ē thâi-tiāu só͘-ū hōe-oân, siu-kù, ìn-chiong kap oa̍h-tāng. Su-ji̍p RESET lâi khak-jīn. 這會刪除所有會員、收據、印章和活動。輸入 RESET 來確認。',
+    resetBtn:'Lóng-chóng tiông-tì 全部重置',ownerTitle:'Tiàm-chú-tâi 店主台',ownerHint:'Kan-na tiàm-chú. Chhiáⁿ tī ē-kha ji̍p-lâi. 僅限店主。請在下方登入。',
+    codeLbl:'Tiàm-chú bi̍t-bé 店主密碼',profitTitle:'Lī-sûn 利潤',pinCtl:'Siu-gîn bi̍t-bé 收銀密碼',codeCtl:'Kái tiàm-chú bi̍t-bé 改店主密碼',
+    setStamps:'Siat hōe-oân ìn-chiong (0–10) 設會員印章',expensesTitle:'Ke chi-chhut 加支出',receiptsTitle:'Só͘-ū siu-kù 全部收據',
+    meal:'Chia̍h-mi̍h 食物',beverage:'Ím-liāu 飲料',claim:'Niá 領',redeem:'Bián-chîⁿ ōaⁿ 免費換',claimed:'Í-keng niá 已經領',stamps:'ìn-chiong 印章',
+    unclaimed:'Iáu-bōe niá 還未領',joined:'Ka-ji̍p 加入',noMember:'Chhōe bô hōe-oân. 找不到會員。'},
+};
+let lang = localStorage.getItem('pos-lang') || 'en';
+const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
+function applyLang(){
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  const cur = LANGS.find(l => l.code === lang) || LANGS[0];
+  document.getElementById('langBtn').textContent = cur.flag + ' ' + cur.short + ' ▾';
+  document.getElementById('langList').innerHTML = LANGS.map(l =>
+    `<button class="${l.code===lang?'on':''}" onclick="setLang('${l.code}')">${l.flag} ${l.short} — ${l.name}</button>`).join('');
+  document.getElementById('themeBtn').textContent = document.body.classList.contains('dark') ? '☀️ Light' : '🌙 Dark';
+  if (currentMember) renderMemberCard(currentMember);
+  renderCashierLists();
+}
+function setLang(c){ lang = c; localStorage.setItem('pos-lang', c); closeMenus(); applyLang(); }
+function toggleLangMenu(e){ e.stopPropagation(); document.getElementById('navList').classList.add('hidden'); document.getElementById('langList').classList.toggle('hidden'); }
+function toggleNavMenu(e){ e.stopPropagation(); document.getElementById('langList').classList.add('hidden'); document.getElementById('navList').classList.toggle('hidden'); }
+function closeMenus(){ const a = document.getElementById('langList'), b = document.getElementById('navList'); if (a) a.classList.add('hidden'); if (b) b.classList.add('hidden'); }
+document.addEventListener('click', e => { if (!e.target.closest('.langmenu') && !e.target.closest('.navmenu')) closeMenus(); });
+function toggleTheme(){ document.body.classList.toggle('dark'); localStorage.setItem('pos-theme', document.body.classList.contains('dark')?'dark':'light'); applyLang(); }
+if (localStorage.getItem('pos-theme') === 'dark') document.body.classList.add('dark');
+
+// ---------- api ----------
+const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('en-US');
+const fmtNum = n => Number(n || 0).toLocaleString('en-US');
+async function api(path, opts){
+  const r = await fetch(path, { headers: {'Content-Type':'application/json'}, ...(opts||{}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+  return j;
+}
+function fmtTotal(el){ const d = el.value.replace(/\D/g,''); el.value = d ? Number(d).toLocaleString('en-US') : ''; }
+const parseTotal = s => Math.floor(Number(String(s||'').replace(/\D/g,'')) || 0);
+function showTab(tab){
+  if (tab === 'owner' && IS_INSTALL) tab = 'member'; // Installable has no Owner section
+  ['member','cashier','owner'].forEach(x => {
+    const v = document.getElementById('view-'+x);
+    if (v) v.classList.toggle('hidden', x !== tab);
+    const nb = document.getElementById('nav-'+x);
+    if (nb) nb.classList.toggle('on', x === tab);
+  });
+  closeMenus();
+  if (tab === 'cashier') loadSales();
+  if (tab === 'owner' && ownerCode) loadOwnerDash();
+}
+function goView(tab){ showTab(tab); }
+
+// ---------- member ----------
+let currentMember = null;
+async function registerMember(){
+  const name = document.getElementById('r-name').value.trim();
+  const phone = document.getElementById('r-phone').value.trim();
+  const err = document.getElementById('r-err'), ok = document.getElementById('r-ok');
+  err.textContent = ''; ok.textContent = '';
+  try {
+    const j = await api('/api/members/register', { method:'POST', body: JSON.stringify({ name, phone }) });
+    ok.textContent = 'Welcome, ' + j.member.name + '! Your member ID is ' + j.member.id;
+    document.getElementById('r-name').value = ''; document.getElementById('r-phone').value = '';
+    currentMember = j.member; renderMemberCard(j.member);
+  } catch(e){ err.textContent = e.message; }
+}
+async function findMember(){
+  const q = document.getElementById('m-search').value.trim();
+  const err = document.getElementById('m-err'); err.textContent = '';
+  if (!q) return;
+  try {
+    if (/^POS-/i.test(q)) { const j = await api('/api/members/' + encodeURIComponent(q.toUpperCase())); currentMember = j.member; renderMemberCard(j.member, j.receipts, j.redemptions); }
+    else { const s = await api('/api/state?search=' + encodeURIComponent(q));
+      if (!s.members.length) throw new Error(t('noMember'));
+      currentMember = s.members[0]; const j = await api('/api/members/' + currentMember.id); renderMemberCard(j.member, j.receipts, j.redemptions); }
+  } catch(e){ err.textContent = e.message; }
+}
+function dots(n){ let h = ''; for (let i=0;i<10;i++) h += `<span class="dot ${i<n?'full':''}">${i<n?'✓':i+1}</span>`; return `<div class="dots">${h}</div>`; }
+function passBlock(member, type){
+  const n = type === 'meal' ? member.mealStamps : member.bevStamps;
+  const can = n >= 10;
+  return `<div class="pass"><b>${t(type)} — ${n}/10 ${t('stamps')}</b>${dots(n)}
+    <button class="primary" style="margin-top:8px" ${can?'':'disabled'} onclick="redeem('${member.id}','${type}')">${t('redeem')} (${t(type)})</button></div>`;
+}
+function renderMemberCard(member, receipts, redemptions){
+  receipts = receipts || []; redemptions = redemptions || [];
+  const unclaimed = receipts.filter(r => !r.claimed);
+  document.getElementById('member-card').innerHTML = `
+  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+    <h3>${member.name} <span class="badge">${member.id}</span></h3>
+    <p class="muted small">${t('joined')}: ${new Date(member.joinedAt).toLocaleDateString()}</p>
+    <div class="passgrid">${passBlock(member,'meal')}${passBlock(member,'beverage')}</div>
+    <h3>${t('receiptsTitle')}</h3>
+    ${receipts.length ? receipts.map(r => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0">
+        <span><b>${r.id}</b> — ${fmtRp(r.total)}<br><span class="muted small">${r.claimed ? t('claimed') + ' · ' + t(r.passType) + ' · +' + r.stamps : t('unclaimed')}</span></span>
+        ${r.claimed ? '<span class="badge green">✓</span>' : `<span><button class="ghost" onclick="claim('${r.id}','meal')">${t('claim')} ${t('meal')}</button> <button class="ghost" onclick="claim('${r.id}','beverage')">${t('claim')} ${t('beverage')}</button></span>`}
+      </div>`).join('') : '<p class="muted">—</p>'}
+    ${redemptions.length ? `<h3>Redeems</h3>` + redemptions.map(r => `<p class="muted small">✓ ${t(r.passType)} — ${new Date(r.createdAt).toLocaleString()}</p>`).join('') : ''}
+  </div>`;
+}
+async function claim(id, passType){
+  try { const j = await api('/api/receipts/' + id + '/claim', { method:'POST', body: JSON.stringify({ passType }) });
+    currentMember = j.member;
+    if (j.warnWaste) alert('0 stamps — total was under Rp 40,000. Leftover does not carry over.');
+    const r = await api('/api/members/' + j.member.id); renderMemberCard(r.member, r.receipts, r.redemptions);
+  } catch(e){ alert(e.message); }
+}
+async function redeem(memberId, passType){
+  try { const j = await api('/api/redeem', { method:'POST', body: JSON.stringify({ memberId, passType }) });
+    alert('🎉 Free ' + passType + ' redeemed!'); currentMember = j.member;
+    const r = await api('/api/members/' + j.member.id); renderMemberCard(r.member, r.receipts, r.redemptions);
+  } catch(e){ alert(e.message); }
+}
+
+// ---------- cashier ----------
+let cashierPin = sessionStorage.getItem('pos-pin') || '';
+let cashierMember = null;
+async function cashierLogin(){
+  const pin = document.getElementById('c-pin').value.trim();
+  const err = document.getElementById('c-err'); err.textContent = '';
+  try {
+    const info = await api('/api/info');
+    if (!info.cashierPinSet) { err.textContent = 'No cashier PIN set yet — please ask the shop to set one first.'; return; }
+    await api('/api/sales?pin=' + encodeURIComponent(pin)); // PIN check
+    cashierPin = pin; sessionStorage.setItem('pos-pin', pin);
+    document.getElementById('cashier-gate').classList.add('hidden');
+    document.getElementById('cashier-desk').classList.remove('hidden');
+    loadSales(); renderCashierLists();
+  } catch(e){ err.textContent = e.message; }
+}
+function exitCashier(){ cashierPin=''; sessionStorage.removeItem('pos-pin');
+  document.getElementById('cashier-desk').classList.add('hidden');
+  document.getElementById('cashier-gate').classList.remove('hidden'); }
+async function loadSales(){
+  if (!cashierPin) return;
+  try { const s = await api('/api/sales?pin=' + encodeURIComponent(cashierPin));
+    document.getElementById('sale-daily').textContent = fmtRp(s.daily.total);
+    document.getElementById('sale-daily-n').textContent = s.daily.count + ' nota';
+    document.getElementById('sale-monthly').textContent = fmtRp(s.monthly.total);
+    document.getElementById('sale-monthly-n').textContent = s.monthly.count + ' nota';
+  } catch(e){}
+}
+async function findCashierMember(){
+  const q = document.getElementById('c-member').value.trim();
+  if (!q) return;
+  try {
+    const s = await api('/api/state?search=' + encodeURIComponent(q));
+    if (!s.members.length) { document.getElementById('c-member-pick').textContent = t('noMember'); cashierMember = null; return; }
+    cashierMember = s.members[0];
+    document.getElementById('c-member-pick').innerHTML = `✓ <b>${cashierMember.name}</b> <span class="badge">${cashierMember.id}</span> — Meal ${cashierMember.mealStamps}/10 · Beverage ${cashierMember.bevStamps}/10`;
+  } catch(e){ document.getElementById('c-member-pick').textContent = e.message; }
+}
+async function registerReceipt(){
+  const ok = document.getElementById('c-ok'), err = document.getElementById('c-err2');
+  ok.textContent=''; err.textContent='';
+  if (!cashierMember) { err.textContent = 'Find the member first.'; return; }
+  const total = parseTotal(document.getElementById('c-total').value);
+  const nota = document.getElementById('c-nota').value.trim();
+  try {
+    const j = await api('/api/receipts', { method:'POST', body: JSON.stringify({ pin: cashierPin, memberId: cashierMember.id, total, nota }) });
+    ok.textContent = `✓ ${j.receipt.id} — ${fmtRp(total)} registered. Worth ${j.potentialStamps} stamp${j.potentialStamps===1?'':'s'} when the member claims it.`;
+    document.getElementById('c-total').value=''; document.getElementById('c-nota').value='';
+    loadSales(); renderCashierLists();
+  } catch(e){ err.textContent = e.message; }
+}
+async function cashierFindList(){
+  const q = document.getElementById('c-find').value.trim();
+  const s = await api('/api/state?search=' + encodeURIComponent(q));
+  document.getElementById('c-find-result').innerHTML = s.members.length
+    ? s.members.map(m => `<p style="margin:6px 0"><b>${m.name}</b> <span class="badge">${m.id}</span> — Meal ${m.mealStamps}/10 · Beverage ${m.bevStamps}/10</p>`).join('')
+    : '<p class="muted">' + t('noMember') + '</p>';
+}
+async function renderCashierLists(){
+  if (!cashierPin) return;
+  const sort = document.getElementById('c-sort').value;
+  const s = await api('/api/state?sort=' + sort);
+  let ms = s.members.slice();
+  if (sort === 'name') ms.sort((a,b) => a.name.localeCompare(b.name));
+  if (sort === 'oldest') ms.sort((a,b) => a.joinedAt.localeCompare(b.joinedAt));
+  if (sort === 'newest') ms.sort((a,b) => b.joinedAt.localeCompare(a.joinedAt));
+  document.getElementById('c-members').innerHTML = ms.map(m =>
+    `<li><span><b>${m.name}</b> <span class="badge">${m.id}</span><br><span class="muted small">${t('joined')} ${new Date(m.joinedAt).toLocaleDateString()} · Meal ${m.mealStamps}/10 · Beverage ${m.bevStamps}/10</span></span></li>`).join('') || '<li class="muted">—</li>';
+  document.getElementById('c-activity').innerHTML = s.activity.slice(0,20).map(a =>
+    `<li><span>${a.text}</span><span class="muted small">${new Date(a.createdAt).toLocaleString()}</span></li>`).join('') || '<li class="muted">—</li>';
+}
+function showReset(){ document.getElementById('reset-card').classList.remove('hidden'); }
+async function doReset(){
+  const err = document.getElementById('reset-err'), ok = document.getElementById('reset-ok');
+  err.textContent=''; ok.textContent='';
+  try {
+    await api('/api/reset', { method:'POST', body: JSON.stringify({ pin: document.getElementById('reset-pin').value.trim(), confirm: document.getElementById('reset-confirm').value.trim() }) });
+    ok.textContent = 'App reset to a fresh start.'; exitCashier(); renderCashierLists();
+  } catch(e){ err.textContent = e.message; }
+}
+
+// ---------- owner ----------
+let ownerCode = sessionStorage.getItem('pos-owner') || '';
+async function ownerLogin(){
+  const code = document.getElementById('o-code').value.trim();
+  const err = document.getElementById('o-err'); err.textContent='';
+  try { await api('/api/owner/login', { method:'POST', body: JSON.stringify({ code }) });
+    ownerCode = code; sessionStorage.setItem('pos-owner', code);
+    document.getElementById('owner-gate').classList.add('hidden');
+    document.getElementById('owner-desk').classList.remove('hidden');
+    loadOwnerDash();
+  } catch(e){ err.textContent = e.message; }
+}
+function exitOwner(){ ownerCode=''; sessionStorage.removeItem('pos-owner');
+  document.getElementById('owner-desk').classList.add('hidden');
+  document.getElementById('owner-gate').classList.remove('hidden'); }
+async function loadOwnerDash(){
+  if (!ownerCode) return;
+  try { const d = await api('/api/owner/dashboard?code=' + encodeURIComponent(ownerCode));
+    document.getElementById('o-income').textContent = fmtRp(d.income);
+    document.getElementById('o-exp').textContent = fmtRp(d.expenses);
+    document.getElementById('o-profit').textContent = fmtRp(d.profit);
+    const s = await api('/api/state');
+    document.getElementById('o-receipts').innerHTML = s.receipts.map(r =>
+      `<li><span><b>${r.id}</b> — ${fmtRp(r.total)} · ${r.claimed ? t('claimed') + ' ' + t(r.passType) : t('unclaimed')}</span>
+       <button class="ghost danger" onclick="deleteReceipt('${r.id}')">✕</button></li>`).join('') || '<li class="muted">—</li>';
+  } catch(e){}
+}
+async function setCashierPin(){
+  const ok = document.getElementById('o-pin-ok'), err = document.getElementById('o-pin-err');
+  ok.textContent=''; err.textContent='';
+  try { await api('/api/owner/cashier-pin', { method:'POST', body: JSON.stringify({ code: ownerCode, pin: document.getElementById('o-pin').value.trim() }) });
+    ok.textContent = 'Cashier PIN set.'; } catch(e){ err.textContent = e.message; }
+}
+async function changeOwnerCode(){
+  const ok = document.getElementById('o-code-ok'), err = document.getElementById('o-code-err');
+  ok.textContent=''; err.textContent='';
+  try { await api('/api/owner/change-code', { method:'POST', body: JSON.stringify({ code: ownerCode, newCode: document.getElementById('o-newcode').value.trim() }) });
+    ok.textContent = 'Owner code changed. Remember your new code!'; ownerCode = document.getElementById('o-newcode').value.trim(); sessionStorage.setItem('pos-owner', ownerCode);
+  } catch(e){ err.textContent = e.message; }
+}
+async function setStamps(){
+  const ok = document.getElementById('o-st-ok'), err = document.getElementById('o-st-err');
+  ok.textContent=''; err.textContent='';
+  try { await api('/api/owner/set-stamps', { method:'POST', body: JSON.stringify({ code: ownerCode, memberId: document.getElementById('o-member').value.trim().toUpperCase(), passType: document.getElementById('o-pass').value, stamps: Number(document.getElementById('o-stamps').value) }) });
+    ok.textContent = 'Stamps set.'; } catch(e){ err.textContent = e.message; }
+}
+async function addExpense(){
+  const ok = document.getElementById('o-ex-ok'), err = document.getElementById('o-ex-err');
+  ok.textContent=''; err.textContent='';
+  try { await api('/api/owner/expenses', { method:'POST', body: JSON.stringify({ code: ownerCode, label: document.getElementById('o-ex-label').value.trim(), amount: parseTotal(document.getElementById('o-ex-amount').value) }) });
+    ok.textContent = 'Expense added.'; loadOwnerDash(); } catch(e){ err.textContent = e.message; }
+}
+async function deleteReceipt(id){
+  if (!confirm('Delete receipt ' + id + '? Claimed stamps will be reversed.')) return;
+  try { await api('/api/receipts/' + id, { method:'DELETE', body: JSON.stringify({ code: ownerCode }) }); loadOwnerDash(); }
+  catch(e){ alert(e.message); }
+}
+
+// ---------- barcode scan ----------
+let scanStream = null;
+async function scanBarcode(targetInputId){
+  const videoId = targetInputId === 'm-search' ? 'm-video' : 'c-video';
+  const video = document.getElementById(videoId);
+  if (!('BarcodeDetector' in window)) { alert('Camera scan not supported on this phone — type the member ID instead.'); return; }
+  try {
+    const detector = new BarcodeDetector({ formats: ['code_39','code_128','ean_13','qr_code'] });
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = scanStream; video.classList.remove('hidden'); await video.play();
+    const tick = async () => {
+      if (!scanStream) return;
+      try { const codes = await detector.detect(video);
+        if (codes.length) { stopScan(videoId); document.getElementById(targetInputId).value = codes[0].rawValue;
+          if (targetInputId === 'm-search') findMember(); else findCashierMember(); return; }
+      } catch(e){}
+      requestAnimationFrame(tick);
+    };
+    tick();
+    setTimeout(() => stopScan(videoId), 30000);
+  } catch(e){ alert('Camera unavailable: ' + e.message); }
+}
+function stopScan(videoId){ if (scanStream) { scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
+  if (videoId) document.getElementById(videoId).classList.add('hidden'); }
+
+// ---------- init ----------
+(async function init(){
+  try { const info = await api('/api/info');
+    document.getElementById('pin-not-set').textContent = info.cashierPinSet ? '' :
+      'No cashier PIN yet — please ask the shop to set one first.';
+    document.getElementById('hdr-sub').textContent = info.shopName + ' — Loyalty · 1 stamp per ' + fmtRp(info.stampValue) + ' · Redeem at ' + info.redeemAt;
+  } catch(e){ document.getElementById('hdr-sub').textContent = 'Server not reachable — is it running?'; }
+  applyLang();
+  if (!IS_INSTALL) showTab('owner'); // Owner app opens straight on the code entry, no tabs
+  setInterval(() => { if (cashierPin) { loadSales(); renderCashierLists(); } }, 5000); // live shared view
+})();
+</script>
+</body>
+</html>
