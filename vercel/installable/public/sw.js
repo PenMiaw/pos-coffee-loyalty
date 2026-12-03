@@ -1,7 +1,7 @@
 // POS COFFEE — service worker for the Installable version.
 // Caches the app shell so the app installs and opens offline.
 // API calls (/api/*) are NEVER cached — loyalty data always comes live from the server.
-const CACHE = 'pos-coffee-v3';
+const CACHE = 'pos-coffee-v4';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
