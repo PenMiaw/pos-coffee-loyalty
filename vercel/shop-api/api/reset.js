@@ -10,7 +10,13 @@ module.exports = createHandler(async (req, res, ctx) => {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
   const b = await readBody(req);
-  const pin = needCashierPin(db, b); if (!pin.ok) return send(res, 403, pin);
+  // Reset is PIN-gated in both desks: the Cashier desk sends the cashier
+  // PIN, the Owner desk sends the owner code. Either one authorises it.
+  if (b.code && String(b.code) === db.settings.ownerCode) {
+    // owner authorised — fall through
+  } else {
+    const pin = needCashierPin(db, b); if (!pin.ok) return send(res, 403, pin);
+  }
   if (String(b.confirm || '') !== 'RESET') return send(res, 400, { ok: false, error: 'Type RESET to confirm.' });
   const fresh = store.freshState();
   fresh.settings = db.settings;          // owner code + cashier PIN survive

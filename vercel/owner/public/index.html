@@ -103,7 +103,6 @@ ul.list li:last-child{border-bottom:0}
 .tile p{margin:0;font-size:14px;color:var(--dim)}
 .tile b{display:block;margin-top:4px;font-family:var(--font-mono2);font-size:20px;font-weight:600}
 .tiles3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
-@media(min-width:480px){.tiles3{grid-template-columns:1fr 1fr 1fr}}
 .cardtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .cardtop .brand{font-family:var(--card-font);font-size:18px;font-weight:700;letter-spacing:.5px}
 .cardtop .promo{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--dim)}
@@ -349,6 +348,9 @@ const en = {
   noCashiers: "No cashiers yet — add one below, or use the shared cashier PIN.",
   cashierBlockedMsg: "Cashier blocked.",
   cashierUnblockedMsg: "Cashier unblocked.",
+  changePinBtn: "Change PIN",
+  cashierPinChanged: "Cashier PIN changed.",
+  errCASHIER_PIN_EXISTS: "Another cashier already uses that PIN — pick a different one.",
   errCASHIER_BLOCKED: "Cashier is blocked.",
   errGENERIC: "Something went wrong — try again.",
 };
@@ -532,6 +534,9 @@ const id = {
   noCashiers: "Belum ada kasir — tambah satu di bawah, atau pakai PIN kasir bersama.",
   cashierBlockedMsg: "Kasir diblokir.",
   cashierUnblockedMsg: "Blokir kasir dibuka.",
+  changePinBtn: "Ubah PIN",
+  cashierPinChanged: "PIN kasir diubah.",
+  errCASHIER_PIN_EXISTS: "Kasir lain sudah memakai PIN itu — pilih PIN lain.",
   errCASHIER_BLOCKED: "Kasir diblokir.",
   errGENERIC: "Ada yang salah — coba lagi.",
 };
@@ -715,6 +720,9 @@ const zh = {
   noCashiers: "暂无收银员 — 在下方添加一位，或使用共用收银员密码 (zàn wú shōuyínyuán — zài xiàfāng tiānjiā yí wèi, huò shǐyòng gòngyòng shōuyínyuán mìmǎ)。",
   cashierBlockedMsg: "收银员已封禁 (shōuyínyuán yǐ fēngjìn)。",
   cashierUnblockedMsg: "收银员已解封 (shōuyínyuán yǐ jiěfēng)。",
+  changePinBtn: "更改密码 (gēnggǎi mìmǎ)",
+  cashierPinChanged: "收银员密码已更改 (shōuyínyuán mìmǎ yǐ gēnggǎi)。",
+  errCASHIER_PIN_EXISTS: "另一位收银员已使用该密码 — 请换一个 (lìng yī wèi shōuyínyuán yǐ shǐyòng gāi mìmǎ — qǐng huàn yī gè)。",
   errCASHIER_BLOCKED: "收银员已被封禁 (shōuyínyuán yǐ bèi fēngjìn)。",
   errGENERIC: "出了点问题 — 请再试一次 (chū le diǎn wèntí — qǐng zài shì yí cì)。",
 };
@@ -898,6 +906,9 @@ const nan = {
   noCashiers: "猶未有收銀員 — 佇下跤加一个，抑是用共用的收銀員密碼 (iáu-bōe ū siu-gîn-oân — tī ē-kha ke chit-kò, ia̍h-sī iōng kiōng-iōng ê siu-gîn-oân bi̍t-bé)。",
   cashierBlockedMsg: "收銀員已經封鎖 (siu-gîn-oân í-keng hong-só)。",
   cashierUnblockedMsg: "收銀員已經解鎖 (siu-gîn-oân í-keng kái-só)。",
+  changePinBtn: "改密碼 (kái bi̍t-bé)",
+  cashierPinChanged: "收銀員密碼改好矣 (siu-gîn-oân bi̍t-bé kái hó ah)。",
+  errCASHIER_PIN_EXISTS: "另外一个收銀員已經用彼个密碼矣 — 請換一个 (lēng-gōa chit-ê siu-gîn-oân í-keng iōng hit-ê bi̍t-bé ah — chhiáⁿ ōaⁿ chit-ê)。",
   errCASHIER_BLOCKED: "收銀員已經封鎖 (siu-gîn-oân í-keng hong-só)。",
   errGENERIC: "有淡薄仔問題 — 請閣試一擺 (ū tām-po̍h-á bûn-tê — chhiáⁿ koh chhì chit-pái)。",
 };
@@ -910,7 +921,9 @@ function fmt(template, params) {
 }
 function rp(lang, n) { return new Intl.NumberFormat(LOCALES[lang]).format(n); }
 function fmtDate(lang, iso) {
-  return new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 }
 function errText(t, code) {
   var v = t['err' + code];
@@ -1003,6 +1016,7 @@ var S = {
   cashierNameInput: '', cashierId: null, cashierName: '',
   deleteMemberConfirm: false, deleteCashierConfirm: null,
   newCashierName: '', newCashierPin: '', cashierMsg: '', cashierErr: '', ownerPollSig: '',
+  changeCashierPinId: null, changeCashierPinInput: '',
   ownerCode: '', dash: null, dashErr: '',
   expLabel: '', expAmount: '', expMsg: '', expErr: '',
   cashierPinInput: '', ownerPinMsg: '', ownerPinErr: '',
@@ -1260,7 +1274,7 @@ function memberListHtml() {
   if (rows.length === 0) return '<p class="muted-sm" style="margin:8px 0 0">' + esc(S.members.length === 0 ? tt.noMembers : tt.noMatch) + '</p>';
   return '<ul class="list">' + rows.map(function(m) {
     return '<li><span><span style="font-weight:600">' + esc(m.name) + '</span> <span class="mono dim" style="white-space:nowrap">' + esc(memberCode(m)) + '</span>' +
-      '<span style="display:block" class="dim">' + esc(tt.joinedWord) + ': ' + esc(fmtDate(S.lang, m.createdAt)) + '</span></span>' +
+      '<span style="display:block" class="dim">' + esc(tt.joinedWord) + ': ' + esc(fmtDate(S.lang, m.createdAt || m.joinedAt)) + '</span></span>' +
       '<span style="flex:0 0 auto">' + esc(fmt(tt.stampsOf, { x: m.stamps })) + '</span></li>';
   }).join('') + '</ul>';
 }
@@ -1317,13 +1331,6 @@ function ownerHtml() {
     '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitIn) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--good)">Rp ' + esc(rp(S.lang, income || 0)) + '</p></div>' +
     '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitOut) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--bad)">Rp ' + esc(rp(S.lang, out || 0)) + '</p></div>' +
     '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.balanceProfit) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:700">Rp ' + esc(rp(S.lang, balance || 0)) + '</p></div></section>';
-  html += '<section class="section"><h3>' + esc(d.cashierPinSet ? tt.changeCashierPinTitle : tt.makeCashierPinTitle) + '</h3>' +
-    '<p class="muted-sm" style="margin:4px 0 0">' + esc(d.cashierPinSet ? tt.cashierPinSetNote : tt.makeCashierPinNote) + '</p>' +
-    '<form onsubmit="return doSetCashierPin(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
-    '<input class="input" aria-label="' + esc(tt.newCashierPinPh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newCashierPinPh) + '" value="' + esc(S.cashierPinInput) + '" oninput="S.cashierPinInput=this.value">' +
-    '<button type="submit" class="btn shrink">' + esc(tt.savePinBtn) + '</button></div></form>' +
-    (S.ownerPinErr ? '<p class="err" role="alert">' + esc(S.ownerPinErr) + '</p>' : '') +
-    (S.ownerPinMsg ? '<p class="okmsg">' + esc(S.ownerPinMsg) + '</p>' : '') + '</section>';
   html += '<section class="section"><h3>' + esc(tt.addCashierTitle) + '</h3>' +
     '<div style="margin-top:8px">' + ownerCashierListHtml() + '</div>' +
     '<form onsubmit="return doAddCashier(event)">' +
@@ -1334,20 +1341,6 @@ function ownerHtml() {
     (S.cashierErr ? '<p class="err" role="alert">' + esc(S.cashierErr) + '</p>' : '') +
     (S.cashierMsg ? '<p class="okmsg">' + esc(S.cashierMsg) + '</p>' : '') +
     '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.addCashierBtn) + '</button></form></section>';
-  html += '<section class="section"><h3>' + esc(tt.changeOwnerCodeTitle) + '</h3>' +
-    '<p class="muted-sm" style="margin:4px 0 0">' + esc(tt.changeOwnerCodeNote) + '</p>' +
-    '<form onsubmit="return doChangeCode(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
-    '<input class="input" aria-label="' + esc(tt.newOwnerCodePh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newOwnerCodePh) + '" value="' + esc(S.newCodeInput) + '" oninput="S.newCodeInput=this.value">' +
-    '<button type="submit" class="btn shrink">' + esc(tt.saveCodeBtn) + '</button></div></form>' +
-    (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') +
-    (S.codeMsg ? '<p class="okmsg">' + esc(S.codeMsg) + '</p>' : '') + '</section>';
-  html += '<section class="section"><h3>' + esc(tt.addExpenseTitle) + '</h3>' +
-    '<form onsubmit="return doAddExpense(event)">' +
-    '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.addExpenseTitle) + '" placeholder="' + esc(tt.expenseLabelPh) + '" value="' + esc(S.expLabel) + '" oninput="S.expLabel=this.value">' +
-    '<div class="rowflex" style="margin-top:8px"><input class="input" aria-label="' + esc(tt.expenseAmountPh) + '" inputmode="numeric" placeholder="' + esc(tt.expenseAmountPh) + '" value="' + esc(S.expAmount) + '" oninput="S.expAmount=this.value.replace(/[^0-9]/g,\'\')">' +
-    '<button type="submit" class="btn shrink">' + esc(tt.addBtn) + '</button></div>' +
-    (S.expErr ? '<p class="err" role="alert">' + esc(S.expErr) + '</p>' : '') +
-    (S.expMsg ? '<p class="okmsg">' + esc(S.expMsg) + '</p>' : '') + '</form></section>';
   var receipts = sortedByDate(d.receipts, S.ownerReceiptSort);
   html += '<section class="section"><div class="sortrow"><h3>' + esc(tt.allNota) + '</h3>' +
     '<div style="display:flex;gap:8px;align-items:center"><button class="ghost" onclick="loadOwnerDash()">' + esc(tt.refreshBtn) + '</button>' +
@@ -1382,6 +1375,25 @@ function ownerHtml() {
     '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.manageMembersTitle) + '" placeholder="' + esc(tt.findMemberPh) + '" value="' + esc(S.ownerMemberSearch) + '" oninput="S.ownerMemberSearch=this.value;updateMemberList()">' +
     '<div id="owner-member-list">' + ownerMemberListHtml() + '</div>' +
     (selectedOwnerMember() ? ownerMemberManageHtml() : (S.ownerMemberMsg ? '<p class="okmsg">' + esc(S.ownerMemberMsg) + '</p>' : '')) + '</section>';
+  html += '<section class="section"><h3>' + esc(tt.changeOwnerCodeTitle) + '</h3>' +
+    '<p class="muted-sm" style="margin:4px 0 0">' + esc(tt.changeOwnerCodeNote) + '</p>' +
+    '<form onsubmit="return doChangeCode(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
+    '<input class="input" aria-label="' + esc(tt.newOwnerCodePh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newOwnerCodePh) + '" value="' + esc(S.newCodeInput) + '" oninput="S.newCodeInput=this.value">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.saveCodeBtn) + '</button></div></form>' +
+    (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') +
+    (S.codeMsg ? '<p class="okmsg">' + esc(S.codeMsg) + '</p>' : '') + '</section>';
+  html += '<section class="section"><h3>' + esc(tt.addExpenseTitle) + '</h3>' +
+    '<form onsubmit="return doAddExpense(event)">' +
+    '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.addExpenseTitle) + '" placeholder="' + esc(tt.expenseLabelPh) + '" value="' + esc(S.expLabel) + '" oninput="S.expLabel=this.value">' +
+    '<div class="rowflex" style="margin-top:8px"><input class="input" aria-label="' + esc(tt.expenseAmountPh) + '" inputmode="numeric" placeholder="' + esc(tt.expenseAmountPh) + '" value="' + esc(S.expAmount) + '" oninput="S.expAmount=this.value.replace(/[^0-9]/g,\'\')">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.addBtn) + '</button></div>' +
+    (S.expErr ? '<p class="err" role="alert">' + esc(S.expErr) + '</p>' : '') +
+    (S.expMsg ? '<p class="okmsg">' + esc(S.expMsg) + '</p>' : '') + '</form></section>';
+  html += '<div class="secret">' +
+    (S.resetOpen ? resetBoxHtml() : '<button type="button" aria-label="' + esc(tt.resetAppBtn) + '" onclick="S.resetMsg=\'\';S.resetErr=\'\';S.resetOpen=true;render()">' + esc(tt.resetAppBtn) + '</button>') +
+    '</div>';
+  if (S.resetMsg) html += '<p class="okmsg" role="status">' + esc(S.resetMsg) + '</p>';
+  if (S.resetErr && !S.resetOpen) html += '<p class="err" role="alert">' + esc(S.resetErr) + '</p>';
   return html;
 }
 function ownerMemberListHtml() {
@@ -1582,11 +1594,11 @@ function refreshCashier() {
     if (res[0]) S.sales = res[0];
     if (res[1]) { S.members = res[1].members || []; S.receipts = res[1].receipts || []; }
     var tiles = document.getElementById('sales-tiles');
-    if (tiles) tiles.innerHTML = salesTilesHtml();
+    if (tiles) { try { tiles.innerHTML = salesTilesHtml(); } catch (e) {} }
     var ml = document.getElementById('cashier-member-list');
-    if (ml) ml.innerHTML = memberListHtml();
+    if (ml) { try { ml.innerHTML = memberListHtml(); } catch (e) {} }
     var rl = document.getElementById('cashier-receipt-list');
-    if (rl) rl.innerHTML = receiptListHtml();
+    if (rl) { try { rl.innerHTML = receiptListHtml(); } catch (e) {} }
   });
 }
 setInterval(function() { if (S.cashierPin && !S.ownerCode && S.tab === 'cashier') refreshCashier(); }, 5000);
@@ -1662,10 +1674,11 @@ function doResetApp(e) {
   if (S.resetText.trim().toUpperCase() !== 'RESET') { S.resetMsg = ''; S.resetErr = tt.resetAppTypePh; render(); return false; }
   S.resetting = true;
   render();
-  api('/api/reset', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, confirm: 'RESET' }) })
+  api('/api/reset', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, code: S.ownerCode, confirm: 'RESET' }) })
     .then(function() {
       S.resetting = false; S.resetErr = ''; S.resetMsg = tt.resetAppDone; S.resetOpen = false; S.resetText = '';
       S.found = null; S.lookupCode = ''; S.memberSearch = ''; S.sales = null; S.members = []; S.receipts = [];
+      if (S.ownerCode) { S.dash = null; render(); loadOwnerDash(); return; }
       S.cashierPin = '';
       render();
     })
@@ -1681,15 +1694,6 @@ function loadOwnerDash() {
   api('/api/owner/dashboard?code=' + encodeURIComponent(code))
     .then(function(d) { if (S.ownerCode === code) { S.dash = d; S.dashErr = ''; S.ownerPollSig = JSON.stringify([d.receipts, d.members, d.income, d.expenses, d.cashiers, d.redemptions]); render(); } })
     .catch(function(err) { if (S.ownerCode === code) { S.dash = null; S.dashErr = apiErr(tt, err); render(); } });
-}
-function doSetCashierPin(e) {
-  e.preventDefault();
-  var tt = t();
-  if (!/^\d{4,6}$/.test(S.cashierPinInput)) { S.ownerPinMsg = ''; S.ownerPinErr = tt.errGENERIC; render(); return false; }
-  api('/api/owner/cashier-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, pin: S.cashierPinInput }) })
-    .then(function() { S.ownerPinErr = ''; S.ownerPinMsg = tt.pinSaved; S.cashierPinInput = ''; loadOwnerDash(); })
-    .catch(function(err) { S.ownerPinMsg = ''; S.ownerPinErr = apiErr(tt, err); render(); });
-  return false;
 }
 function doChangeCode(e) {
   e.preventDefault();
@@ -1761,9 +1765,17 @@ function ownerCashierListHtml() {
     var confirm = S.deleteCashierConfirm === c.id;
     var row = '<li><span><span style="font-weight:600">' + esc(c.name) + '</span>' + (c.blocked ? '<span class="tag">' + esc(tt.blocked) + '</span>' : '') +
       '<span style="display:block" class="dim">' + esc(tt.joinedWord) + ': ' + esc(fmtDate(S.lang, c.createdAt)) + '</span></span>' +
-      '<span style="flex:0 0 auto;display:flex;gap:6px">' +
+      '<span style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
+      '<button class="ghost shrink" onclick="S.changeCashierPinId=\'' + esc(c.id) + '\';S.changeCashierPinInput=\'\';S.cashierErr=\'\';render()">' + esc(tt.changePinBtn) + '</button>' +
       '<button class="ghost shrink" onclick="doBlockCashier(\'' + esc(c.id) + '\',' + (c.blocked ? 'false' : 'true') + ')">' + esc(c.blocked ? tt.unblockBtn : tt.blockBtn) + '</button>' +
       '<button class="ghost shrink" onclick="S.deleteCashierConfirm=\'' + esc(c.id) + '\';render()">' + esc(tt.deleteBtn) + '</button></span></li>';
+    if (S.changeCashierPinId === c.id) {
+      row += '<li><div><label class="lbl" for="change-cashier-pin">' + esc(tt.newCashierPinPh) + '</label>' +
+        '<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap"><input id="change-cashier-pin" class="input" style="flex:1;min-width:140px" type="password" inputmode="numeric" placeholder="' + esc(tt.newCashierPinPh) + '" value="' + esc(S.changeCashierPinInput) + '" oninput="S.changeCashierPinInput=this.value">' +
+        '<button class="btn shrink" onclick="doChangeCashierPin(\'' + esc(c.id) + '\')">' + esc(tt.savePinBtn) + '</button>' +
+        '<button class="ghost shrink" onclick="S.changeCashierPinId=null;S.changeCashierPinInput=\'\';render()">' + esc(tt.cancelWord) + '</button></div>' +
+        (S.cashierErr ? '<p class="err" role="alert">' + esc(S.cashierErr) + '</p>' : '') + '</div></li>';
+    }
     if (confirm) {
       row += '<li><div><p style="margin:0;font-size:14px;font-weight:600">' + esc(tt.deleteCashierConfirm) + '</p>' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" onclick="doDeleteCashier(\'' + esc(c.id) + '\')">' + esc(tt.deleteCashierYes) + '</button>' +
@@ -1786,6 +1798,13 @@ function doDeleteCashier(id) {
   api('/api/owner/cashiers/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
     .then(function() { S.deleteCashierConfirm = null; S.cashierErr = ''; S.cashierMsg = tt.cashierDeleted; loadOwnerDash(); })
     .catch(function(err) { S.deleteCashierConfirm = null; S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
+}
+function doChangeCashierPin(id) {
+  var tt = t();
+  if (!/^\d{4,6}$/.test(S.changeCashierPinInput)) { S.cashierMsg = ''; S.cashierErr = tt.errGENERIC; render(); return; }
+  api('/api/owner/change-cashier-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, cashierId: id, pin: S.changeCashierPinInput }) })
+    .then(function() { S.changeCashierPinId = null; S.changeCashierPinInput = ''; S.cashierErr = ''; S.cashierMsg = tt.cashierPinChanged; loadOwnerDash(); })
+    .catch(function(err) { S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
 }
 function doBlockCashier(id, blocked) {
   var tt = t();
@@ -1851,11 +1870,14 @@ async function startScan(target) {
       var video = document.getElementById('scan-video');
       if (!video) return;
       video.srcObject = stream;
-      video.play().catch(function() {});
+      try { var pp = video.play(); if (pp && pp.catch) pp.catch(function() {}); } catch (e) {}
       var DetectorCtor = window.BarcodeDetector;
       if (!DetectorCtor) { stopScan(); S.scanError = tt.scanUnsupported; render(); return; }
-      var detector = new DetectorCtor({ formats: ['code_39', 'code_128', 'qr_code', 'ean_13', 'upc_a'] });
+      var detector = null;
+      try { detector = new DetectorCtor({ formats: ['code_39', 'code_128', 'qr_code', 'ean_13', 'upc_a'] }); }
+      catch (e1) { try { detector = new DetectorCtor(); } catch (e2) { stopScan(); S.scanError = tt.scanUnsupported; render(); return; } }
       scanTimer = window.setInterval(function() {
+        if (!video.videoWidth || video.readyState < 2) return;
         detector.detect(video).then(function(codes) {
           var value = codes[0] && codes[0].rawValue;
           if (value) { stopScan(); findByBarcode(value); }

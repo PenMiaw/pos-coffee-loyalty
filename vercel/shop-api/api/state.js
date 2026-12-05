@@ -2,7 +2,7 @@
 // Single-card members, sorted name asc unless sort=newest/oldest (by
 // joinedAt); receipts with claiming member resolved, sorted by sort
 // (newest by default).
-const { createHandler, send, pub, receiptPub, redemptionPub } = require('./_helpers');
+const { createHandler, send, memberSummary, receiptPub, redemptionPub } = require('./_helpers');
 
 module.exports = createHandler(async (req, res, ctx) => {
   if (req.method !== 'GET') return send(res, 404, { ok: false, error: 'Not found.' });
@@ -16,7 +16,11 @@ module.exports = createHandler(async (req, res, ctx) => {
   else if (sort === 'oldest') members.sort((a, b) => a.joinedAt.localeCompare(b.joinedAt));
   else members.sort((a, b) => a.name.localeCompare(b.name));
   const byDate = (a, b) => sort === 'oldest' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt);
-  return send(res, 200, { ok: true, members: members.map(pub),
+  // memberSummary (not pub): the Cashier desk member list needs createdAt
+  // (joined date) — pub() has no createdAt, and fmtDate(undefined) used to
+  // throw inside render(), freezing the Cashier desk (no toast, no All nota
+  // refresh, no scan video). memberSummary carries createdAt + code + stamps.
+  return send(res, 200, { ok: true, members: members.map(memberSummary),
     receipts: db.receipts.slice().sort(byDate).map(r => receiptPub(db, r)),
     redemptions: db.redemptions.slice().sort(byDate).map(r => redemptionPub(db, r)),
     expenses: db.expenses.slice().sort(byDate),

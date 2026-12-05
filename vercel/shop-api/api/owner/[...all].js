@@ -3,7 +3,8 @@
 // Dispatches on the path after /api/owner/: POST login, POST cashier-pin,
 // POST change-code, POST set-stamps, POST reset-pin, POST block-member,
 // POST delete-member, POST cashiers, DELETE cashiers/:id,
-// POST block-cashier, POST expenses, DELETE expenses/:id, GET dashboard.
+// POST block-cashier, POST change-cashier-pin, POST expenses,
+// DELETE expenses/:id, GET dashboard.
 // Single-card model: the owner is the only role that can set stamps
 // (0–10, no passType); the owner can also reset a member PIN. Cashier PIN
 // must be 4–6 digits and != owner code; owner code change is 4–12 digits.
@@ -206,6 +207,31 @@ async function blockCashierHandler(req, res, ctx) {
   return send(res, 200, { ok: true, cashier: { id: cashier.id, name: cashier.name, blocked: cashier.blocked } });
 }
 
+// POST /api/owner/change-cashier-pin: owner changes ONE cashier's PIN
+// (the per-cashier Change PIN button beside Block/Delete). PIN must be
+// 4-6 digits, != owner code, and not already used by another cashier —
+// two cashiers sharing a PIN would make the nota audit trail ambiguous
+// (needCashierPin finds the first PIN match). Changing the legacy
+// 'Cashier' account's PIN also updates the shared cashier PIN setting,
+// so blank-name legacy sign-in keeps working with the new PIN.
+async function changeCashierPinHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
+  const cashier = (db.cashiers || []).find(c => String(c.id).toUpperCase() === String(b.cashierId || '').toUpperCase());
+  if (!cashier) return send(res, 404, { ok: false, error: 'Cashier not found.' });
+  if (!/^\d{4,6}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–6 digits.' });
+  if (String(b.pin) === db.settings.ownerCode) return send(res, 400, { ok: false, error: 'PIN_EQUALS_OWNER_CODE' });
+  const dup = (db.cashiers || []).find(c => String(c.id) !== String(cashier.id) && String(c.pin) === String(b.pin));
+  if (dup) return send(res, 400, { ok: false, error: 'CASHIER_PIN_EXISTS' });
+  cashier.pin = String(b.pin);
+  if (cashier.name.toLowerCase() === 'cashier') { db.settings.cashierPin = String(b.pin); db.settings.cashierPinSet = true; }
+  log(db, `Cashier ${cashier.name}'s PIN was changed by the owner.`);
+  await store.save(db);
+  return send(res, 200, { ok: true, cashier: { id: cashier.id, name: cashier.name, blocked: Boolean(cashier.blocked) } });
+}
+
 // POST /api/owner/expenses: owner adds an expense (for profit).
 async function expensesHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
@@ -284,6 +310,7 @@ module.exports = createHandler(async (req, res, ctx) => {
       case 'delete-member': return deleteMemberHandler(req, res, ctx);
       case 'cashiers': return addCashierHandler(req, res, ctx);
       case 'block-cashier': return blockCashierHandler(req, res, ctx);
+      case 'change-cashier-pin': return changeCashierPinHandler(req, res, ctx);
       case 'expenses': return expensesHandler(req, res, ctx);
       case 'dashboard': return dashboardHandler(req, res, ctx);
     }
