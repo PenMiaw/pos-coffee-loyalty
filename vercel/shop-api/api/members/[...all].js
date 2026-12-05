@@ -5,12 +5,14 @@
 // stamps number per member, cycle starts at registration, PINs never sent
 // to any client.
 // URLs: /api/members/register, /api/members/login, /api/members/reset-pin,
-// /api/members/cashier-login, /api/members/:id.
+// /api/members/cashier-login, /api/members/session, /api/members/cashier-session,
+// /api/members/search?q=, /api/members/:id.
 // NOTE: /api/members/cashier-login lives here only to stay under Vercel
 // Hobby's 12-function limit (no new files) — it is a cashier route, not a
 // member route.
 const { createHandler, send, readBody, nextMemberCode, log, pub, memberActivity,
-  redemptionPub, nowISO, needCashierPin, memberById, routeParam, store } = require('../_helpers');
+  redemptionPub, nowISO, needCashierPin, memberById, routeParam, store,
+  memberToken, memberFromToken, cashierToken, cashierFromToken } = require('../_helpers');
 
 // POST /api/members/register: member registration WITH PIN.
 // New member signs up with Name + PIN (4–6 digits); the PIN is stored
@@ -34,8 +36,9 @@ async function registerHandler(req, res, ctx) {
     joinedAt, stamps: 0, blocked: false, cycleStart: joinedAt, savedRp: 0 };
   db.members.push(member);
   log(db, `${name} (${member.id}) registered.`, member.id);
-  await store.save(db);
-  return send(res, 200, { ok: true, member: pub(member) });
+  const token = memberToken(db, member);
+  await store.save(db); // also persists a lazily generated session secret
+  return send(res, 200, { ok: true, member: pub(member), token });
 }
 
 // POST /api/members/login: member sign-in, member code (POS-...) or name
@@ -52,7 +55,10 @@ async function loginHandler(req, res, ctx) {
   if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
   if (member.blocked) return send(res, 403, { ok: false, error: 'ACCOUNT_BLOCKED' });
   if (member.pin !== pin) return send(res, 403, { ok: false, error: 'Wrong PIN.' });
-  return send(res, 200, { ok: true, member: pub(member),
+  const hadSecret = !!db.settings.sessionSecret;
+  const token = memberToken(db, member);
+  if (!hadSecret) await store.save(db); // persist a lazily generated session secret
+  return send(res, 200, { ok: true, member: pub(member), token,
     activity: memberActivity(db, member).slice(0, 30),
     redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
 }
@@ -72,18 +78,32 @@ async function cashierLoginHandler(req, res, ctx) {
   const b = await readBody(req);
   const name = String(b.name || '').trim();
   const pin = String(b.pin || '');
-  const named = (db.cashiers || []).find(c => c.name.toLowerCase() === name.toLowerCase());
+  const hadSecret = !!db.settings.sessionSecret;
+  const done = async (cashier) => {
+    const token = cashierToken(db, cashier.id, cashier.pin);
+    if (!hadSecret) await store.save(db); // persist a lazily generated session secret
+    return send(res, 200, { ok: true, cashier: { id: cashier.id, name: cashier.name, blocked: false }, token });
+  };
+  const named = name ? (db.cashiers || []).find(c => c.name.toLowerCase() === name.toLowerCase()) : null;
   if (named) {
     if (named.blocked) return send(res, 403, { ok: false, error: 'CASHIER_BLOCKED' });
-    if (String(named.pin) === pin) {
-      return send(res, 200, { ok: true, cashier: { id: named.id, name: named.name, blocked: false } });
-    }
+    if (String(named.pin) === pin) return done(named);
     return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
   }
   if (db.settings.cashierPinSet && pin === db.settings.cashierPin) {
     const legacy = (db.cashiers || []).find(c => c.name.toLowerCase() === 'cashier');
     if (legacy && legacy.blocked) return send(res, 403, { ok: false, error: 'CASHIER_BLOCKED' });
-    return send(res, 200, { ok: true, cashier: { id: 'legacy', name: 'Cashier' } });
+    return done({ id: 'legacy', name: 'Cashier', pin: db.settings.cashierPin });
+  }
+  // Blank-name sign-in (the old /api/sales PIN check) accepted ANY valid
+  // cashier PIN and opened the desk as 'Cashier' — keep that: a named
+  // cashier's PIN with no name signs in as that cashier.
+  if (!name) {
+    const any = (db.cashiers || []).find(c => String(c.pin) === pin);
+    if (any) {
+      if (any.blocked) return send(res, 403, { ok: false, error: 'CASHIER_BLOCKED' });
+      return done(any);
+    }
   }
   return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
 }
@@ -98,6 +118,50 @@ async function lookupHandler(req, res, ctx) {
   return send(res, 200, { ok: true, member: pub(member),
     activity: memberActivity(db, member).slice(0, 30),
     redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
+}
+
+// GET /api/members/search?q=: Find a member by partial name or member
+// code, case-insensitive (the Cashier desk "Find a member" box). Returns
+// up to 20 public member summaries, name order. An exact code also
+// matches here (the code contains the query), so one box serves both.
+async function searchHandler(req, res, ctx) {
+  if (req.method !== 'GET') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const url = new URL(req.url, 'http://x');
+  const q = (url.searchParams.get('q') || '').trim().toLowerCase();
+  if (!q) return send(res, 400, { ok: false, error: 'Search text is required.' });
+  const matches = db.members
+    .filter(m => m.name.toLowerCase().includes(q) || m.id.toLowerCase().includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, 20);
+  return send(res, 200, { ok: true, members: matches.map(pub) });
+}
+
+// POST /api/members/session {code, token}: re-validate a saved member
+// session (refresh restore). Fails when the member was deleted, blocked,
+// or their PIN changed (the token is bound to the PIN).
+async function sessionHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const member = memberFromToken(db, String(b.code || ''), String(b.token || ''));
+  if (!member) return send(res, 403, { ok: false, error: 'Session expired.' });
+  return send(res, 200, { ok: true, member: pub(member),
+    activity: memberActivity(db, member).slice(0, 30),
+    redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
+}
+
+// POST /api/members/cashier-session {cashierId, token}: re-validate a
+// saved cashier session. Fails when the cashier was deleted, blocked, or
+// their PIN changed.
+async function cashierSessionHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const cashier = cashierFromToken(db, String(b.token || ''));
+  if (!cashier) return send(res, 403, { ok: false, error: 'Session expired.' });
+  if (b.cashierId && String(b.cashierId) !== String(cashier.id)) return send(res, 403, { ok: false, error: 'Session expired.' });
+  return send(res, 200, { ok: true, cashier: { id: cashier.id, name: cashier.name, blocked: false } });
 }
 
 // POST /api/members/reset-pin: cashier resets a member's PIN (4–6 digits).
@@ -124,6 +188,9 @@ module.exports = createHandler(async (req, res, ctx) => {
   if (sub.length === 1 && sub[0] === 'login') return loginHandler(req, res, ctx);
   if (sub.length === 1 && sub[0] === 'reset-pin') return resetPinHandler(req, res, ctx);
   if (sub.length === 1 && sub[0] === 'cashier-login') return cashierLoginHandler(req, res, ctx);
+  if (sub.length === 1 && sub[0] === 'session') return sessionHandler(req, res, ctx);
+  if (sub.length === 1 && sub[0] === 'cashier-session') return cashierSessionHandler(req, res, ctx);
+  if (sub.length === 1 && sub[0] === 'search') return searchHandler(req, res, ctx);
   if (sub.length === 1) return lookupHandler(req, res, ctx);
   return send(res, 404, { ok: false, error: 'Not found.' });
 });

@@ -16,7 +16,8 @@
 // /api/owner/block-cashier, /api/owner/expenses, /api/owner/expenses/:id,
 // /api/owner/dashboard.
 const { createHandler, send, readBody, needOwner, memberById, pub, nextId, log, fmtRp, nowISO, freshCycleStart,
-  receiptPub, redemptionPub, memberSummary, memberActivity, routeParam, store } = require('../_helpers');
+  receiptPub, redemptionPub, memberSummary, memberActivity, routeParam, store,
+  ownerToken, ownerFromToken } = require('../_helpers');
 
 // POST /api/owner/login: owner sign-in with the owner code.
 async function ownerLoginHandler(req, res, ctx) {
@@ -24,7 +25,10 @@ async function ownerLoginHandler(req, res, ctx) {
   const db = ctx.db;
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
-  return send(res, 200, { ok: true });
+  const hadSecret = !!db.settings.sessionSecret;
+  const token = ownerToken(db);
+  if (!hadSecret) await store.save(db); // persist a lazily generated session secret
+  return send(res, 200, { ok: true, token });
 }
 
 // POST /api/owner/cashier-pin: owner sets the cashier PIN (4–6 digits,
@@ -49,8 +53,10 @@ async function changeCodeHandler(req, res, ctx) {
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
   if (!/^\d{4,12}$/.test(String(b.newCode || ''))) return send(res, 400, { ok: false, error: 'New code must be 4–12 digits.' });
-  db.settings.ownerCode = String(b.newCode); await store.save(db);
-  return send(res, 200, { ok: true });
+  db.settings.ownerCode = String(b.newCode);
+  const token = ownerToken(db); // fresh token: the old one dies with the old code
+  await store.save(db);
+  return send(res, 200, { ok: true, token });
 }
 
 // POST /api/owner/set-stamps: owner sets a member's stamps (0–10) on the
@@ -274,7 +280,10 @@ async function dashboardHandler(req, res, ctx) {
   const db = ctx.db;
   const url = new URL(req.url, 'http://x');
   const code = url.searchParams.get('code') || '';
-  if (code !== db.settings.ownerCode) return send(res, 403, { ok: false, error: 'Wrong code.' });
+  const token = url.searchParams.get('token') || '';
+  // Saved owner sessions re-validate with the token, no code in the URL.
+  if (token) { if (!ownerFromToken(db, token)) return send(res, 403, { ok: false, error: 'Wrong code.' }); }
+  else if (code !== db.settings.ownerCode) return send(res, 403, { ok: false, error: 'Wrong code.' });
   const sort = url.searchParams.get('sort') || 'newest';
   const memberSort = url.searchParams.get('memberSort') || 'name';
   const byDate = (a, b) => sort === 'oldest' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt);

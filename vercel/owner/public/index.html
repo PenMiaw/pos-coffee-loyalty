@@ -114,6 +114,7 @@ ul.list li:last-child{border-bottom:0}
 .barcode-note{margin-top:6px;text-align:center;font-size:12px;font-weight:600;color:var(--dim)}
 .secret{display:flex;justify-content:flex-end;padding-top:24px}
 .secret button{padding:4px 8px;font-size:11px;font-weight:600;color:var(--dim);opacity:.4;background:none;border:none;cursor:pointer}
+.movebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}.movebar .movetitle{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}.movebtns{display:flex;gap:4px}.movebtn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;line-height:1;cursor:pointer}.movebtn:disabled{opacity:.3;cursor:default}.movable .movebar{cursor:grab}
 .resetbox{width:100%;border-radius:var(--radius);border:2px solid #8A1F1F;background:var(--surface);padding:16px}
 .resetbox p.title{font-size:14px;font-weight:900;color:#8A1F1F;margin:0}
 .resetbox p.warn{font-size:14px;margin:4px 0 0}
@@ -217,6 +218,8 @@ const en = {
   actStampsSet: "Owner set stamps to {stamps}",
   actNotaRemoved: "Owner removed nota {nota} and reversed its stamps",
   signOut: "Sign out",
+  moveUp: "Move up",
+  moveDown: "Move down",
   cashierTitle: "Cashier desk",
   cashierPinPh: "Cashier PIN",
   enterDesk: "Open cashier desk",
@@ -232,9 +235,9 @@ const en = {
   claimedBy: "by {name} ({code})",
   noReceipts: "No nota registered yet.",
   lookupTitle: "Find a member",
-  codePh: "Member code (e.g. POS-000001)",
+  codePh: "Name or member code (e.g. Fen or POS-000001)",
   lookupBtn: "Look up",
-  memberNotFound: "No member with that code.",
+  memberNotFound: "No member matches that name or code.",
   stampsLabel: "Stamps (0–10)",
   saveStampsBtn: "Save stamps",
   stampsSaved: "Stamps saved.",
@@ -293,7 +296,7 @@ const en = {
   sortOldest: "Oldest first",
   sortName: "Name A–Z",
   scanBarcodeNote: "Show this barcode at the shop — the cashier scans it to find you fast",
-  scanNote: "Scan the barcode on the member's card with the camera, or type the member code in the box — a barcode scanner gun also types into the box. The member is found by their member code.",
+  scanNote: "Scan the barcode on the member's card with the camera, or type the member's name or code in the box — a barcode scanner gun also types into the box. The member is found by name or member code.",
   scanStart: "Scan with camera",
   scanStop: "Stop camera",
   scanUnsupported: "Camera barcode scanning is not supported in this browser — type the member code or use a scanner gun in the box instead.",
@@ -403,6 +406,8 @@ const id = {
   actStampsSet: "Owner mengatur stempel menjadi {stamps}",
   actNotaRemoved: "Owner menghapus nota {nota} dan membatalkan stempelnya",
   signOut: "Keluar",
+  moveUp: "Pindah ke atas",
+  moveDown: "Pindah ke bawah",
   cashierTitle: "Meja kasir",
   cashierPinPh: "PIN kasir",
   enterDesk: "Buka meja kasir",
@@ -418,9 +423,9 @@ const id = {
   claimedBy: "oleh {name} ({code})",
   noReceipts: "Belum ada nota terdaftar.",
   lookupTitle: "Cari member",
-  codePh: "Kode member (cth. POS-000001)",
+  codePh: "Nama atau kode member (cth. Fen atau POS-000001)",
   lookupBtn: "Cari",
-  memberNotFound: "Tidak ada member dengan kode itu.",
+  memberNotFound: "Tidak ada member dengan nama atau kode itu.",
   stampsLabel: "Stempel (0–10)",
   saveStampsBtn: "Simpan stempel",
   stampsSaved: "Stempel tersimpan.",
@@ -479,7 +484,7 @@ const id = {
   sortOldest: "Terlama dulu",
   sortName: "Nama A–Z",
   scanBarcodeNote: "Tunjukkan barcode ini di toko — kasir memindainya untuk menemukan kamu dengan cepat",
-  scanNote: "Pindai barcode di kartu member dengan kamera, atau ketik kode member di kotak — scanner gun barcode juga mengetik ke kotak ini. Member ditemukan dari kode member mereka.",
+  scanNote: "Pindai barcode di kartu member dengan kamera, atau ketik nama atau kode member di kotak — scanner gun barcode juga mengetik ke kotak ini. Member ditemukan dari nama atau kode member mereka.",
   scanStart: "Pindai dengan kamera",
   scanStop: "Stop kamera",
   scanUnsupported: "Pemindaian barcode dengan kamera tidak didukung di browser ini — ketik kode member atau pakai scanner gun di kotak saja.",
@@ -589,6 +594,8 @@ const zh = {
   actStampsSet: "店主把印章设为 {stamps} (diànzhǔ bǎ yìnzhāng shè wéi {stamps})",
   actNotaRemoved: "店主删除了小票 {nota} 并撤销了它的印章 (diànzhǔ shānchú le xiǎopiào {nota} bìng chèxiāo le tā de yìnzhāng)",
   signOut: "退出登录 (tuìchū dēnglù)",
+  moveUp: "上移 (shàng yí)",
+  moveDown: "下移 (xià yí)",
   cashierTitle: "收银台 (shōuyíntái)",
   cashierPinPh: "收银员密码 (shōuyínyuán mìmǎ)",
   enterDesk: "打开收银台 (dǎkāi shōuyíntái)",
@@ -604,9 +611,9 @@ const zh = {
   claimedBy: "由 {name} ({code}) 领取 (yóu {name} ({code}) lǐngqǔ)",
   noReceipts: "还没有登记的小票 (hái méiyǒu dēngjì de xiǎopiào)。",
   lookupTitle: "查找会员 (cházhǎo huìyuán)",
-  codePh: "会员编号 (如 POS-000001) (huìyuán biānhào, rú POS-000001)",
+  codePh: "会员姓名或编号 (如 Fen 或 POS-000001) (huìyuán xìngmíng huò biānhào, rú Fen huò POS-000001)",
   lookupBtn: "查找 (cházhǎo)",
-  memberNotFound: "没有这个编号的会员 (méiyǒu zhège biānhào de huìyuán)。",
+  memberNotFound: "没有这个姓名或编号的会员 (méiyǒu zhège xìngmíng huò biānhào de huìyuán)。",
   stampsLabel: "印章 (0–10) (yìnzhāng)",
   saveStampsBtn: "保存印章 (bǎocún yìnzhāng)",
   stampsSaved: "印章已保存 (yìnzhāng yǐ bǎocún)。",
@@ -665,7 +672,7 @@ const zh = {
   sortOldest: "最旧优先 (zuìjiù yōuxiān)",
   sortName: "姓名 A–Z (xìngmíng A–Z)",
   scanBarcodeNote: "在店里出示此条码 — 收银员扫描后可快速找到您 (zài diàn lǐ chūshì cǐ tiáomǎ — shōuyínyuán sǎomiáo hòu kě kuàisù zhǎodào nín)",
-  scanNote: "用相机扫描会员卡上的条码，或在框中输入会员代码 — 扫码枪也可以输入到框中。系统按会员代码查找会员 (yòng xiàngjī sǎomiáo huìyuán kǎ shàng de tiáomǎ, huò zài kuāng zhōng shūrù huìyuán dàimǎ — sǎomǎ qiāng yě kěyǐ shūrù dào kuāng zhōng. xìtǒng àn huìyuán dàimǎ cházhǎo huìyuán)。",
+  scanNote: "用相机扫描会员卡上的条码，或在框中输入会员姓名或编号 — 扫码枪也可以输入到框中。系统按姓名或编号查找会员 (yòng xiàngjī sǎomiáo huìyuán kǎ shàng de tiáomǎ, huò zài kuāng zhōng shūrù huìyuán xìngmíng huò biānhào — sǎomǎ qiāng yě kěyǐ shūrù dào kuāng zhōng. xìtǒng àn xìngmíng huò biānhào cházhǎo huìyuán)。",
   scanStart: "用相机扫描 (sǎomiáo)",
   scanStop: "停止相机 (tíngzhǐ xiàngjī)",
   scanUnsupported: "此浏览器不支持相机扫码 — 请在框中输入会员代码或使用扫码枪 (cǐ liúlǎnqì bù zhīchí xiàngjī sǎomǎ — qǐng zài kuāng zhōng shūrù huìyuán dàimǎ huò shǐyòng sǎomǎ qiāng)。",
@@ -775,6 +782,8 @@ const nan = {
   actStampsSet: "頭家共印仔設做 {stamps} (thâu-ke kā ìn-á siat chò {stamps})",
   actNotaRemoved: "頭家刪除單據 {nota}，共伊的印仔取消 (thâu-ke san-tû toaⁿ-kù {nota}, kā i ê ìn-á chhú-siau)",
   signOut: "出去 (chhut-khì)",
+  moveUp: "往上 (óng-siōng)",
+  moveDown: "往下 (óng-hā)",
   cashierTitle: "收銀台 (siu-gîn-tâi)",
   cashierPinPh: "收銀員密碼 (siu-gîn-oân bi̍t-bé)",
   enterDesk: "拍開收銀台 (phah-khui siu-gîn-tâi)",
@@ -790,9 +799,9 @@ const nan = {
   claimedBy: "由 {name} ({code}) 領的 (iû {name} ({code}) niá ê)",
   noReceipts: "猶未有登記的單據 (iáu-bōe ū teng-kì ê toaⁿ-kù)。",
   lookupTitle: "揣會員 (chhōe hōe-oân)",
-  codePh: "會員編號 (親像 POS-000001) (hōe-oân pian-hō (chhin-chhiūⁿ POS-000001))",
+  codePh: "會員名姓抑是編號 (親像 Fen 抑是 POS-000001) (hōe-oân miâ-sèng ia̍h-sī pian-hō (chhin-chhiūⁿ Fen ia̍h-sī POS-000001))",
   lookupBtn: "揣 (chhōe)",
-  memberNotFound: "無這个編號的會員 (bô chit-kò pian-hō ê hōe-oân)。",
+  memberNotFound: "無這个名姓抑是編號的會員 (bô chit-kò miâ-sèng ia̍h-sī pian-hō ê hōe-oân)。",
   stampsLabel: "印仔 (0–10) (ìn-á)",
   saveStampsBtn: "保存印仔 (pó-chûn ìn-á)",
   stampsSaved: "印仔保存好矣 (ìn-á pó-chûn hó ah)。",
@@ -851,7 +860,7 @@ const nan = {
   sortOldest: "上舊先 (siōng kū seng)",
   sortName: "名 A–Z (miâ A–Z)",
   scanBarcodeNote: "佇店內出示這个條碼 — 收銀員掃了就會使緊找著你 (tī tiàm lāi chhut-sī chit-kò tiâu-bé — siu-gîn-oân sàu liáu chiū ē-sái kín chhōe-tio̍h lí)",
-  scanNote: "用相機掃會員卡頂懸的條碼，抑是佇框內拍會員代碼 — 掃碼槍嘛會使拍入框內。系統用會員代碼找會員 (iōng siòng-ki sàu hōe-oân khah téng-koân ê tiâu-bé, ia̍h-sī tī kheng lāi phah hōe-oân tāi-bé — sàu-bé-chhèng mā ē-sái phah ji̍p kheng lāi. hē-thóng iōng hōe-oân tāi-bé chhōe hōe-oân)。",
+  scanNote: "用相機掃會員卡頂懸的條碼，抑是佇框內拍會員名姓抑是代碼 — 掃碼槍嘛會使拍入框內。系統用名姓抑是代碼找會員 (iōng siòng-ki sàu hōe-oân khah téng-koân ê tiâu-bé, ia̍h-sī tī kheng lāi phah hōe-oân miâ-sèng ia̍h-sī tāi-bé — sàu-bé-chhèng mā ē-sái phah ji̍p kheng lāi. hē-thóng iōng miâ-sèng ia̍h-sī tāi-bé chhōe hōe-oân)。",
   scanStart: "用相機掃 (sàu)",
   scanStop: "停相機 (thêng siòng-ki)",
   scanUnsupported: "這个瀏覽器無支持相機掃碼 — 佇框內拍會員代碼抑是用掃碼槍 (chit-kò liû-lám-khì bô chi-chhî siòng-ki sàu-bé — tī kheng lāi phah hōe-oân tāi-bé ia̍h-sī iōng sàu-bé-chhèng)。",
@@ -1006,9 +1015,9 @@ var S = {
   nota: '', claimMsg: '', claimErr: '',
   choice: 'meal', drink: 'Blue Mist', redeemMsg: '', redeemErr: '',
   activitySort: 'newest',
-  pinInput: '', pinErr: '', cashierPin: '',
+  pinInput: '', pinErr: '', cashierPin: '', cashierToken: '', ownerToken: '',
   regNota: '', regTotal: '', regMsg: '', regErr: '',
-  lookupCode: '', found: null, lookupErr: '', newPin: '', memberMsg: '', memberErr: '',
+  lookupCode: '', found: null, lookupErr: '', lookupMatches: [], newPin: '', memberMsg: '', memberErr: '',
   memberSearch: '', memberSort: 'name', receiptSort: 'newest',
   sales: null, members: [], receipts: [],
   resetOpen: false, resetText: '', resetMsg: '', resetErr: '', resetting: false,
@@ -1033,6 +1042,97 @@ function applyTheme() {
 function setLang(v) { S.lang = v; localStorage.setItem('pos-owner-lang', v); render(); }
 function setTheme(v) { S.theme = v; applyTheme(); render(); }
 function goTab(tab) { stopScan(); S.tab = tab; render(); }
+/* ---------- persistent sessions (tokens only — never a PIN or the owner code) ---------- */
+// On sign-in the server returns an opaque session token (HMAC of the
+// credential, see the API). The phone stores ONLY that token + the public
+// id (member code / cashier id). On load each saved session is re-validated
+// with the server; a deleted, blocked or PIN/code-changed account fails
+// validation and its saved session is cleared, back to the sign-in screen.
+var LS_MEMBER_SESSION = 'pos-coffee-session-member';
+var LS_CASHIER_SESSION = 'pos-coffee-session-cashier';
+var LS_OWNER_SESSION = 'pos-coffee-session-owner';
+var LS_LAST_DESK = 'pos-coffee-last-desk';
+function lsGetJson(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSetJson(k, v) { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch (e) {} }
+function saveMemberSession(code, token) { lsSetJson(LS_MEMBER_SESSION, { code: code, token: token }); lsSetJson(LS_LAST_DESK, 'member'); }
+function saveCashierSession(id, name, token) { lsSetJson(LS_CASHIER_SESSION, { id: id, name: name, token: token }); lsSetJson(LS_LAST_DESK, 'cashier'); }
+function saveOwnerSession(token) { lsSetJson(LS_OWNER_SESSION, { token: token }); lsSetJson(LS_LAST_DESK, 'owner'); }
+function clearMemberSession() { lsSetJson(LS_MEMBER_SESSION, null); }
+function clearCashierSession() { lsSetJson(LS_CASHIER_SESSION, null); }
+function clearOwnerSession() { lsSetJson(LS_OWNER_SESSION, null); }
+
+/* ---------- rearrangeable sections ---------- */
+// Every desk section has ↑ / ↓ buttons on a small move bar, and the move
+// bar is also a drag handle. The order is saved per phone (localStorage)
+// and kept after refresh. Defaults are the current stacked order.
+var ORDER_DEFAULTS = {
+  member: ['card', 'redeem', 'claim', 'redeems', 'activity'],
+  cashier: ['sales', 'register', 'find', 'members', 'receipts'],
+  owner: ['profit', 'cashiers', 'receipts', 'redeems', 'expenses', 'members', 'code', 'expense', 'reset']
+};
+function loadOrder(desk) {
+  var d = ORDER_DEFAULTS[desk];
+  try {
+    var raw = JSON.parse(localStorage.getItem('pos-coffee-order-' + desk) || 'null');
+    if (Array.isArray(raw)) {
+      var out = raw.filter(function(k) { return d.indexOf(k) !== -1; });
+      d.forEach(function(k) { if (out.indexOf(k) === -1) out.push(k); });
+      return out;
+    }
+  } catch (e) {}
+  return d.slice();
+}
+function saveOrder(desk, order) { try { localStorage.setItem('pos-coffee-order-' + desk, JSON.stringify(order)); } catch (e) {} }
+function moveSection(desk, key, dir) {
+  var order = loadOrder(desk);
+  var i = order.indexOf(key), j = i + dir;
+  if (i < 0 || j < 0 || j >= order.length) return;
+  var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  saveOrder(desk, order);
+  render();
+}
+function orderSections(desk, parts) {
+  var order = loadOrder(desk);
+  var byKey = {};
+  parts.forEach(function(p) { byKey[p.key] = p.html; });
+  var html = '';
+  order.forEach(function(k) { if (byKey[k] != null) html += byKey[k]; });
+  parts.forEach(function(p) { if (order.indexOf(p.key) === -1) html += p.html; });
+  return html;
+}
+function moveBar(desk, key, title) {
+  var order = loadOrder(desk);
+  var i = order.indexOf(key);
+  var tt = t();
+  return '<div class="movebar" draggable="true" data-desk="' + desk + '" data-sec="' + key + '" ondragstart="onSecDragStart(event)" ondragend="onSecDragEnd(event)">' +
+    '<span class="movetitle">' + esc(title) + '</span><span class="movebtns">' +
+    '<button type="button" class="movebtn" aria-label="' + esc(tt.moveUp) + '"' + (i <= 0 ? ' disabled' : '') + ' onclick="moveSection(\'' + desk + '\',\'' + key + '\',-1)">↑</button>' +
+    '<button type="button" class="movebtn" aria-label="' + esc(tt.moveDown) + '"' + (i >= order.length - 1 ? ' disabled' : '') + ' onclick="moveSection(\'' + desk + '\',\'' + key + '\',1)">↓</button>' +
+    '</span></div>';
+}
+function secWrap(desk, key, title, inner) {
+  return '<div class="movable" data-desk="' + desk + '" data-sec="' + key + '" ondragover="onSecDragOver(event)" ondrop="onSecDrop(event,\'' + desk + '\',\'' + key + '\')">' + moveBar(desk, key, title) + inner + '</div>';
+}
+var dragSecKey = null;
+function onSecDragStart(e) {
+  var el = e.currentTarget;
+  dragSecKey = el ? el.dataset.sec : null;
+  if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragSecKey || ''); } catch (err) {} }
+}
+function onSecDragOver(e) { e.preventDefault(); }
+function onSecDrop(e, desk, key) {
+  e.preventDefault();
+  var from = dragSecKey || (e.dataTransfer ? e.dataTransfer.getData('text/plain') : null);
+  if (!from || from === key) return;
+  var order = loadOrder(desk);
+  var fi = order.indexOf(from), ti = order.indexOf(key);
+  if (fi < 0 || ti < 0) return;
+  order.splice(ti, 0, order.splice(fi, 1)[0]);
+  saveOrder(desk, order);
+  render();
+}
+function onSecDragEnd() { dragSecKey = null; }
+
 
 function parseDetail(detail) {
   try {
@@ -1149,9 +1249,9 @@ function memberHtml() {
       '</section>';
   }
   var m = S.member;
-  var html = stampCardHtml(m);
+  var parts = [{ key: 'card', html: secWrap('member', 'card', tt.yourCard, stampCardHtml(m)) }];
   if (m.stamps >= 10) {
-    html += '<section class="section"><h2>' + esc(tt.redeemTitle) + '</h2>' +
+    parts.push({ key: 'redeem', html: secWrap('member', 'redeem', tt.redeemTitle, '<section class="section"><h2>' + esc(tt.redeemTitle) + '</h2>' +
       '<div class="rowflex" role="radiogroup" aria-label="' + esc(tt.redeemTitle) + '" style="margin-top:12px">' +
       '<button role="radio" aria-checked="' + (S.choice === 'meal') + '" class="' + (S.choice === 'meal' ? 'btn full' : 'ghost full') + '" onclick="setChoice(\'meal\')">' + esc(tt.mealChoice) + ' · ' + esc(tt.freeMeal) + '</button>' +
       '<button role="radio" aria-checked="' + (S.choice === 'beverage') + '" class="' + (S.choice === 'beverage' ? 'btn full' : 'ghost full') + '" onclick="setChoice(\'beverage\')">' + esc(tt.bevChoice) + ' · ' + esc(tt.freeBev) + '</button>' +
@@ -1164,40 +1264,40 @@ function memberHtml() {
         : '') +
       (S.redeemErr ? '<p class="err" role="alert">' + esc(S.redeemErr) + '</p>' : '') +
       (S.redeemMsg ? '<p class="okmsg">' + esc(S.redeemMsg) + '</p>' : '') +
-      '<button class="btn full" style="margin-top:12px" onclick="doRedeem()">' + esc(tt.redeemBtn) + '</button></section>';
+      '<button class="btn full" style="margin-top:12px" onclick="doRedeem()">' + esc(tt.redeemBtn) + '</button></section>') });
   }
-  html += '<section class="section"><h2>' + esc(tt.claimTitle) + '</h2>' +
+  parts.push({ key: 'claim', html: secWrap('member', 'claim', tt.claimTitle, '<section class="section"><h2>' + esc(tt.claimTitle) + '</h2>' +
     '<form onsubmit="return doClaim(event)" style="margin-top:12px"><div class="rowflex">' +
     '<input class="input" aria-label="' + esc(tt.claimTitle) + '" placeholder="' + esc(tt.notaPh) + '" value="' + esc(S.nota) + '" oninput="S.nota=this.value">' +
     '<button type="submit" class="btn shrink">' + esc(tt.claimBtn) + '</button></div></form>' +
     (S.claimErr ? '<p class="err" role="alert">' + esc(S.claimErr) + '</p>' : '') +
     (S.claimMsg ? '<p class="okmsg">' + esc(S.claimMsg) + '</p>' : '') +
-    '</section>';
-  html += '<section class="section"><h2>' + esc(tt.redeemHistoryTitle) + '</h2>' +
+    '</section>') });
+  parts.push({ key: 'redeems', html: secWrap('member', 'redeems', tt.redeemHistoryTitle, '<section class="section"><h2>' + esc(tt.redeemHistoryTitle) + '</h2>' +
     (S.memberRedeems.length === 0
       ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noRedeemsYet) + '</p>'
       : '<ul class="list">' + S.memberRedeems.map(function(r) {
           return '<li><span>' + esc(r.choice === 'beverage' ? tt.bevChoice + ' · ' + tt.freeBev + ' (' + (r.drink || '') + ')' : tt.mealChoice + ' · ' + tt.freeMeal) + '</span><span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></li>';
         }).join('') + '</ul>') +
-    '</section>';
+    '</section>') });
   var activity = sortedByDate(S.memberActivity, S.activitySort);
-  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.activityTitle) + '</h2>' +
+  parts.push({ key: 'activity', html: secWrap('member', 'activity', tt.activityTitle, '<section class="section"><div class="sortrow"><h2>' + esc(tt.activityTitle) + '</h2>' +
     sortSelectHtml('act-sort', S.activitySort, false, 'S.activitySort=this.value;render()') + '</div>' +
     (activity.length === 0
       ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noActivity) + '</p>'
       : '<ul class="list">' + activity.map(function(a) {
           return '<li><span>' + esc(activityText(a)) + '</span><span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, a.createdAt)) + '</span></li>';
         }).join('') + '</ul>') +
-    '<button class="ghost" style="margin-top:16px" onclick="signOutMember()">' + esc(tt.signOut) + '</button></section>';
-  return html;
+    '<button class="ghost" style="margin-top:16px" onclick="signOutMember()">' + esc(tt.signOut) + '</button></section>') });
+  return orderSections('member', parts);
 }
 </script>
 <script>
 /* ---------- cashier ---------- */
 function cashierHtml() {
   var tt = t();
-  if (S.ownerCode) return ownerHtml();
-  if (!S.cashierPin) {
+  if (S.ownerToken) return ownerHtml();
+  if (!S.cashierPin && !S.cashierToken) {
     return '<section class="section"><h2>' + esc(tt.cashierTitle) + '</h2>' +
       '<form onsubmit="return doCashierLogin(event)" style="margin-top:12px">' +
       '<label class="lbl" for="cashier-name">' + esc(tt.cashierName) + '</label>' +
@@ -1208,10 +1308,11 @@ function cashierHtml() {
       (S.pinErr ? '<p class="err" role="alert">' + esc(S.pinErr) + '</p>' : '') +
       '</section>';
   }
-  var html = '<p class="muted-sm" style="margin:12px 0 0">' + esc(fmt(tt.signedInAs, { name: S.cashierName || 'Cashier' })) + '</p>' +
+  var signedIn = '<p class="muted-sm" style="margin:12px 0 0">' + esc(fmt(tt.signedInAs, { name: S.cashierName || 'Cashier' })) + '</p>';
+  var parts = [{ key: 'sales', html: secWrap('cashier', 'sales', tt.salesTitle,
     '<section class="section" aria-label="' + esc(tt.salesTitle) + '"><h2>' + esc(tt.salesTitle) + '</h2><div id="sales-tiles">' + salesTilesHtml() + '</div>' +
-    '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.salesNote) + '</p></section>';
-  html += '<section class="section"><h2>' + esc(tt.regNotaTitle) + '</h2>' +
+    '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.salesNote) + '</p></section>') }];
+  parts.push({ key: 'register', html: secWrap('cashier', 'register', tt.regNotaTitle, '<section class="section"><h2>' + esc(tt.regNotaTitle) + '</h2>' +
     '<form onsubmit="return doRegisterNota(event)">' +
     '<label class="lbl" for="reg-nota">' + esc(tt.notaLabel) + '</label>' +
     '<input id="reg-nota" class="input" placeholder="' + esc(tt.notaPh) + '" value="' + esc(S.regNota) + '" oninput="S.regNota=this.value">' +
@@ -1220,8 +1321,8 @@ function cashierHtml() {
     (S.regErr ? '<p class="err" role="alert">' + esc(S.regErr) + '</p>' : '') +
     (S.regMsg ? '<p class="okmsg">' + esc(S.regMsg) + '</p>' : '') +
     (S.regToast ? '<div class="toastbox" role="status"><p class="ttl">' + esc(fmt(tt.notaRegisteredDetail, { nota: S.regToast.nota, total: rp(S.lang, S.regToast.total), stamps: S.regToast.stamps })) + '</p><button type="button" class="ghost" style="margin-top:8px" onclick="S.regToast=null;render()">' + esc(tt.dismissBtn) + '</button></div>' : '') +
-    '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.registerNotaBtn) + '</button></form></section>';
-  html += '<section class="section"><h2>' + esc(tt.lookupTitle) + '</h2>' +
+    '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.registerNotaBtn) + '</button></form></section>') });
+  parts.push({ key: 'find', html: secWrap('cashier', 'find', tt.lookupTitle, '<section class="section"><h2>' + esc(tt.lookupTitle) + '</h2>' +
     '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.scanNote) + '</p>' +
     '<p class="small dim" style="margin:4px 0 0">' + esc(tt.scanFallback) + '</p>' +
     scanBlockHtml('cashier') +
@@ -1229,22 +1330,18 @@ function cashierHtml() {
     '<input class="input" aria-label="' + esc(tt.lookupTitle) + '" placeholder="' + esc(tt.codePh) + '" value="' + esc(S.lookupCode) + '" oninput="S.lookupCode=this.value">' +
     '<button type="submit" class="btn shrink">' + esc(tt.lookupBtn) + '</button></div></form>' +
     (S.lookupErr ? '<p class="err" role="alert">' + esc(S.lookupErr) + '</p>' : '') +
+    (S.lookupMatches && S.lookupMatches.length ? lookupMatchesHtml() : '') +
     (S.found ? foundMemberHtml() : '') +
-    '</section>';
-  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.memberListTitle) + '</h2>' +
+    '</section>') });
+  parts.push({ key: 'members', html: secWrap('cashier', 'members', tt.memberListTitle, '<section class="section"><div class="sortrow"><h2>' + esc(tt.memberListTitle) + '</h2>' +
     sortSelectHtml('member-sort', S.memberSort, true, 'S.memberSort=this.value;render()') + '</div>' +
     '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.memberListTitle) + '" placeholder="' + esc(tt.findMemberPh) + '" value="' + esc(S.memberSearch) + '" oninput="S.memberSearch=this.value;updateMemberList()">' +
-    '<div id="cashier-member-list">' + memberListHtml() + '</div></section>';
-  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.receiptsTitle) + '</h2>' +
+    '<div id="cashier-member-list">' + memberListHtml() + '</div></section>') });
+  parts.push({ key: 'receipts', html: secWrap('cashier', 'receipts', tt.receiptsTitle, '<section class="section"><div class="sortrow"><h2>' + esc(tt.receiptsTitle) + '</h2>' +
     sortSelectHtml('receipt-sort', S.receiptSort, false, 'S.receiptSort=this.value;render()') + '</div>' +
-    '<div id="cashier-receipt-list">' + receiptListHtml() + '</div></section>';
-  html += '<button class="ghost full" style="margin-top:16px" onclick="exitCashier()">' + esc(tt.signOut) + '</button>';
-  html += '<div class="secret">' +
-    (S.resetOpen ? resetBoxHtml() : '<button type="button" aria-label="' + esc(tt.resetAppBtn) + '" onclick="S.resetMsg=\'\';S.resetErr=\'\';S.resetOpen=true;render()">' + esc(tt.resetAppBtn) + '</button>') +
-    '</div>';
-  if (S.resetMsg) html += '<p class="okmsg" role="status">' + esc(S.resetMsg) + '</p>';
-  if (S.resetErr && !S.resetOpen) html += '<p class="err" role="alert">' + esc(S.resetErr) + '</p>';
-  return html;
+    '<div id="cashier-receipt-list">' + receiptListHtml() + '</div></section>') });
+  return signedIn + orderSections('cashier', parts) +
+    '<button class="ghost full" style="margin-top:16px" onclick="exitCashier()">' + esc(tt.signOut) + '</button>';
 }
 function salesTilesHtml() {
   var tt = t();
@@ -1265,6 +1362,18 @@ function foundMemberHtml() {
     (S.memberErr ? '<p class="err" role="alert">' + esc(S.memberErr) + '</p>' : '') +
     (S.memberMsg ? '<p class="okmsg">' + esc(S.memberMsg) + '</p>' : '') +
     '</div>';
+}
+function lookupMatchesHtml() {
+  var tt = t();
+  return '<ul class="list" style="margin-top:12px">' + S.lookupMatches.map(function(m) {
+    return '<li><button class="memberpick" onclick="pickLookup(\'' + esc(memberCode(m)) + '\')">' +
+      '<span><span style="font-weight:600">' + esc(m.name) + '</span>' + (m.blocked ? '<span class="tag">' + esc(tt.blocked) + '</span>' : '') + ' <span class="mono dim" style="white-space:nowrap">' + esc(memberCode(m)) + '</span></span>' +
+      '<span style="flex:0 0 auto">' + esc(fmt(tt.stampsOf, { x: m.stamps })) + '</span></button></li>';
+  }).join('') + '</ul>';
+}
+function pickLookup(code) {
+  S.lookupMatches = [];
+  lookupMember(code);
 }
 function memberListHtml() {
   var tt = t();
@@ -1327,11 +1436,11 @@ function ownerHtml() {
   var expArr = Array.isArray(d.expenses) ? d.expenses : [];
   var out = typeof d.expenses === 'number' ? d.expenses : (d.profitOut != null ? d.profitOut : expArr.reduce(function(a, e) { return a + (Number(e.amount) || 0); }, 0));
   var balance = d.profit != null ? d.profit : d.balance;
-  html += '<section class="tiles3">' +
+  var parts = [{ key: 'profit', html: secWrap('owner', 'profit', tt.balanceProfit, '<section class="tiles3">' +
     '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitIn) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--good)">Rp ' + esc(rp(S.lang, income || 0)) + '</p></div>' +
     '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitOut) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--bad)">Rp ' + esc(rp(S.lang, out || 0)) + '</p></div>' +
-    '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.balanceProfit) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:700">Rp ' + esc(rp(S.lang, balance || 0)) + '</p></div></section>';
-  html += '<section class="section"><h3>' + esc(tt.addCashierTitle) + '</h3>' +
+    '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.balanceProfit) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:700">Rp ' + esc(rp(S.lang, balance || 0)) + '</p></div></section>') }];
+  parts.push({ key: 'cashiers', html: secWrap('owner', 'cashiers', tt.addCashierTitle, '<section class="section"><h3>' + esc(tt.addCashierTitle) + '</h3>' +
     '<div style="margin-top:8px">' + ownerCashierListHtml() + '</div>' +
     '<form onsubmit="return doAddCashier(event)">' +
     '<label class="lbl" for="new-cashier-name">' + esc(tt.cashierName) + '</label>' +
@@ -1340,9 +1449,9 @@ function ownerHtml() {
     '<input id="new-cashier-pin" class="input" type="password" inputmode="numeric" placeholder="' + esc(tt.newCashierPinPh) + '" value="' + esc(S.newCashierPin) + '" oninput="S.newCashierPin=this.value">' +
     (S.cashierErr ? '<p class="err" role="alert">' + esc(S.cashierErr) + '</p>' : '') +
     (S.cashierMsg ? '<p class="okmsg">' + esc(S.cashierMsg) + '</p>' : '') +
-    '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.addCashierBtn) + '</button></form></section>';
+    '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.addCashierBtn) + '</button></form></section>') });
   var receipts = sortedByDate(d.receipts, S.ownerReceiptSort);
-  html += '<section class="section"><div class="sortrow"><h3>' + esc(tt.allNota) + '</h3>' +
+  parts.push({ key: 'receipts', html: secWrap('owner', 'receipts', tt.allNota, '<section class="section"><div class="sortrow"><h3>' + esc(tt.allNota) + '</h3>' +
     '<div style="display:flex;gap:8px;align-items:center"><button class="ghost" onclick="loadOwnerDash()">' + esc(tt.refreshBtn) + '</button>' +
     sortSelectHtml('owner-receipt-sort', S.ownerReceiptSort, false, 'S.ownerReceiptSort=this.value;render()') + '</div></div>' +
     (S.receiptErr ? '<p class="err" role="alert">' + esc(S.receiptErr) + '</p>' : '') +
@@ -1353,48 +1462,50 @@ function ownerHtml() {
             (r.registeredBy ? '<span style="display:block" class="dim">' + esc(fmt(tt.registeredBy, { name: r.registeredBy })) + '</span>' : '') +
             '<span style="display:block" class="dim">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></span>' +
             '<button class="ghost shrink" aria-label="' + esc(tt.deleteBtn + ' ' + r.nota) + '" data-id="' + esc(r.id) + '" onclick="doDeleteReceipt(this.dataset.id)">' + esc(tt.deleteBtn) + '</button></li>';
-        }).join('') + '</ul>') + '</section>';
-  html += '<section class="section"><h3>' + esc(tt.allRedeems) + '</h3>' +
+        }).join('') + '</ul>') + '</section>') });
+  parts.push({ key: 'redeems', html: secWrap('owner', 'redeems', tt.allRedeems, '<section class="section"><h3>' + esc(tt.allRedeems) + '</h3>' +
     ((d.redemptions || []).length === 0 ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noRedeems) + '</p>'
       : '<ul class="list">' + d.redemptions.map(function(r) {
           return '<li><span><span style="font-weight:600">' + esc(r.memberName) + '</span> <span class="mono dim">' + esc(r.memberCode || '') + '</span>' +
             '<span style="display:block">' + esc(tt.choiceCol) + ': ' + esc(r.choice === 'beverage' ? tt.bevChoice + ' · ' + tt.freeBev + ' (' + (r.drink || '') + ')' : tt.mealChoice + ' · ' + tt.freeMeal) + '</span></span>' +
             '<span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></li>';
-        }).join('') + '</ul>') + '</section>';
+        }).join('') + '</ul>') + '</section>') });
   var expList = Array.isArray(d.expenses) ? d.expenses : (d.expenseList || d.expenseItems || []);
-  html += '<section class="section"><h3>' + esc(tt.allExpenses) + '</h3>' +
+  parts.push({ key: 'expenses', html: secWrap('owner', 'expenses', tt.allExpenses, '<section class="section"><h3>' + esc(tt.allExpenses) + '</h3>' +
     (expList.length === 0 ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noExpenses) + '</p>'
       : '<ul class="list">' + expList.map(function(e) {
           return '<li><span>' + esc(e.label) + ' · <span class="mono">Rp ' + esc(rp(S.lang, e.amount)) + '</span>' +
             '<span style="display:block" class="dim">' + esc(fmtDate(S.lang, e.createdAt)) + '</span></span>' +
             '<button class="ghost shrink" aria-label="' + esc(tt.deleteBtn + ' ' + e.label) + '" data-id="' + esc(e.id) + '" onclick="doDeleteExpense(this.dataset.id)">' + esc(tt.deleteBtn) + '</button></li>';
-        }).join('') + '</ul>') + '</section>';
-  html += '<section class="section"><div class="sortrow"><h3>' + esc(tt.manageMembersTitle) + '</h3>' +
+        }).join('') + '</ul>') + '</section>') });
+  parts.push({ key: 'members', html: secWrap('owner', 'members', tt.manageMembersTitle, '<section class="section"><div class="sortrow"><h3>' + esc(tt.manageMembersTitle) + '</h3>' +
     sortSelectHtml('owner-member-sort', S.ownerMemberSort, true, 'S.ownerMemberSort=this.value;render()') + '</div>' +
     scanBlockHtml('owner') +
     '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.manageMembersTitle) + '" placeholder="' + esc(tt.findMemberPh) + '" value="' + esc(S.ownerMemberSearch) + '" oninput="S.ownerMemberSearch=this.value;updateMemberList()">' +
     '<div id="owner-member-list">' + ownerMemberListHtml() + '</div>' +
-    (selectedOwnerMember() ? ownerMemberManageHtml() : (S.ownerMemberMsg ? '<p class="okmsg">' + esc(S.ownerMemberMsg) + '</p>' : '')) + '</section>';
-  html += '<section class="section"><h3>' + esc(tt.changeOwnerCodeTitle) + '</h3>' +
+    (selectedOwnerMember() ? ownerMemberManageHtml() : (S.ownerMemberMsg ? '<p class="okmsg">' + esc(S.ownerMemberMsg) + '</p>' : '')) + '</section>') });
+  parts.push({ key: 'code', html: secWrap('owner', 'code', tt.changeOwnerCodeTitle, '<section class="section"><h3>' + esc(tt.changeOwnerCodeTitle) + '</h3>' +
     '<p class="muted-sm" style="margin:4px 0 0">' + esc(tt.changeOwnerCodeNote) + '</p>' +
     '<form onsubmit="return doChangeCode(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
     '<input class="input" aria-label="' + esc(tt.newOwnerCodePh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newOwnerCodePh) + '" value="' + esc(S.newCodeInput) + '" oninput="S.newCodeInput=this.value">' +
     '<button type="submit" class="btn shrink">' + esc(tt.saveCodeBtn) + '</button></div></form>' +
     (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') +
-    (S.codeMsg ? '<p class="okmsg">' + esc(S.codeMsg) + '</p>' : '') + '</section>';
-  html += '<section class="section"><h3>' + esc(tt.addExpenseTitle) + '</h3>' +
+    (S.codeMsg ? '<p class="okmsg">' + esc(S.codeMsg) + '</p>' : '') + '</section>') });
+  parts.push({ key: 'expense', html: secWrap('owner', 'expense', tt.addExpenseTitle, '<section class="section"><h3>' + esc(tt.addExpenseTitle) + '</h3>' +
     '<form onsubmit="return doAddExpense(event)">' +
     '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.addExpenseTitle) + '" placeholder="' + esc(tt.expenseLabelPh) + '" value="' + esc(S.expLabel) + '" oninput="S.expLabel=this.value">' +
     '<div class="rowflex" style="margin-top:8px"><input class="input" aria-label="' + esc(tt.expenseAmountPh) + '" inputmode="numeric" placeholder="' + esc(tt.expenseAmountPh) + '" value="' + esc(S.expAmount) + '" oninput="S.expAmount=this.value.replace(/[^0-9]/g,\'\')">' +
     '<button type="submit" class="btn shrink">' + esc(tt.addBtn) + '</button></div>' +
     (S.expErr ? '<p class="err" role="alert">' + esc(S.expErr) + '</p>' : '') +
-    (S.expMsg ? '<p class="okmsg">' + esc(S.expMsg) + '</p>' : '') + '</form></section>';
-  html += '<div class="secret">' +
+    (S.expMsg ? '<p class="okmsg">' + esc(S.expMsg) + '</p>' : '') + '</form></section>') });
+  parts.push({ key: 'reset', html: secWrap('owner', 'reset', tt.resetAppBtn,
+    '<section class="section"><div class="secret">' +
     (S.resetOpen ? resetBoxHtml() : '<button type="button" aria-label="' + esc(tt.resetAppBtn) + '" onclick="S.resetMsg=\'\';S.resetErr=\'\';S.resetOpen=true;render()">' + esc(tt.resetAppBtn) + '</button>') +
-    '</div>';
-  if (S.resetMsg) html += '<p class="okmsg" role="status">' + esc(S.resetMsg) + '</p>';
-  if (S.resetErr && !S.resetOpen) html += '<p class="err" role="alert">' + esc(S.resetErr) + '</p>';
-  return html;
+    '</div>' +
+    (S.resetMsg ? '<p class="okmsg" role="status">' + esc(S.resetMsg) + '</p>' : '') +
+    (S.resetErr && !S.resetOpen ? '<p class="err" role="alert">' + esc(S.resetErr) + '</p>' : '') +
+    '</section>') });
+  return html + orderSections('owner', parts);
 }
 function ownerMemberListHtml() {
   var tt = t();
@@ -1469,17 +1580,18 @@ function doAuth(e) {
   if (S.authMode === 'register') {
     if (!S.authName.trim() || !/^\d{4,6}$/.test(S.authPin)) { S.authErr = tt.errGENERIC; render(); return false; }
     api('/api/members/register', { method: 'POST', body: JSON.stringify({ name: S.authName.trim(), pin: S.authPin }) })
-      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = []; S.memberRedeems = []; render(); })
+      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = []; S.memberRedeems = []; if (j.token) saveMemberSession(memberCode(j.member), j.token); render(); })
       .catch(function(err) { S.authErr = apiErr(tt, err); render(); });
   } else {
     if (!S.authCode.trim() || !S.authPin) { S.authErr = errText(tt, 'BAD_LOGIN'); render(); return false; }
     api('/api/members/login', { method: 'POST', body: JSON.stringify({ query: S.authCode.trim(), pin: S.authPin }) })
-      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = j.activity || []; S.memberRedeems = j.redeems || []; render(); })
+      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = j.activity || []; S.memberRedeems = j.redeems || []; if (j.token) saveMemberSession(memberCode(j.member), j.token); render(); })
       .catch(function(err) { S.authErr = apiErr(tt, err); render(); });
   }
   return false;
 }
 function signOutMember() {
+  clearMemberSession();
   S.member = null; S.memberActivity = []; S.memberRedeems = [];
   S.claimMsg = ''; S.claimErr = ''; S.redeemMsg = ''; S.redeemErr = '';
   render();
@@ -1526,9 +1638,11 @@ function doCashierLogin(e) {
       .then(function(j) {
         S.cashierId = (j.cashier && j.cashier.id) || null;
         S.cashierName = (j.cashier && j.cashier.name) || name;
-        S.cashierPin = pin;
+        S.cashierPin = '';
+        S.cashierToken = j.token || '';
         S.pinInput = '';
         S.cashierNameInput = '';
+        if (j.token) saveCashierSession(S.cashierId, S.cashierName, j.token);
         render();
         refreshCashier();
       })
@@ -1538,11 +1652,13 @@ function doCashierLogin(e) {
   var tryCashier = function() {
     return api('/api/info').then(function(info) {
       if (!info.cashierPinSet) { S.pinErr = 'No cashier PIN set yet — please ask the shop to set one first.'; render(); return; }
-      return api('/api/sales?pin=' + encodeURIComponent(pin)).then(function() {
-        S.cashierId = 'legacy';
-        S.cashierName = 'Cashier';
-        S.cashierPin = pin;
+      return api('/api/members/cashier-login', { method: 'POST', body: JSON.stringify({ name: '', pin: pin }) }).then(function(j) {
+        S.cashierId = (j.cashier && j.cashier.id) || 'legacy';
+        S.cashierName = (j.cashier && j.cashier.name) || 'Cashier';
+        S.cashierPin = '';
+        S.cashierToken = j.token || '';
         S.pinInput = '';
+        if (j.token) saveCashierSession(S.cashierId, S.cashierName, j.token);
         render();
         refreshCashier();
       });
@@ -1550,10 +1666,12 @@ function doCashierLogin(e) {
   };
   if (!IS_INSTALL) {
     api('/api/owner/login', { method: 'POST', body: JSON.stringify({ code: pin }) })
-      .then(function() {
-        S.ownerCode = pin;
+      .then(function(j) {
+        S.ownerCode = '';
+        S.ownerToken = (j && j.token) || '';
         S.pinInput = '';
         S.pinErr = '';
+        if (j && j.token) saveOwnerSession(j.token);
         render();
         loadOwnerDash();
       })
@@ -1573,24 +1691,27 @@ function doCashierLogin(e) {
 }
 function exitCashier() {
   stopScan();
-  S.cashierPin = ''; S.pinInput = ''; S.cashierId = null; S.cashierName = ''; S.cashierNameInput = ''; S.regToast = null; S.found = null; S.lookupCode = '';
+  clearCashierSession();
+  S.cashierPin = ''; S.cashierToken = ''; S.pinInput = ''; S.cashierId = null; S.cashierName = ''; S.cashierNameInput = ''; S.regToast = null; S.found = null; S.lookupCode = ''; S.lookupMatches = [];
   S.memberMsg = ''; S.memberErr = ''; S.sales = null; S.members = []; S.receipts = [];
   render();
 }
 function closeOwner() {
   stopScan();
-  S.ownerCode = ''; S.dash = null; S.dashErr = '';
+  clearOwnerSession();
+  S.ownerCode = ''; S.ownerToken = ''; S.dash = null; S.dashErr = '';
   render();
 }
 /* Fresh member/receipt lists every time the desk opens and on a 5-second
    poll while it is open, so a member registered after the desk opened
    shows up — never a stale empty list. */
 function refreshCashier() {
-  if (!S.cashierPin || S.ownerCode) return;
-  var salesP = api('/api/sales?pin=' + encodeURIComponent(S.cashierPin)).catch(function() { return null; });
+  if ((!S.cashierPin && !S.cashierToken) || S.ownerToken) return;
+  var salesQ = S.cashierToken ? ('token=' + encodeURIComponent(S.cashierToken)) : ('pin=' + encodeURIComponent(S.cashierPin));
+  var salesP = api('/api/sales?' + salesQ).catch(function() { return null; });
   var stateP = api('/api/state').catch(function() { return null; });
   Promise.all([salesP, stateP]).then(function(res) {
-    if (!S.cashierPin || S.ownerCode) return;
+    if ((!S.cashierPin && !S.cashierToken) || S.ownerToken) return;
     if (res[0]) S.sales = res[0];
     if (res[1]) { S.members = res[1].members || []; S.receipts = res[1].receipts || []; }
     var tiles = document.getElementById('sales-tiles');
@@ -1601,16 +1722,16 @@ function refreshCashier() {
     if (rl) { try { rl.innerHTML = receiptListHtml(); } catch (e) {} }
   });
 }
-setInterval(function() { if (S.cashierPin && !S.ownerCode && S.tab === 'cashier') refreshCashier(); }, 5000);
+setInterval(function() { if ((S.cashierPin || S.cashierToken) && !S.ownerToken && S.tab === 'cashier') refreshCashier(); }, 5000);
 /* Owner poll: refresh the Owner desk every 5s while it is open, but only
    when the data actually changed and the owner is not typing — re-rendering
    while they type would wipe their input. */
 setInterval(function() {
-  if (!S.ownerCode || S.tab !== 'cashier') return;
+  if (!S.ownerToken || S.tab !== 'cashier') return;
   var ae = document.activeElement;
   if (ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)) return;
-  api('/api/owner/dashboard?code=' + encodeURIComponent(S.ownerCode)).then(function(d) {
-    if (!S.ownerCode) return;
+  api('/api/owner/dashboard?token=' + encodeURIComponent(S.ownerToken)).then(function(d) {
+    if (!S.ownerToken) return;
     var sig = JSON.stringify([d.receipts, d.members, d.income, d.expenses, d.cashiers, d.redemptions]);
     if (sig === S.ownerPollSig) return;
     S.ownerPollSig = sig;
@@ -1642,7 +1763,7 @@ function doRegisterNota(e) {
   var totalNum = Number(S.regTotal.replace(/[^0-9]/g, ''));
   var notaVal = S.regNota.trim();
   if (!notaVal || !Number.isInteger(totalNum) || totalNum <= 0) { S.regMsg = ''; S.regErr = tt.errGENERIC; render(); return false; }
-  api('/api/receipts', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, nota: notaVal, total: totalNum, cashierId: S.cashierId || null, cashierName: S.cashierName || null }) })
+  api('/api/receipts', { method: 'POST', body: JSON.stringify({ token: S.cashierToken || undefined, pin: S.cashierPin || undefined, nota: notaVal, total: totalNum, cashierId: S.cashierId || null, cashierName: S.cashierName || null }) })
     .then(function(j) { S.regErr = ''; S.regMsg = tt.notaRegistered; S.regToast = { nota: notaVal, total: totalNum, stamps: (j && j.potentialStamps != null) ? j.potentialStamps : 0 }; S.regNota = ''; S.regTotal = ''; render(); refreshCashier(); })
     .catch(function(err) { S.regMsg = ''; S.regErr = apiErr(tt, err); render(); });
   return false;
@@ -1650,9 +1771,24 @@ function doRegisterNota(e) {
 function doLookup(e) {
   if (e) e.preventDefault();
   var tt = t();
-  var code = S.lookupCode.trim();
-  if (!code) { S.lookupErr = tt.memberNotFound; render(); return false; }
-  lookupMember(code);
+  var q = S.lookupCode.trim();
+  if (!q) { S.lookupErr = tt.memberNotFound; S.lookupMatches = []; S.found = null; render(); return false; }
+  S.lookupErr = '';
+  S.found = null;
+  S.lookupMatches = [];
+  // One box for name OR code: partial, case-insensitive, server-side.
+  // An exact code matches too (the code contains the query). One match
+  // opens the member at once; several matches show a list to pick from.
+  // Barcode scans still go through lookupMember() (exact code).
+  api('/api/members/search?q=' + encodeURIComponent(q))
+    .then(function(j) {
+      var list = j.members || [];
+      if (list.length === 0) { S.lookupErr = tt.memberNotFound; render(); return; }
+      if (list.length === 1) { S.found = list[0]; S.lookupMatches = []; render(); return; }
+      S.lookupMatches = list;
+      render();
+    })
+    .catch(function() { S.found = null; S.lookupMatches = []; S.lookupErr = tt.memberNotFound; render(); });
   return false;
 }
 function lookupMember(code) {
@@ -1664,7 +1800,7 @@ function lookupMember(code) {
 function doCashierResetPin() {
   var tt = t();
   if (!/^\d{4,6}$/.test(S.newPin)) { S.memberMsg = ''; S.memberErr = tt.errGENERIC; render(); return; }
-  api('/api/members/reset-pin', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, memberId: memberCode(S.found), newPin: S.newPin }) })
+  api('/api/members/reset-pin', { method: 'POST', body: JSON.stringify({ token: S.cashierToken || undefined, pin: S.cashierPin || undefined, memberId: memberCode(S.found), newPin: S.newPin }) })
     .then(function() { S.newPin = ''; S.memberErr = ''; S.memberMsg = tt.pinReset; render(); })
     .catch(function(err) { S.memberMsg = ''; S.memberErr = apiErr(tt, err); render(); });
 }
@@ -1674,13 +1810,11 @@ function doResetApp(e) {
   if (S.resetText.trim().toUpperCase() !== 'RESET') { S.resetMsg = ''; S.resetErr = tt.resetAppTypePh; render(); return false; }
   S.resetting = true;
   render();
-  api('/api/reset', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, code: S.ownerCode, confirm: 'RESET' }) })
+  api('/api/reset', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, confirm: 'RESET' }) })
     .then(function() {
       S.resetting = false; S.resetErr = ''; S.resetMsg = tt.resetAppDone; S.resetOpen = false; S.resetText = '';
-      S.found = null; S.lookupCode = ''; S.memberSearch = ''; S.sales = null; S.members = []; S.receipts = [];
-      if (S.ownerCode) { S.dash = null; render(); loadOwnerDash(); return; }
-      S.cashierPin = '';
-      render();
+      S.found = null; S.lookupCode = ''; S.lookupMatches = []; S.memberSearch = ''; S.sales = null; S.members = []; S.receipts = [];
+      S.dash = null; render(); loadOwnerDash();
     })
     .catch(function(err) { S.resetting = false; S.resetMsg = ''; S.resetErr = apiErr(tt, err); render(); });
   return false;
@@ -1690,17 +1824,17 @@ function doResetApp(e) {
 /* ---------- owner actions ---------- */
 function loadOwnerDash() {
   var tt = t();
-  var code = S.ownerCode;
-  api('/api/owner/dashboard?code=' + encodeURIComponent(code))
-    .then(function(d) { if (S.ownerCode === code) { S.dash = d; S.dashErr = ''; S.ownerPollSig = JSON.stringify([d.receipts, d.members, d.income, d.expenses, d.cashiers, d.redemptions]); render(); } })
-    .catch(function(err) { if (S.ownerCode === code) { S.dash = null; S.dashErr = apiErr(tt, err); render(); } });
+  var token = S.ownerToken;
+  api('/api/owner/dashboard?token=' + encodeURIComponent(token))
+    .then(function(d) { if (S.ownerToken === token) { S.dash = d; S.dashErr = ''; S.ownerPollSig = JSON.stringify([d.receipts, d.members, d.income, d.expenses, d.cashiers, d.redemptions]); render(); } })
+    .catch(function(err) { if (S.ownerToken === token) { S.dash = null; S.dashErr = apiErr(tt, err); render(); } });
 }
 function doChangeCode(e) {
   e.preventDefault();
   var tt = t();
   if (!/^\d{4,12}$/.test(S.newCodeInput)) { S.codeMsg = ''; S.codeErr = tt.errGENERIC; render(); return false; }
-  api('/api/owner/change-code', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, newCode: S.newCodeInput }) })
-    .then(function() { S.codeErr = ''; S.codeMsg = tt.codeSaved; S.ownerCode = S.newCodeInput; S.newCodeInput = ''; render(); })
+  api('/api/owner/change-code', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, newCode: S.newCodeInput }) })
+    .then(function(j) { S.codeErr = ''; S.codeMsg = tt.codeSaved; if (j && j.token) { S.ownerToken = j.token; saveOwnerSession(j.token); } S.newCodeInput = ''; render(); })
     .catch(function(err) { S.codeMsg = ''; S.codeErr = apiErr(tt, err); render(); });
   return false;
 }
@@ -1709,20 +1843,20 @@ function doAddExpense(e) {
   var tt = t();
   var amt = Number(S.expAmount);
   if (!S.expLabel.trim() || !Number.isInteger(amt) || amt <= 0) { S.expMsg = ''; S.expErr = tt.errGENERIC; render(); return false; }
-  api('/api/owner/expenses', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, label: S.expLabel.trim(), amount: amt }) })
+  api('/api/owner/expenses', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, label: S.expLabel.trim(), amount: amt }) })
     .then(function() { S.expErr = ''; S.expMsg = tt.expenseAdded; S.expLabel = ''; S.expAmount = ''; loadOwnerDash(); })
     .catch(function(err) { S.expMsg = ''; S.expErr = apiErr(tt, err); render(); });
   return false;
 }
 function doDeleteReceipt(id) {
   var tt = t();
-  api('/api/receipts/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
+  api('/api/receipts/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ token: S.ownerToken }) })
     .then(function() { S.receiptErr = ''; loadOwnerDash(); })
     .catch(function(err) { S.receiptErr = apiErr(tt, err); render(); });
 }
 function doDeleteExpense(id) {
   var tt = t();
-  api('/api/owner/expenses/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
+  api('/api/owner/expenses/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ token: S.ownerToken }) })
     .then(function() { loadOwnerDash(); })
     .catch(function(err) { S.expErr = apiErr(tt, err); render(); });
 }
@@ -1730,28 +1864,28 @@ function doSetStamps() {
   var tt = t();
   var n = Number(S.stampsInput);
   if (!Number.isInteger(n) || n < 0 || n > 10 || !S.selectedCode) { S.ownerMemberMsg = ''; S.ownerMemberErr = tt.errGENERIC; render(); return; }
-  api('/api/owner/set-stamps', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode, stamps: n }) })
+  api('/api/owner/set-stamps', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, memberId: S.selectedCode, stamps: n }) })
     .then(function() { S.ownerMemberErr = ''; S.ownerMemberMsg = tt.stampsSaved; loadOwnerDash(); })
     .catch(function(err) { S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
 }
 function doOwnerResetPin() {
   var tt = t();
   if (!/^\d{4,6}$/.test(S.memberPinInput) || !S.selectedCode) { S.ownerMemberMsg = ''; S.ownerMemberErr = tt.errGENERIC; render(); return; }
-  api('/api/owner/reset-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode, newPin: S.memberPinInput }) })
+  api('/api/owner/reset-pin', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, memberId: S.selectedCode, newPin: S.memberPinInput }) })
     .then(function() { S.memberPinInput = ''; S.ownerMemberErr = ''; S.ownerMemberMsg = tt.pinReset; render(); })
     .catch(function(err) { S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
 }
 function doBlockMember(blocked) {
   var tt = t();
   if (!S.selectedCode) return;
-  api('/api/owner/block-member', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode, blocked: blocked }) })
+  api('/api/owner/block-member', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, memberId: S.selectedCode, blocked: blocked }) })
     .then(function() { S.ownerMemberErr = ''; S.ownerMemberMsg = blocked ? tt.memberBlockedMsg : tt.memberUnblockedMsg; loadOwnerDash(); })
     .catch(function(err) { S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
 }
 function doDeleteMember() {
   var tt = t();
   if (!S.selectedCode) return;
-  api('/api/owner/delete-member', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode }) })
+  api('/api/owner/delete-member', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, memberId: S.selectedCode }) })
     .then(function() { S.deleteMemberConfirm = false; S.selectedCode = null; S.ownerMemberErr = ''; S.ownerMemberMsg = tt.memberDeletedMsg; loadOwnerDash(); })
     .catch(function(err) { S.deleteMemberConfirm = false; S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
 }
@@ -1788,27 +1922,27 @@ function doAddCashier(e) {
   e.preventDefault();
   var tt = t();
   if (!S.newCashierName.trim() || !/^\d{4,6}$/.test(S.newCashierPin)) { S.cashierMsg = ''; S.cashierErr = tt.errGENERIC; render(); return false; }
-  api('/api/owner/cashiers', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, name: S.newCashierName.trim(), pin: S.newCashierPin }) })
+  api('/api/owner/cashiers', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, name: S.newCashierName.trim(), pin: S.newCashierPin }) })
     .then(function() { S.cashierErr = ''; S.cashierMsg = tt.cashierAdded; S.newCashierName = ''; S.newCashierPin = ''; loadOwnerDash(); })
     .catch(function(err) { S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
   return false;
 }
 function doDeleteCashier(id) {
   var tt = t();
-  api('/api/owner/cashiers/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
+  api('/api/owner/cashiers/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ token: S.ownerToken }) })
     .then(function() { S.deleteCashierConfirm = null; S.cashierErr = ''; S.cashierMsg = tt.cashierDeleted; loadOwnerDash(); })
     .catch(function(err) { S.deleteCashierConfirm = null; S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
 }
 function doChangeCashierPin(id) {
   var tt = t();
   if (!/^\d{4,6}$/.test(S.changeCashierPinInput)) { S.cashierMsg = ''; S.cashierErr = tt.errGENERIC; render(); return; }
-  api('/api/owner/change-cashier-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, cashierId: id, pin: S.changeCashierPinInput }) })
+  api('/api/owner/change-cashier-pin', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, cashierId: id, pin: S.changeCashierPinInput }) })
     .then(function() { S.changeCashierPinId = null; S.changeCashierPinInput = ''; S.cashierErr = ''; S.cashierMsg = tt.cashierPinChanged; loadOwnerDash(); })
     .catch(function(err) { S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
 }
 function doBlockCashier(id, blocked) {
   var tt = t();
-  api('/api/owner/block-cashier', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, cashierId: id, blocked: blocked }) })
+  api('/api/owner/block-cashier', { method: 'POST', body: JSON.stringify({ token: S.ownerToken, cashierId: id, blocked: blocked }) })
     .then(function() { S.cashierErr = ''; S.cashierMsg = blocked ? tt.cashierBlockedMsg : tt.cashierUnblockedMsg; loadOwnerDash(); })
     .catch(function(err) { S.cashierMsg = ''; S.cashierErr = apiErr(tt, err); render(); });
 }
@@ -1894,6 +2028,41 @@ async function startScan(target) {
 /* ---------- init ---------- */
 applyTheme();
 render();
+restoreSessions();
+/* ---------- init: restore saved sessions, then render ---------- */
+// Every saved session (member / cashier / owner) is re-validated with the
+// server; a session that no longer validates is cleared and that desk
+// falls back to its sign-in screen. The last desk used is restored too,
+// so a refresh while in the Owner desk stays in the Owner desk.
+async function restoreSessions() {
+  var last = lsGetJson(LS_LAST_DESK); // stored JSON-encoded by save*Session()
+  var jobs = [];
+  var ms = lsGetJson(LS_MEMBER_SESSION);
+  if (ms && ms.code && ms.token) {
+    jobs.push(api('/api/members/session', { method: 'POST', body: JSON.stringify({ code: ms.code, token: ms.token }) })
+      .then(function(j) { S.member = j.member; S.memberActivity = j.activity || []; S.memberRedeems = j.redeems || []; })
+      .catch(function() { clearMemberSession(); }));
+  }
+  var cs = lsGetJson(LS_CASHIER_SESSION);
+  if (cs && cs.token) {
+    jobs.push(api('/api/members/cashier-session', { method: 'POST', body: JSON.stringify({ cashierId: cs.id, token: cs.token }) })
+      .then(function(j) { S.cashierId = (j.cashier && j.cashier.id) || cs.id; S.cashierName = (j.cashier && j.cashier.name) || cs.name || 'Cashier'; S.cashierToken = cs.token; })
+      .catch(function() { clearCashierSession(); S.cashierToken = ''; }));
+  }
+  var os = lsGetJson(LS_OWNER_SESSION);
+  if (os && os.token) {
+    jobs.push(api('/api/owner/dashboard?token=' + encodeURIComponent(os.token))
+      .then(function(d) { S.ownerToken = os.token; S.dash = d; S.dashErr = ''; S.ownerPollSig = JSON.stringify([d.receipts, d.members, d.income, d.expenses, d.cashiers, d.redemptions]); })
+      .catch(function() { clearOwnerSession(); S.ownerToken = ''; }));
+  }
+  await Promise.all(jobs);
+  if (last === 'owner' && S.ownerToken) S.tab = 'cashier';
+  else if (last === 'cashier' && (S.cashierToken || S.ownerToken)) S.tab = 'cashier';
+  else if (last === 'member' && S.member) S.tab = 'member';
+  render();
+  if (S.cashierToken && !S.ownerToken) refreshCashier();
+}
+
 </script>
 </body>
 </html>

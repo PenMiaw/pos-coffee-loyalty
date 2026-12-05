@@ -7,6 +7,7 @@
 // Data lives in ./_store.js (Vercel KV when attached, in-memory otherwise).
 // Zero dependencies. Files starting with _ are helpers, not routes.
 
+const crypto = require('crypto');
 const store = require('./_store');
 
 const DRINKS = ['Blue Mist', 'Squeeze Mee'];
@@ -107,6 +108,49 @@ function readBody(req) {
   });
 }
 
+// ---------- session tokens (stay-logged-in without storing PINs) ----------
+// The server keeps one random secret in settings.sessionSecret (generated
+// lazily on first login, saved with the shop state, survives reset because
+// settings survive). A session token is HMAC-SHA256(secret, scope + secret
+// credential) — opaque to the client, and it stops working the moment the
+// credential behind it changes (member PIN reset, cashier PIN changed,
+// owner code changed) or the account is blocked/deleted. Clients store
+// ONLY the token + the public id (member code / cashier id); the owner
+// code and every PIN stay server-side only.
+function sessionSecret(db) {
+  if (!db.settings.sessionSecret) db.settings.sessionSecret = crypto.randomBytes(32).toString('hex');
+  return db.settings.sessionSecret;
+}
+function hmac(db, text) {
+  return crypto.createHmac('sha256', sessionSecret(db)).update(String(text)).digest('hex');
+}
+function tokenEq(a, b) {
+  try {
+    const x = Buffer.from(String(a || ''), 'utf8'), y = Buffer.from(String(b || ''), 'utf8');
+    return x.length === y.length && crypto.timingSafeEqual(x, y);
+  } catch { return false; }
+}
+function memberToken(db, member) { return hmac(db, 'member:' + member.id + '\u0000' + member.pin); }
+function memberFromToken(db, code, token) {
+  const m = memberById(db, code);
+  if (!m || m.blocked || !token) return null;
+  return tokenEq(token, memberToken(db, m)) ? m : null;
+}
+function cashierToken(db, cashierId, pin) { return hmac(db, 'cashier:' + cashierId + '\u0000' + pin); }
+// Candidates for a cashier token: every named cashier + the legacy shared
+// PIN ('legacy'). A blocked cashier's token never validates.
+function cashierFromToken(db, token) {
+  if (!token) return null;
+  const cands = (db.cashiers || []).map(c => ({ id: c.id, name: c.name, pin: c.pin, blocked: c.blocked }));
+  if (db.settings.cashierPinSet) cands.push({ id: 'legacy', name: 'Cashier', pin: db.settings.cashierPin, blocked: false });
+  for (const c of cands) {
+    if (!c.blocked && tokenEq(token, cashierToken(db, c.id, c.pin))) return { id: c.id, name: c.name };
+  }
+  return null;
+}
+function ownerToken(db) { return hmac(db, 'owner:\u0000' + db.settings.ownerCode); }
+function ownerFromToken(db, token) { return !!token && tokenEq(token, ownerToken(db)); }
+
 // Cashier PIN check: accepts the legacy shared cashier PIN OR any named
 // cashier account's PIN (db.cashiers). A blocked cashier cannot use their
 // PIN at all — the check fails with CASHIER_BLOCKED, so a blocked cashier
@@ -114,6 +158,12 @@ function readBody(req) {
 // cashier it was, so the caller can record who did it (receipt registeredBy).
 // 'Cashier' is the name for the legacy shared PIN.
 function needCashierPin(db, body) {
+  // Token first: a saved cashier session re-validates without the PIN.
+  if (body && body.token) {
+    const c = cashierFromToken(db, body.token);
+    if (c) return { ok: true, cashier: c };
+    return { ok: false, error: 'Wrong cashier PIN.' };
+  }
   const pin = String((body && body.pin) || '');
   const named = (db.cashiers || []).find(c => String(c.pin) === pin);
   if (named) {
@@ -131,7 +181,12 @@ function needCashierPin(db, body) {
   return { ok: false, error: 'Wrong cashier PIN.' };
 }
 function needOwner(db, body) {
-  if (body.code !== db.settings.ownerCode) return { ok: false, error: 'Wrong code.' };
+  // Token first: a saved owner session re-validates without the code.
+  if (body && body.token) {
+    if (ownerFromToken(db, body.token)) return { ok: true };
+    return { ok: false, error: 'Wrong code.' };
+  }
+  if (!body || body.code !== db.settings.ownerCode) return { ok: false, error: 'Wrong code.' };
   return { ok: true };
 }
 
@@ -178,5 +233,6 @@ function routeParam(req, name, index) {
 }
 
 module.exports = { store, DRINKS, fmtRp, nowISO, addOneMonth, freshCycleStart, nextId, nextMemberCode,
+  sessionSecret, memberToken, memberFromToken, cashierToken, cashierFromToken, ownerToken, ownerFromToken,
   log, memberById, pub, memberSummary, memberActivity, receiptPub, redemptionPub,
   send, readBody, needCashierPin, needOwner, handleOptions, createHandler, routeParam };
