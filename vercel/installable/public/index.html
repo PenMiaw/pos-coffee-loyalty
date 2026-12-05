@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="espresso">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>POS COFFEE — Loyalty</title>
-<meta name="theme-color" content="#141210">
+<meta name="theme-color" content="#4a2c1a">
 <link rel="manifest" href="/manifest.webmanifest">
 <script src="/config.js"></script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,703 +13,1606 @@
 <meta name="apple-mobile-web-app-title" content="POS COFFEE">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>
-:root{--bg:#141210;--card:#221d18;--ink:#f5ead9;--muted:#b3a48f;--line:#3d332a;--brand:#c9a86a;--brand2:#8a6d3f;--brandink:#1a1512;--green:#8fce8f;--red:#e57373;--gold:#d9c07a}
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap');
+/* Themes copied exactly from the Space theme.css — 6 themes only. */
+:root{
+  color-scheme: light;
+  --bg:#faf6f0; --surface:#ffffff; --surface-alt:#f3ead9; --text:#2b1c12; --dim:#8a7460;
+  --border:#e3d5c2; --accent:#4a2c1a; --accent-text:#ffffff; --stamp-on:#b3402a; --stamp-off:#e8dcc8;
+  --good:#3e7a4e; --bad:#b3402a; --radius:14px;
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-mono2:"IBM Plex Mono",ui-monospace,monospace;
+  --card-font:var(--font-display);
+}
+[data-theme="clean"]{
+  --bg:#f6f6f4; --surface:#ffffff; --surface-alt:#eeeeea; --text:#1c1c1e; --dim:#6b7280;
+  --border:#e2e2dc; --accent:#26262b; --stamp-on:#26262b; --stamp-off:#e4e4de;
+  --good:#2f7a4d; --bad:#b3261e;
+}
+[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#17140f; --surface:#262019; --surface-alt:#33291d; --text:#f3ede4; --dim:#b3a28a;
+  --border:#453723; --accent:#d9a05b; --accent-text:#241a10; --stamp-on:#d9a05b; --stamp-off:#453723;
+  --good:#7bc48d; --bad:#e88a76;
+}
+[data-theme="mint"]{
+  --bg:#eef7f1; --surface:#ffffff; --surface-alt:#dcefe2; --text:#17301f; --dim:#5f7d68;
+  --border:#cfe4d5; --accent:#2e7d5b; --stamp-on:#2e7d5b; --stamp-off:#d8ebdd;
+  --good:#2e7d5b; --bad:#b3402a;
+}
+[data-theme="sand"]{
+  --bg:#f7efe2; --surface:#fffaf0; --surface-alt:#efe0c6; --text:#3a2a16; --dim:#96795a;
+  --border:#e6d3ae; --accent:#9a6a35; --stamp-on:#b3762a; --stamp-off:#ecdcba;
+  --good:#3e7a4e; --bad:#b3402a;
+}
+[data-theme="receipt"]{
+  --bg:#e9e9e7; --surface:#ffffff; --surface-alt:#f4f4f2; --text:#111111; --dim:#5c5c5c;
+  --border:#111111; --accent:#111111; --stamp-on:#111111; --stamp-off:#ffffff;
+  --good:#111111; --bad:#111111; --card-font:var(--font-mono2);
+}
+.receipt-edge{
+  height:12px;
+  background-image:linear-gradient(45deg,transparent 33.333%,var(--surface) 33.333%,var(--surface) 66.667%,transparent 66.667%),
+    linear-gradient(-45deg,transparent 33.333%,var(--surface) 33.333%,var(--surface) 66.667%,transparent 66.667%);
+  background-size:16px 32px;
+  background-position:0 -16px;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
-.topbar{display:flex;align-items:center;justify-content:space-between}
-.circlebtn{width:56px;height:56px;border-radius:50%;border:none;background:#262019;color:#d9c07a;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}
-.topspace{width:56px;height:56px;flex:0 0 auto}
-.logo{width:88px;height:88px;border-radius:50%;object-fit:cover;border:none;background:#1d3a2f}
-.menuwrap{position:relative}
-.menulist{position:absolute;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.16);min-width:190px;z-index:30;overflow:hidden}
-.menulist.left{left:0}
-.menulist.right{right:0}
-.menulist button{display:block;width:100%;text-align:left;border:none;background:var(--card);color:var(--ink);padding:12px 14px;font-size:15px;cursor:pointer}
-.menulist button:hover{background:var(--bg)}
-.menulist button.on{font-weight:700;color:var(--brand)}
-.hero{margin:28px 0 20px;text-align:center}
-.hero h1{margin:0;font-family:Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif;font-size:42px;font-weight:700;letter-spacing:2px}
-.hero p{margin:10px 0 0;color:var(--muted);font-family:Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif;font-size:15px;line-height:1.55}
-.controls{display:flex;gap:20px;margin:4px 0 20px;flex-wrap:wrap}
-.ctl label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
-.ctl select{appearance:none;-webkit-appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b3a48f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid var(--line);border-radius:999px;padding:11px 36px 11px 14px;font-size:15px;color:var(--ink);cursor:pointer;min-width:150px}
-.viewtoggle{display:flex;gap:12px;margin:0 0 18px}
-.viewtoggle button{flex:1;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;cursor:pointer}
-.viewtoggle button.on{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
-.card h2{margin:0 0 10px;font-size:21px;font-weight:700}
-.card h3{margin:14px 0 6px;font-size:15px}
-label{display:block;font-size:14px;color:var(--muted);margin:12px 0 5px}
-input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:var(--card);color:var(--ink)}
-button.primary{width:100%;padding:15px;border:none;border-radius:14px;background:var(--brand);color:var(--brandink);font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
-button.primary:disabled{background:#453b31;color:var(--muted);cursor:not-allowed}
-button.ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
-button.danger{border-color:var(--red);color:var(--red)}
-.row{display:flex;gap:8px;align-items:center}
-.row>*{flex:1}
-.muted{color:var(--muted);font-size:13px}
-.small{font-size:12px}
-.linklike{background:none;border:none;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;padding:0;margin-top:16px}
-.dots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--brand2);display:flex;align-items:center;justify-content:center;font-size:11px}
-.dot.full{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
-.passgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pass{border:1px solid var(--line);border-radius:12px;padding:10px}
-.pass b{font-size:14px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tile{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.tile b{font-size:20px;display:block}
-.list{list-style:none;margin:8px 0 0;padding:0}
-.list li{border-top:1px solid var(--line);padding:9px 2px;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.badge{display:inline-block;background:#3a2f24;color:#e8c98a;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
-.badge.green{background:#1e3d31;color:var(--green)}
-.badge.gold{background:#3a2f1a;color:var(--gold)}
-.err{color:var(--red);font-size:13px;margin-top:8px;min-height:16px}
-.okmsg{color:var(--green);font-size:13px;margin-top:8px;min-height:16px}
-.secret{margin-top:48px;text-align:right}
-.secret button{background:none;border:none;padding:4px 8px;font-size:11px;font-weight:600;color:var(--muted);opacity:.4;cursor:pointer}
-video{width:100%;border-radius:12px;background:#000}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:576px;margin:0 auto;padding:20px 16px 40px}
+h1{font-family:var(--font-display);font-size:30px;font-weight:800;letter-spacing:-.5px;margin:0}
+h2{font-family:var(--font-display);font-size:20px;font-weight:700;margin:0}
+h3{font-family:var(--font-display);font-size:18px;font-weight:700;margin:0}
+.tagline{margin:4px 0 0;font-size:14px;color:var(--dim)}
+.ctlrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ctlrow label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}
+.ctlrow label span{color:var(--dim)}
+select,input,button{min-height:32px}
+select,input{font-size:16px}
+.sel{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);padding:4px 8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.btn{border-radius:var(--radius);background:var(--accent);color:var(--accent-text);border:none;padding:8px 16px;font-size:16px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+.ghost{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 12px;font-size:14px;font-weight:500;cursor:pointer}
+.ghost.full{width:100%;font-size:16px;font-weight:600}
+.section{border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);padding:16px;margin-top:16px}
+.input{width:100%;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);padding:8px 12px}
+.input::placeholder{color:var(--dim)}
+.input.upper{text-transform:uppercase}
+label.lbl{display:block;font-size:14px;font-weight:500;color:var(--dim);margin:12px 0 4px}
+label.lbl:first-child{margin-top:0}
+.err{font-size:14px;font-weight:500;color:var(--bad);margin:8px 0 0}
+.okmsg{font-size:14px;font-weight:500;color:var(--good);margin:8px 0 0}
+.dim{color:var(--dim)}
+.small{font-size:13px}
+.muted-sm{font-size:14px;color:var(--dim)}
+.linklike{background:none;border:none;color:var(--accent);text-decoration:underline;font-size:14px;font-weight:500;cursor:pointer;padding:0;margin-top:12px}
+.rowflex{display:flex;gap:8px}
+.rowflex>*{flex:1}
+.rowflex>.shrink{flex:0 0 auto}
+ul.list{list-style:none;margin:8px 0 0;padding:0}
+ul.list li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:8px 0;font-size:14px}
+ul.list li:last-child{border-bottom:0}
+.stampgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.stamp{display:flex;aspect-ratio:1;align-items:center;justify-content:center;border-radius:50%;border:2px solid var(--stamp-off);background:var(--surface-alt);color:var(--dim);font-family:var(--card-font);font-size:14px;font-weight:700}
+.stamp.on{border-color:var(--stamp-on);background:var(--stamp-on);color:#fff}
+.pill{display:inline-block;border-radius:999px;background:var(--surface-alt);padding:4px 12px;font-size:14px;font-weight:600;margin-top:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tile{border-radius:var(--radius);background:var(--surface-alt);padding:12px}
+.tile p{margin:0;font-size:14px;color:var(--dim)}
+.tile b{display:block;margin-top:4px;font-family:var(--font-mono2);font-size:20px;font-weight:600}
+.tiles3{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media(min-width:480px){.tiles3{grid-template-columns:1fr 1fr 1fr}}
+.cardtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cardtop .brand{font-family:var(--card-font);font-size:18px;font-weight:700;letter-spacing:.5px}
+.cardtop .promo{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--dim)}
+.cardmeta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:14px}
+.cardmeta .right{text-align:right}
+.mono{font-family:var(--font-mono2)}
+.barcode{height:40px;color:var(--text);margin-top:4px}
+.barcode svg{width:100%;height:100%}
+.barcode-note{margin-top:6px;text-align:center;font-size:12px;font-weight:600;color:var(--dim)}
+.secret{display:flex;justify-content:flex-end;padding-top:24px}
+.secret button{padding:4px 8px;font-size:11px;font-weight:600;color:var(--dim);opacity:.4;background:none;border:none;cursor:pointer}
+.resetbox{width:100%;border-radius:var(--radius);border:2px solid #8A1F1F;background:var(--surface);padding:16px}
+.resetbox p.title{font-size:14px;font-weight:900;color:#8A1F1F;margin:0}
+.resetbox p.warn{font-size:14px;margin:4px 0 0}
+.resetbox .dangerbtn{border-radius:var(--radius);background:#8A1F1F;color:#fff;border:none;padding:8px 16px;font-weight:600;cursor:pointer}
+.resetbox .dangerbtn:disabled{opacity:.5}
+.warnbox{border-radius:var(--radius);border:2px solid var(--bad);background:var(--surface);padding:16px;font-weight:600;color:var(--bad)}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.headrow h2{font-size:24px;font-weight:800}
+.sortrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.sortrow label{display:flex;align-items:center;gap:8px;font-size:14px;margin:0}
+.sortrow label span{color:var(--dim)}
+.memberpick{width:100%;text-align:left;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border:none;border-bottom:1px solid var(--border);background:none;color:var(--text);padding:8px 0;font-size:14px;cursor:pointer}
+.memberpick.sel{font-weight:700}
+video{width:100%;border-radius:var(--radius);border:1px solid var(--border);background:#000}
 .hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="topspace" aria-hidden="true"></div>
-    <img class="logo" src="/icon-192.png" alt="POS COFFEE">
-    <div class="menuwrap">
-      <button class="circlebtn" onclick="toggleMenu(event,'moreList')" aria-label="More">•••</button>
-      <div class="menulist right hidden" id="moreList">
-        <button onclick="menuAbout()" data-i18n="aboutApp">About</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero">
-    <h1>POS COFFEE</h1>
-    <p data-i18n="heroSub">Loyalty card — Buy 10 Free 1. Every member has their own card and stamps.</p>
-  </div>
-
-  <div class="controls">
-    <div class="ctl">
-      <label data-i18n="languageLbl">Language</label>
-      <select id="langSel" onchange="setLang(this.value)">
-        <option value="en">🇬🇧 ENG</option>
-        <option value="id">🇮🇩 IND</option>
-        <option value="zh">🇨🇳 ZH</option>
-        <option value="hok">🇹🇼 HOK</option>
-      </select>
-    </div>
-    <div class="ctl">
-      <label data-i18n="themeLbl">Theme</label>
-      <select id="themeSel" onchange="setTheme(this.value)"></select>
-    </div>
-  </div>
-
-  <div class="viewtoggle">
-    <button id="vt-member" class="on" onclick="goView('member')" data-i18n="tabMember">Member</button>
-    <button id="vt-cashier" onclick="goView('cashier')" data-i18n="tabCashier">Cashier</button>
-  </div>
-
-  <!-- ============ MEMBER ============ -->
-  <section id="view-member">
-    <div class="card" id="register-card">
-      <h2 data-i18n="registerTitle">Register</h2>
-      <label data-i18n="nameLbl">Name</label>
-      <input id="r-name" placeholder="name">
-      <label data-i18n="memberPinLbl">PIN (4–6 digits)</label>
-      <input id="r-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
-      <button class="primary" onclick="registerMember()" data-i18n="createCard">Create my card</button>
-      <div class="okmsg" id="r-ok"></div><div class="err" id="r-err"></div>
-      <button class="linklike" onclick="toggleSignin(true)" data-i18n="alreadyHave">Already have a card? Sign in.</button>
-    </div>
-    <div class="card hidden" id="signin-card">
-      <h2 data-i18n="signInTitle">Sign in</h2>
-      <p class="muted" data-i18n="signInHint">Use your name or member ID and your PIN.</p>
-      <label data-i18n="nameOrIdLbl">Name or member ID</label>
-      <input id="s-name" placeholder="name">
-      <label data-i18n="memberPinLbl">PIN (4–6 digits)</label>
-      <input id="s-pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
-      <button class="primary" onclick="signInMember()" data-i18n="signInBtn">Sign in</button>
-      <div class="err" id="s-err"></div>
-      <button class="linklike" onclick="toggleSignin(false)" data-i18n="newHere">New here? Register.</button>
-    </div>
-    <div class="card hidden" id="my-card">
-      <h2 data-i18n="memberTitle">My Loyalty Card</h2>
-      <div id="member-card"></div>
-      <button class="linklike" onclick="signOutMember()" data-i18n="signOutBtn">Sign out</button>
-    </div>
-  </section>
-
-  <!-- ============ CASHIER ============ -->
-  <section id="view-cashier" class="hidden">
-    <div class="card" id="cashier-gate">
-      <h2 data-i18n="cashierTitle">Cashier Desk</h2>
-      <p class="muted" data-i18n="pinHint">Enter the cashier PIN to open the desk.</p>
-      <label data-i18n="pinLbl">Cashier PIN</label>
-      <input id="c-pin" type="password" inputmode="numeric" placeholder="••••">
-      <button class="primary" onclick="cashierLogin()" data-i18n="openDesk">Open desk</button>
-      <div class="err" id="c-err"></div>
-      <p class="muted small" id="pin-not-set"></p>
-    </div>
-    <div id="cashier-desk" class="hidden">
-      <div class="card"><h2 data-i18n="salesTitle">Selling</h2><div class="tiles">
-        <div class="tile"><span class="muted" data-i18n="dailyLbl">Daily</span><b id="sale-daily">Rp 0</b><span class="muted small" id="sale-daily-n"></span></div>
-        <div class="tile"><span class="muted" data-i18n="monthlyLbl">Monthly</span><b id="sale-monthly">Rp 0</b><span class="muted small" id="sale-monthly-n"></span></div>
-      </div></div>
-      <div class="card">
-        <h2 data-i18n="regReceipt">Register a paid receipt</h2>
-        <p class="muted small" data-i18n="receiptNote">Receipt is just an example entry — no photo needed.</p>
-        <label data-i18n="memberLbl">Member</label>
-        <div class="row">
-          <input id="c-member" data-i18n-ph="searchPh" placeholder="Name or member ID">
-          <button class="ghost" style="flex:0 0 auto" onclick="findCashierMember()" data-i18n="findBtn">Find</button>
-          <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('c-member')">📷 Scan</button>
-        </div>
-        <video id="c-video" class="hidden" playsinline></video>
-        <div id="c-member-pick" class="muted" style="margin-top:6px"></div>
-        <label data-i18n="totalLbl">Total (Rp)</label>
-        <input id="c-total" inputmode="numeric" placeholder="e.g. 40,000" oninput="fmtTotal(this)">
-        <label data-i18n="notaLbl">Nota / receipt no. (optional)</label>
-        <input id="c-nota" placeholder="e.g. TRX-1234">
-        <button class="primary" onclick="registerReceipt()" data-i18n="addReceipt">Add receipt</button>
-        <div class="okmsg" id="c-ok"></div><div class="err" id="c-err2"></div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="findMemberTitle">Find / manage member</h2>
-        <div class="row">
-          <input id="c-find" data-i18n-ph="searchPh" placeholder="Name or member ID">
-          <button class="ghost" style="flex:0 0 auto" onclick="cashierFindList()" data-i18n="findBtn">Find</button>
-          <button class="ghost" style="flex:0 0 auto" onclick="scanBarcode('c-find')">📷 Scan</button>
-        </div>
-        <video id="c-find-video" class="hidden" playsinline></video>
-        <div id="c-find-result"></div>
-      </div>
-      <div class="card">
-        <h2 data-i18n="membersTitle">Members</h2>
-        <div class="row">
-          <select id="c-sort" onchange="renderCashierLists()">
-            <option value="newest">Newest</option><option value="oldest">Oldest</option><option value="name">Name A–Z</option>
-          </select>
-          <button class="ghost" onclick="exitCashier()" data-i18n="exitBtn">Exit desk</button>
-        </div>
-        <ul class="list" id="c-members"></ul>
-      </div>
-      <div class="card">
-        <h2 data-i18n="activityTitle">Activity</h2>
-        <ul class="list" id="c-activity"></ul>
-      </div>
-      <div class="secret"><button onclick="showReset()" data-i18n="resetApp">Reset app</button></div>
-      <div class="card hidden" id="reset-card">
-        <h2 data-i18n="resetTitle">Reset app — wipes everything</h2>
-        <p class="muted small" data-i18n="resetWarn">This deletes all members, receipts, stamps and activity. Type RESET to confirm.</p>
-        <label data-i18n="pinLbl">Cashier PIN</label>
-        <input id="reset-pin" type="password" inputmode="numeric">
-        <label>Type RESET</label>
-        <input id="reset-confirm" placeholder="RESET">
-        <button class="primary danger" style="background:var(--red)" onclick="doReset()" data-i18n="resetBtn">Reset everything</button>
-        <div class="err" id="reset-err"></div><div class="okmsg" id="reset-ok"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ OWNER ============ -->
-  <section id="view-owner" class="hidden">
-    <div id="owner-desk" class="hidden">
-      <div class="card"><h2 data-i18n="profitTitle">Profit</h2>
-        <div class="tiles">
-          <div class="tile"><span class="muted">Income</span><b id="o-income">Rp 0</b></div>
-          <div class="tile"><span class="muted">Expenses</span><b id="o-exp">Rp 0</b></div>
-        </div>
-        <p style="text-align:center"><b id="o-profit">Rp 0</b> <span class="muted">profit</span></p>
-      </div>
-      <div class="card"><h2 data-i18n="pinCtl">Cashier PIN</h2>
-        <label>New cashier PIN (4–8 digits)</label>
-        <input id="o-pin" inputmode="numeric" placeholder="e.g. 1234">
-        <button class="primary" onclick="setCashierPin()">Set cashier PIN</button>
-        <div class="okmsg" id="o-pin-ok"></div><div class="err" id="o-pin-err"></div>
-      </div>
-      <div class="card"><h2 data-i18n="codeCtl">Change owner code</h2>
-        <label>New owner code (4–8 digits)</label>
-        <input id="o-newcode" inputmode="numeric" placeholder="e.g. 246810">
-        <button class="primary" onclick="changeOwnerCode()">Change my owner code</button>
-        <div class="okmsg" id="o-code-ok"></div><div class="err" id="o-code-err"></div>
-      </div>
-      <div class="card"><h2 data-i18n="setStamps">Set member stamps (0–10)</h2>
-        <label data-i18n="memberLbl">Member</label>
-        <input id="o-member" placeholder="Member ID (e.g. POS-000001)">
-        <label>Pass</label>
-        <select id="o-pass"><option value="meal">Meal</option><option value="beverage">Beverage</option></select>
-        <label>Stamps</label>
-        <input id="o-stamps" type="number" min="0" max="10" value="10">
-        <button class="primary" onclick="setStamps()">Set stamps</button>
-        <div class="okmsg" id="o-st-ok"></div><div class="err" id="o-st-err"></div>
-      </div>
-      <div class="card"><h2 data-i18n="expensesTitle">Add expense</h2>
-        <label>Label</label><input id="o-ex-label" placeholder="e.g. Coffee beans">
-        <label>Amount (Rp)</label><input id="o-ex-amount" inputmode="numeric" placeholder="e.g. 150,000" oninput="fmtTotal(this)">
-        <button class="primary" onclick="addExpense()">Add expense</button>
-        <div class="okmsg" id="o-ex-ok"></div><div class="err" id="o-ex-err"></div>
-      </div>
-      <div class="card"><h2 data-i18n="receiptsTitle">All receipts</h2><ul class="list" id="o-receipts"></ul></div>
-      <button class="ghost" onclick="exitOwner()" data-i18n="exitBtn">Exit desk</button>
-    </div>
-  </section>
-  <footer>POS COFFEE • 1 stamp per Rp 40,000 • Redeem at 10 stamps</footer>
-</div>
+<div class="wrap" id="app"></div>
 <script>
-// ---------- Installable app (Member + Cashier only, PWA) ----------
-// This app is given to customers. It has no Owner section and no reference
-// to any other app. It sets window.APP_MODE in its own config.js and
-// talks to the SAME shared shop data service as the shop's other app.
-// The design (this file) is the dark elegant look Pen chose: near-black
-// background, gold cup in a green circle, big serif POS COFFEE title.
-// Navigation is the Member/Cashier buttons only, like the Spaces apps —
-// there is no hamburger menu.
-const APP_MODE = (window.APP_MODE === 'install' || window.APP_MODE === 'owner') ? window.APP_MODE
-  : (location.pathname.replace(/\/+$/, '') === '/install'
-  || new URLSearchParams(location.search).get('app') === 'install') ? 'install' : 'owner';
+/* POS COFFEE Loyalty — Installable app (Member + Cashier only, PWA).
+   Rewritten to match the Space Owner app exactly: same layout, order,
+   copy, themes and i18n. No Owner section — the owner code is never tried
+   here. Talks to the shared shop API via relative /api/* paths. */
+const APP_MODE = 'install';
 const IS_INSTALL = APP_MODE === 'install';
-if (IS_INSTALL) {
-  // Installable version: no Owner section at all (features only — no design change).
-  document.getElementById('view-owner').classList.add('hidden');
-  // Service worker makes it installable as a PWA (offline app shell, add to home screen).
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
+if (IS_INSTALL && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(function(){});
 }
 
-// ---------- themes (10, like the Spaces apps; Espresso is the default) ----------
-const THEMES = {
-  Espresso:   {bg:'#141210', card:'#221d18', ink:'#f5ead9', muted:'#b3a48f', line:'#3d332a', brand:'#c9a86a', brand2:'#8a6d3f', brandink:'#1a1512', green:'#8fce8f', red:'#e57373', gold:'#d9c07a'},
-  Latte:      {bg:'#fbf6ee', card:'#fffdf7', ink:'#3a2e22', muted:'#97836c', line:'#ecdfcd', brand:'#8a6d4b', brand2:'#c0a077', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Cappuccino: {bg:'#f3ece1', card:'#fffaf2', ink:'#33261a', muted:'#93795f', line:'#e3d5c2', brand:'#7b5a3a', brand2:'#b08d63', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Mocha:      {bg:'#f5efe9', card:'#fffaf4', ink:'#2e211a', muted:'#8d7a6d', line:'#e6d9cb', brand:'#5d3a29', brand2:'#a06a4e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Americano:  {bg:'#f7f3ec', card:'#fffefa', ink:'#2a2019', muted:'#8c7c6c', line:'#e7dccb', brand:'#3d2b1f', brand2:'#8a6f52', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Macchiato:  {bg:'#faf5ec', card:'#fffdf8', ink:'#35281c', muted:'#93806a', line:'#eadcc8', brand:'#96684a', brand2:'#c49a6e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  'Flat White':{bg:'#fbf9f5', card:'#ffffff', ink:'#2f2620', muted:'#948372', line:'#eae1d4', brand:'#a0805e', brand2:'#c8a887', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Cortado:    {bg:'#f4ede2', card:'#fffaf1', ink:'#2c221a', muted:'#8f7d6a', line:'#e4d6c2', brand:'#6b4a2f', brand2:'#ab8560', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Affogato:   {bg:'#f2ebe0', card:'#fff8ec', ink:'#2a1e14', muted:'#907b66', line:'#e2d2bd', brand:'#4e3421', brand2:'#9c744e', brandink:'#ffffff', green:'#2e7d32', red:'#c62828', gold:'#b8860b'},
-  Midnight:   {bg:'#1d1712', card:'#2a211a', ink:'#f3e9dd', muted:'#b39d8a', line:'#453729', brand:'#c9a06c', brand2:'#a9805b', brandink:'#1a1512', green:'#8fce8f', red:'#e57373', gold:'#d9c07a'},
-};
-let themeName = localStorage.getItem('pos-theme-name') || 'Espresso';
-function applyTheme(name){
-  themeName = THEMES[name] ? name : 'Espresso';
-  const th = THEMES[themeName];
-  const r = document.documentElement.style;
-  r.setProperty('--bg', th.bg); r.setProperty('--card', th.card); r.setProperty('--ink', th.ink);
-  r.setProperty('--muted', th.muted); r.setProperty('--line', th.line); r.setProperty('--brand', th.brand);
-  r.setProperty('--brand2', th.brand2);
-  r.setProperty('--brandink', th.brandink); r.setProperty('--green', th.green); r.setProperty('--red', th.red); r.setProperty('--gold', th.gold);
-  localStorage.setItem('pos-theme-name', themeName);
-  const sel = document.getElementById('themeSel');
-  if (sel) sel.value = themeName;
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', th.brand);
-}
-function setTheme(name){ applyTheme(name); }
-
-// ---------- i18n (EN / ID / ZH with pinyin / HOK with Pe̍h-ōe-jī) ----------
 const LANGS = [
-  {code:'en', flag:'🇬🇧', short:'ENG', name:'English'},
-  {code:'id', flag:'🇮🇩', short:'IND', name:'Indonesia'},
-  {code:'zh', flag:'🇨🇳', short:'ZH', name:'中文 Zhōngwén'},
-  {code:'hok', flag:'🇹🇼', short:'HOK', name:'台語 Tâi-gí'},
+  { code: "en", label: "🇬🇧 ENG" },
+  { code: "id", label: "🇮🇩 IND" },
+  { code: "zh", label: "🇨🇳 ZH" },
+  { code: "nan", label: "🇹🇼 HOK" },
 ];
-const T = {
-  en:{tabMember:'Member',tabCashier:'Cashier',tabOwner:'Owner',memberTitle:'My Loyalty Card',
-    memberHint:'Register once, or find your card by name, member ID or barcode.',
-    searchPh:'Name or member ID (e.g. POS-000001)',findBtn:'Find',registerTitle:'Register',
-    nameLbl:'Name',registerBtn:'Register me',createCard:'Create my card',
-    memberPinLbl:'PIN (4–6 digits)',signInTitle:'Sign in',
-    signInHint:'Use your name or member ID and your PIN.',nameOrIdLbl:'Name or member ID',
-    signInBtn:'Sign in',alreadyHave:'Already have a card? Sign in.',newHere:'New here? Register.',signOutBtn:'Sign out',
-    pinWrong:'Wrong PIN.',pinRequired:'PIN must be 4–6 digits.',
-    heroSub:'Loyalty card — Buy 10 Free 1. Every member has their own card and stamps.',
-    languageLbl:'Language',themeLbl:'Theme',resetApp:'Reset app',aboutApp:'About',
-    cashierTitle:'Cashier Desk',pinHint:'Enter the cashier PIN to open the desk.',pinLbl:'Cashier PIN',
-    openDesk:'Open desk',salesTitle:'Selling',dailyLbl:'Daily',monthlyLbl:'Monthly',
-    regReceipt:'Register a paid receipt',receiptNote:'Receipt is just an example entry — no photo needed.',
-    memberLbl:'Member',totalLbl:'Total (Rp)',notaLbl:'Nota / receipt no. (optional)',addReceipt:'Add receipt',
-    findMemberTitle:'Find / manage member',membersTitle:'Members',exitBtn:'Exit desk',activityTitle:'Activity',
-    resetTitle:'Reset app — wipes everything',resetWarn:'This deletes all members, receipts, stamps and activity. Type RESET to confirm.',
-    resetBtn:'Reset everything',ownerTitle:'Owner Desk',ownerHint:'Owner only. Sign in below.',
-    codeLbl:'Owner code',profitTitle:'Profit',pinCtl:'Cashier PIN',codeCtl:'Change owner code',
-    setStamps:'Set member stamps (0–10)',expensesTitle:'Add expense',receiptsTitle:'All receipts',
-    meal:'Meal',beverage:'Beverage',claim:'Claim',redeem:'Redeem free',claimed:'Claimed',stamps:'stamps',
-    unclaimed:'Not claimed yet',joined:'Joined',noMember:'Member not found.'},
-  id:{tabMember:'Member',tabCashier:'Kasir',tabOwner:'Owner',memberTitle:'Kartu Loyalitas Saya',
-    memberHint:'Daftar sekali, atau cari kartu Anda dengan nama, ID member, atau barcode.',
-    searchPh:'Nama atau ID member (cth. POS-000001)',findBtn:'Cari',registerTitle:'Daftar',
-    nameLbl:'Nama',registerBtn:'Daftarkan saya',createCard:'Buat kartu saya',
-    memberPinLbl:'PIN (4–6 digit)',signInTitle:'Masuk',
-    signInHint:'Gunakan nama atau ID member dan PIN Anda.',nameOrIdLbl:'Nama atau ID member',
-    signInBtn:'Masuk',alreadyHave:'Sudah punya kartu? Masuk.',newHere:'Baru di sini? Daftar.',signOutBtn:'Keluar',
-    pinWrong:'PIN salah.',pinRequired:'PIN harus 4–6 digit.',
-    heroSub:'Kartu loyalitas — Beli 10 Gratis 1. Setiap member punya kartu dan stempelnya sendiri.',
-    languageLbl:'Bahasa',themeLbl:'Tema',resetApp:'Reset aplikasi',aboutApp:'Tentang',
-    cashierTitle:'Meja Kasir',pinHint:'Masukkan PIN kasir untuk membuka meja.',pinLbl:'PIN Kasir',
-    openDesk:'Buka meja',salesTitle:'Penjualan',dailyLbl:'Harian',monthlyLbl:'Bulanan',
-    regReceipt:'Daftarkan nota yang sudah dibayar',receiptNote:'Nota hanya contoh — tidak perlu foto.',
-    memberLbl:'Member',totalLbl:'Total (Rp)',notaLbl:'No. nota (opsional)',addReceipt:'Tambah nota',
-    findMemberTitle:'Cari / kelola member',membersTitle:'Member',exitBtn:'Keluar',activityTitle:'Aktivitas',
-    resetTitle:'Reset aplikasi — menghapus semuanya',resetWarn:'Ini menghapus semua member, nota, stempel, dan aktivitas. Ketik RESET untuk konfirmasi.',
-    resetBtn:'Reset semuanya',ownerTitle:'Meja Owner',ownerHint:'Hanya owner. Masuk di bawah.',
-    codeLbl:'Kode owner',profitTitle:'Keuntungan',pinCtl:'PIN Kasir',codeCtl:'Ganti kode owner',
-    setStamps:'Atur stempel member (0–10)',expensesTitle:'Tambah pengeluaran',receiptsTitle:'Semua nota',
-    meal:'Makanan',beverage:'Minuman',claim:'Klaim',redeem:'Tukar gratis',claimed:'Sudah diklaim',stamps:'stempel',
-    unclaimed:'Belum diklaim',joined:'Bergabung',noMember:'Member tidak ditemukan.'},
-  zh:{tabMember:'会员 Huìyuán',tabCashier:'收银 Shōuyín',tabOwner:'店主 Diànzhǔ',memberTitle:'我的会员卡 Wǒ de huìyuán kǎ',
-    memberHint:'注册一次，或用姓名、会员号或条码查找。Zhùcè yí cì, huò yòng xìngmíng, huìyuán hào huò tiáomǎ cházhǎo.',
-    searchPh:'姓名或会员号 (如 POS-000001)',findBtn:'查找 Cházhǎo',registerTitle:'注册 Zhùcè',
-    nameLbl:'姓名 Xìngmíng',registerBtn:'为我注册 Wèi wǒ zhùcè',createCard:'创建我的卡 Chuàngjiàn wǒ de kǎ',
-    memberPinLbl:'密码 (4–6 位数字) Mìmǎ (4–6 wèi shùzì)',signInTitle:'登录 Dēnglù',
-    signInHint:'用姓名或会员号和密码登录。Yòng xìngmíng huò huìyuán hào hé mìmǎ dēnglù.',nameOrIdLbl:'姓名或会员号 Xìngmíng huò huìyuán hào',
-    signInBtn:'登录 Dēnglù',alreadyHave:'已经有卡了？登录。Yǐjīng yǒu kǎ le? Dēnglù.',newHere:'新来的？注册。Xīn lái de? Zhùcè.',signOutBtn:'退出 Tuìchū',
-    pinWrong:'密码错误。Mìmǎ cuòwù.',pinRequired:'密码必须是 4–6 位数字。Mìmǎ bìxū shì 4–6 wèi shùzì.',
-    heroSub:'会员卡 Huìyuán kǎ — 买 10 送 1。Mǎi 10 sòng 1. 每位会员都有自己的卡和印章。Měi wèi huìyuán dōu yǒu zìjǐ de kǎ hé yìnzhāng.',
-    languageLbl:'语言 Yǔyán',themeLbl:'主题 Zhǔtí',resetApp:'重置应用 Chóngzhì yìngyòng',aboutApp:'关于 Guānyú',
-    cashierTitle:'收银台 Shōuyín tái',pinHint:'输入收银密码打开。Shūrù shōuyín mìmǎ dǎkāi.',pinLbl:'收银密码 Shōuyín mìmǎ',
-    openDesk:'打开 Open',salesTitle:'销售 Xiāoshòu',dailyLbl:'今天 Jīntiān',monthlyLbl:'本月 Běnyuè',
-    regReceipt:'登记已付款收据 Dēngjì yǐ fùkuǎn shōujù',receiptNote:'收据只是例子 — 不需要照片。Shōujù zhǐshì lìzi — bù xūyào zhàopiàn.',
-    memberLbl:'会员 Huìyuán',totalLbl:'总额 (Rp) Zǒng\'é',notaLbl:'收据号 (可选) Shōujù hào (kěxuǎn)',addReceipt:'添加收据 Tiānjiā shōujù',
-    findMemberTitle:'查找 / 管理会员 Cházhǎo / guǎnlǐ huìyuán',membersTitle:'会员 Huìyuán',exitBtn:'退出 Tuìchū',activityTitle:'动态 Dòngtài',
-    resetTitle:'重置应用 — 清除全部 Chóngzhì yìngyòng — qīngchú quánbù',resetWarn:'这将删除所有会员、收据、印章和动态。输入 RESET 确认。Zhè jiāng shānchú suǒyǒu huìyuán, shōujù, yìnzhāng hé dòngtài. Shūrù RESET quèrèn.',
-    resetBtn:'全部重置 Quánbù chóngzhì',ownerTitle:'店主台 Diànzhǔ tái',ownerHint:'仅限店主。请在下方登录。Jǐn xiàn diànzhǔ. Qǐng zài xiàfāng dēnglù.',
-    codeLbl:'店主代码 Diànzhǔ dàimǎ',profitTitle:'利润 Lìrùn',pinCtl:'收银密码 Shōuyín mìmǎ',codeCtl:'更改店主代码 Gēnggǎi diànzhǔ dàimǎ',
-    setStamps:'设置会员印章 (0–10) Shèzhì huìyuán yìnzhāng',expensesTitle:'添加支出 Tiānjiā zhīchū',receiptsTitle:'全部收据 Quánbù shōujù',
-    meal:'餐 Cān',beverage:'饮料 Yǐnliào',claim:'领取 Lǐngqǔ',redeem:'免费兑换 Miǎnfèi duìhuàn',claimed:'已领取 Yǐ lǐngqǔ',stamps:'印章 Yìnzhāng',
-    unclaimed:'尚未领取 Shàngwèi lǐngqǔ',joined:'加入 Jiārù',noMember:'找不到会员。Zhǎo bù dào huìyuán.'},
-  hok:{tabMember:'Hōe-oân 會員',tabCashier:'Siu-gîn 收銀',tabOwner:'Tiàm-chú 店主',memberTitle:'Góa ê hōe-oân-khah 阮的會員卡',
-    memberHint:'Chù-chheh chi̍t-pái, á-sī iōng miâ, hōe-oân hō, á-sī tiâu-má chhōe. 註冊一次，或用姓名、會員號或條碼查找。',
-    searchPh:'Miâ ia̍h hōe-oân hō (pí-jû POS-000001)',findBtn:'Chhōe 找',registerTitle:'Chù-chheh 註冊',
-    nameLbl:'Miâ 名',registerBtn:'Kā góa chù-chheh 幫我註冊',createCard:'Chò góa ê khah 做我的卡',
-    memberPinLbl:'Bi̍t-bé (4–6 ê sò͘-jī) 密碼 (4–6 個數字)',signInTitle:'Ji̍p-lâi 登入',
-    signInHint:'Iōng miâ ia̍h hōe-oân hō kap bi̍t-bé ji̍p-lâi. 用姓名或會員號和密碼登入。',nameOrIdLbl:'Miâ ia̍h hōe-oân hō 姓名或會員號',
-    signInBtn:'Ji̍p-lâi 登入',alreadyHave:'Í-keng ū khah? Ji̍p-lâi. 已經有卡？登入。',newHere:'Sin lâi--ê? Chù-chheh. 新來的？註冊。',signOutBtn:'Chhut-khì 出去',
-    pinWrong:'Bi̍t-bé m̄-tio̍h. 密碼不對。',pinRequired:'Bi̍t-bé tio̍h 4–6 ê sò͘-jī. 密碼要 4–6 個數字。',
-    heroSub:'Hōe-oân-khah 會員卡 — Bé 10 sàng 1. Múi-chi̍t-ê hōe-oân lóng ū ka-tī ê khah kap ìn-chiong. 買 10 送 1。每位會員都有自己的卡和印章。',
-    languageLbl:'Gí-giân 語言',themeLbl:'Chú-tê 主題',resetApp:'Tiông-tì èng-iōng 重置應用',aboutApp:'Koan-î 關於',
-    cashierTitle:'Siu-gîn-tâi 收銀台',pinHint:'Su-ji̍p siu-gîn bi̍t-bé lâi khui. 輸入收銀密碼來開。',pinLbl:'Siu-gîn bi̍t-bé 收銀密碼',
-    openDesk:'Khui 開',salesTitle:'Siau-siū 銷售',dailyLbl:'Kin-á-ji̍t 今日',monthlyLbl:'Chit goe̍h 本月',
-    regReceipt:'Teng-kì í-keng hù-khoán ê siu-kù 登記已經付款的收據',receiptNote:'Siu-kù kan-na sī lē-chú — bián siòng-phìⁿ. 收據只是例子 — 不用相片。',
-    memberLbl:'Hōe-oân 會員',totalLbl:'Chóng-gia̍h (Rp) 總額',notaLbl:'Siu-kù hō (khó-lêng) 收據號 (可選)',addReceipt:'Ke siu-kù 加收據',
-    findMemberTitle:'Chhōe / koán-lí hōe-oân 找 / 管理會員',membersTitle:'Hōe-oân 會員',exitBtn:'Chhut-khì 出去',activityTitle:'Oa̍h-tāng 活動',
-    resetTitle:'Tiông-tì èng-iōng — chheng-lí lóng-chóng 重置應用 — 清除全部',resetWarn:'Che ē thâi-tiāu só͘-ū hōe-oân, siu-kù, ìn-chiong kap oa̍h-tāng. Su-ji̍p RESET lâi khak-jīn. 這會刪除所有會員、收據、印章和活動。輸入 RESET 來確認。',
-    resetBtn:'Lóng-chóng tiông-tì 全部重置',ownerTitle:'Tiàm-chú-tâi 店主台',ownerHint:'Kan-na tiàm-chú. Chhiáⁿ tī ē-kha ji̍p-lâi. 僅限店主。請在下方登入。',
-    codeLbl:'Tiàm-chú bi̍t-bé 店主密碼',profitTitle:'Lī-sûn 利潤',pinCtl:'Siu-gîn bi̍t-bé 收銀密碼',codeCtl:'Kái tiàm-chú bi̍t-bé 改店主密碼',
-    setStamps:'Siat hōe-oân ìn-chiong (0–10) 設會員印章',expensesTitle:'Ke chi-chhut 加支出',receiptsTitle:'Só͘-ū siu-kù 全部收據',
-    meal:'Chia̍h-mi̍h 食物',beverage:'Ím-liāu 飲料',claim:'Niá 領',redeem:'Bián-chîⁿ ōaⁿ 免費換',claimed:'Í-keng niá 已經領',stamps:'ìn-chiong 印章',
-    unclaimed:'Iáu-bōe niá 還未領',joined:'Ka-ji̍p 加入',noMember:'Chhōe bô hōe-oân. 找不到會員。'},
+const LOCALES = {
+  en: "en-US",
+  id: "id-ID",
+  zh: "zh-CN",
+  nan: "zh-TW",
 };
-let lang = localStorage.getItem('pos-lang') || 'en';
-const t = k => (T[lang] && T[lang][k]) || T.en[k] || k;
-function applyLang(){
-  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
-  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  const sel = document.getElementById('langSel');
-  if (sel) sel.value = lang;
-  if (currentMember) renderMemberCard(currentMember);
-  renderCashierLists();
-}
-function setLang(c){ lang = c; localStorage.setItem('pos-lang', c); closeMenus(); applyLang(); }
-function toggleMenu(e, id){
-  e.stopPropagation();
-  const el = document.getElementById(id);
-  const wasHidden = el.classList.contains('hidden');
-  closeMenus();
-  if (wasHidden) el.classList.remove('hidden');
-}
-function closeMenus(){ ['moreList'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); }
-document.addEventListener('click', e => { if (!e.target.closest('.menuwrap')) closeMenus(); });
-function menuAbout(){ closeMenus(); alert('POS COFFEE — Loyalty\nLoyalty card — Buy 10 Free 1. Every member has their own card and stamps.\nOne shop, every phone.'); }
+const THEME_NAMES = {
+  espresso: "Espresso",
+  clean: "Clean White",
+  dark: "Soft Dark",
+  mint: "Mint Fresh",
+  sand: "Warm Sand",
+  receipt: "Receipt",
+};
+const en = {
+  tagline: "One card. Every full Rp 40,000 in one receipt earns 1 stamp.",
+  language: "Language",
+  theme: "Theme",
+  themes: THEME_NAMES,
+  memberTab: "Member",
+  cashierTab: "Cashier",
+  signIn: "Sign in",
+  register: "Register",
+  name: "Name",
+  pin: "PIN (4–6 digits)",
+  memberCode: "Member code",
+  signInBtn: "Sign in",
+  registerBtn: "Create my card",
+  noAccount: "New here? Register to get your card.",
+  haveAccount: "Already have a card? Sign in.",
+  yourCard: "Your card",
+  member: "Member",
+  promo: "BUY 10 · CHOOSE YOUR FREE",
+  stampsOf: "{x} of 10 stamps",
+  savedFull: "Card full — redeem your free item below",
+  active: "Active",
+  expires: "Expires",
+  statusActive: "Active",
+  statusFull: "Full — ready to redeem",
+  statusExpired: "Expired — claim a nota to start a new card",
+  claimTitle: "Claim a nota",
+  notaPh: "No. Nota (e.g. TRX-1001)",
+  claimBtn: "Claim nota",
+  claimOk: "Nota {nota} claimed: +{added} stamp(s), Rp {total} counted.",
+  redeemTitle: "Redeem your free item — you choose",
+  freeMeal: "FREE French Fries",
+  mealChoice: "Meal",
+  freeBev: "FREE Beverage",
+  bevChoice: "Beverage",
+  pickDrink: "Pick your drink",
+  redeemBtn: "Redeem now",
+  redeemOkMeal: "Enjoy your FREE French Fries! New card started.",
+  redeemOkBev: "Enjoy your FREE {drink}! New card started.",
+  activityTitle: "My activity",
+  noActivity: "Nothing yet.",
+  actRegistered: "Card created",
+  actClaim: "Claimed nota {nota} (Rp {total}) · +{added} stamp(s)",
+  actRedeemMeal: "Redeemed FREE French Fries",
+  actRedeemBev: "Redeemed FREE {drink}",
+  actCycle: "New card cycle started",
+  actStampsSet: "Owner set stamps to {stamps}",
+  actNotaRemoved: "Owner removed nota {nota} and reversed its stamps",
+  signOut: "Sign out",
+  cashierTitle: "Cashier desk",
+  cashierPinPh: "Cashier PIN",
+  enterDesk: "Open cashier desk",
+  wrongPin: "Wrong PIN.",
+  regNotaTitle: "Register a nota",
+  notaLabel: "No. Nota",
+  totalLabel: "Total (Rp)",
+  registerNotaBtn: "Register nota",
+  notaRegistered: "Nota registered — a member can claim it now.",
+  receiptsTitle: "All nota",
+  available: "Available",
+  used: "Used",
+  claimedBy: "by {name} ({code})",
+  noReceipts: "No nota registered yet.",
+  lookupTitle: "Find a member",
+  codePh: "Member code (e.g. POS-000001)",
+  lookupBtn: "Look up",
+  memberNotFound: "No member with that code.",
+  stampsLabel: "Stamps (0–10)",
+  saveStampsBtn: "Save stamps",
+  stampsSaved: "Stamps saved.",
+  newPinPh: "New PIN (4–6 digits)",
+  resetPinBtn: "Reset PIN",
+  pinReset: "PIN reset.",
+  ownerCodeLabel: "Owner code",
+  ownerCodePh: "Owner code",
+  openOwnerBtn: "Open owner desk",
+  wrongCode: "Wrong code.",
+  ownerTitle: "Owner desk",
+  profitIn: "Profit in (all nota)",
+  profitOut: "Out (expenses)",
+  balanceProfit: "Balance profit",
+  addExpenseTitle: "Add money out",
+  expenseLabelPh: "What for? (e.g. Milk & beans)",
+  expenseAmountPh: "Amount (Rp)",
+  addBtn: "Add",
+  expenseAdded: "Expense added.",
+  allNota: "All nota",
+  allRedeems: "All redeems",
+  allExpenses: "All expenses (out)",
+  allMembers: "All members",
+  deleteBtn: "Delete",
+  noExpenses: "No expenses yet.",
+  noRedeems: "No redeems yet.",
+  noMembers: "No members yet.",
+  choiceCol: "Choice",
+  dateCol: "Date",
+  backBtn: "Back to cashier desk",
+  closeOwnerBtn: "Close owner desk",
+  redeemHistoryTitle: "My redeems",
+  noRedeemsYet: "No redeems yet — your free items will show here.",
+  memberListTitle: "Member list",
+  findMemberPh: "Find by name or code…",
+  noMatch: "No member matches.",
+  makeCashierPinTitle: "Make the cashier PIN",
+  makeCashierPinNote: "Set the cashier PIN first — the cashier opens the cashier desk with it.",
+  changeCashierPinTitle: "Cashier PIN",
+  cashierPinSetNote: "Cashier PIN is set. Change it here any time.",
+  newCashierPinPh: "New cashier PIN (4–6 digits)",
+  savePinBtn: "Save PIN",
+  pinSaved: "Cashier PIN saved.",
+  changeOwnerCodeTitle: "Owner code",
+  changeOwnerCodeNote: "Change the hidden code that opens this owner desk.",
+  newOwnerCodePh: "New owner code (4–12 digits)",
+  saveCodeBtn: "Save code",
+  codeSaved: "Owner code saved — use the new code next time.",
+  manageMembersTitle: "Manage members",
+  dailySelling: "Daily selling (today)",
+  monthlySelling: "Monthly selling (this month)",
+  salesTitle: "Daily / Monthly selling",
+  salesNote: "Daily selling resets every day and monthly selling resets every month — both are worked out from the nota dates automatically.",
+  sortLabel: "Sort by date",
+  sortNewest: "Newest first",
+  sortOldest: "Oldest first",
+  sortName: "Name A–Z",
+  scanBarcodeNote: "Show this barcode at the shop — the cashier scans it to find you fast",
+  scanNote: "Scan the barcode on the member's card with the camera, or type the member code in the box — a barcode scanner gun also types into the box. The member is found by their member code.",
+  scanStart: "Scan with camera",
+  scanStop: "Stop camera",
+  scanUnsupported: "Camera barcode scanning is not supported in this browser — type the member code or use a scanner gun in the box instead.",
+  scanCameraError: "Could not open the camera. Type the member code in the box instead.",
+  scanPointNote: "Point the camera at the barcode on the member's card…",
+  scanNoCode39: "This browser's camera scanner does not support Code 39 barcodes, so it cannot read the member card barcode. Type the member code in the box or use a scanner gun instead.",
+  scanFallback: "If camera scanning does not work on this phone, type the member code in the box below or use a barcode scanner gun — both find the member just as fast.",
+  joinedWord: "Joined",
+  resetAppBtn: "Reset app",
+  resetAppWarn: "This deletes ALL members, notas, stamps and activity and starts the app fresh. This cannot be undone.",
+  resetAppTypePh: "Type RESET to confirm",
+  resetAppConfirm: "Reset everything",
+  resetAppDone: "App reset — everything was deleted and the app starts fresh.",
+  cancelWord: "Cancel",
+  resetting: "Resetting…",
+  errBAD_LOGIN: "Wrong member code or PIN.",
+  errNOT_FOUND: "Not found.",
+  errNOTA_NOT_FOUND: "That No. Nota is not registered yet — ask the cashier.",
+  errNOTA_USED: "That nota was already claimed.",
+  errNOTA_EXISTS: "That No. Nota is already registered.",
+  errCARD_FULL: "Your card is full — redeem your free item first.",
+  errNOT_FULL: "Card is not full yet.",
+  errBAD_PIN: "Wrong cashier PIN.",
+  errPIN_EQUALS_OWNER_CODE: "The cashier PIN cannot be the same as the owner code — pick a different PIN.",
+  errREDEEMED_AFTER_CLAIM: "This nota can no longer be reversed: the member already redeemed after claiming it, so the card has moved to a new cycle.",
+  defaultCodeWarning: "Your owner code is still the default one. Change it below now — anyone who knows the default could open this owner desk.",
+  errGENERIC: "Something went wrong — try again.",
+};
+const id = {
+  tagline: "Satu kartu. Setiap Rp 40.000 penuh dalam satu nota dapat 1 stempel.",
+  language: "Bahasa",
+  theme: "Tema",
+  themes: THEME_NAMES,
+  memberTab: "Member",
+  cashierTab: "Kasir",
+  signIn: "Masuk",
+  register: "Daftar",
+  name: "Nama",
+  pin: "PIN (4–6 digit)",
+  memberCode: "Kode member",
+  signInBtn: "Masuk",
+  registerBtn: "Buat kartu saya",
+  noAccount: "Baru di sini? Daftar untuk dapat kartu.",
+  haveAccount: "Sudah punya kartu? Masuk.",
+  yourCard: "Kartu kamu",
+  member: "Member",
+  promo: "BELI 10 · PILIH GRATISMU",
+  stampsOf: "{x} dari 10 stempel",
+  savedFull: "Kartu penuh — tukar item gratismu di bawah",
+  active: "Aktif",
+  expires: "Berakhir",
+  statusActive: "Aktif",
+  statusFull: "Penuh — siap ditukar",
+  statusExpired: "Kedaluwarsa — klaim nota untuk mulai kartu baru",
+  claimTitle: "Klaim nota",
+  notaPh: "No. Nota (cth. TRX-1001)",
+  claimBtn: "Klaim nota",
+  claimOk: "Nota {nota} diklaim: +{added} stempel, Rp {total} terhitung.",
+  redeemTitle: "Tukar item gratis — kamu yang pilih",
+  freeMeal: "GRATIS French Fries",
+  mealChoice: "Makanan",
+  freeBev: "GRATIS Minuman",
+  bevChoice: "Minuman",
+  pickDrink: "Pilih minumanmu",
+  redeemBtn: "Tukar sekarang",
+  redeemOkMeal: "Selamat menikmati GRATIS French Fries! Kartu baru dimulai.",
+  redeemOkBev: "Selamat menikmati GRATIS {drink}! Kartu baru dimulai.",
+  activityTitle: "Aktivitas saya",
+  noActivity: "Belum ada apa-apa.",
+  actRegistered: "Kartu dibuat",
+  actClaim: "Klaim nota {nota} (Rp {total}) · +{added} stempel",
+  actRedeemMeal: "Menukar GRATIS French Fries",
+  actRedeemBev: "Menukar GRATIS {drink}",
+  actCycle: "Siklus kartu baru dimulai",
+  actStampsSet: "Owner mengatur stempel menjadi {stamps}",
+  actNotaRemoved: "Owner menghapus nota {nota} dan membatalkan stempelnya",
+  signOut: "Keluar",
+  cashierTitle: "Meja kasir",
+  cashierPinPh: "PIN kasir",
+  enterDesk: "Buka meja kasir",
+  wrongPin: "PIN salah.",
+  regNotaTitle: "Daftarkan nota",
+  notaLabel: "No. Nota",
+  totalLabel: "Total (Rp)",
+  registerNotaBtn: "Daftarkan nota",
+  notaRegistered: "Nota terdaftar — member bisa mengklaimnya sekarang.",
+  receiptsTitle: "Semua nota",
+  available: "Tersedia",
+  used: "Terpakai",
+  claimedBy: "oleh {name} ({code})",
+  noReceipts: "Belum ada nota terdaftar.",
+  lookupTitle: "Cari member",
+  codePh: "Kode member (cth. POS-000001)",
+  lookupBtn: "Cari",
+  memberNotFound: "Tidak ada member dengan kode itu.",
+  stampsLabel: "Stempel (0–10)",
+  saveStampsBtn: "Simpan stempel",
+  stampsSaved: "Stempel tersimpan.",
+  newPinPh: "PIN baru (4–6 digit)",
+  resetPinBtn: "Reset PIN",
+  pinReset: "PIN sudah direset.",
+  ownerCodeLabel: "Kode owner",
+  ownerCodePh: "Kode owner",
+  openOwnerBtn: "Buka meja owner",
+  wrongCode: "Kode salah.",
+  ownerTitle: "Meja owner",
+  profitIn: "Profit masuk (semua nota)",
+  profitOut: "Keluar (pengeluaran)",
+  balanceProfit: "Saldo profit",
+  addExpenseTitle: "Tambah uang keluar",
+  expenseLabelPh: "Untuk apa? (cth. Susu & biji kopi)",
+  expenseAmountPh: "Jumlah (Rp)",
+  addBtn: "Tambah",
+  expenseAdded: "Pengeluaran ditambahkan.",
+  allNota: "Semua nota",
+  allRedeems: "Semua penukaran",
+  allExpenses: "Semua pengeluaran (keluar)",
+  allMembers: "Semua member",
+  deleteBtn: "Hapus",
+  noExpenses: "Belum ada pengeluaran.",
+  noRedeems: "Belum ada penukaran.",
+  noMembers: "Belum ada member.",
+  choiceCol: "Pilihan",
+  dateCol: "Tanggal",
+  backBtn: "Kembali ke meja kasir",
+  closeOwnerBtn: "Tutup meja owner",
+  redeemHistoryTitle: "Riwayat penukaran",
+  noRedeemsYet: "Belum ada penukaran — item gratis kamu akan tampil di sini.",
+  memberListTitle: "Daftar member",
+  findMemberPh: "Cari nama atau kode…",
+  noMatch: "Tidak ada member yang cocok.",
+  makeCashierPinTitle: "Buat PIN kasir",
+  makeCashierPinNote: "Atur PIN kasir dulu — kasir membuka meja kasir dengan PIN ini.",
+  changeCashierPinTitle: "PIN kasir",
+  cashierPinSetNote: "PIN kasir sudah diatur. Ganti di sini kapan saja.",
+  newCashierPinPh: "PIN kasir baru (4–6 digit)",
+  savePinBtn: "Simpan PIN",
+  pinSaved: "PIN kasir tersimpan.",
+  changeOwnerCodeTitle: "Kode owner",
+  changeOwnerCodeNote: "Ganti kode rahasia yang membuka meja owner ini.",
+  newOwnerCodePh: "Kode owner baru (4–12 digit)",
+  saveCodeBtn: "Simpan kode",
+  codeSaved: "Kode owner tersimpan — pakai kode baru lain kali.",
+  manageMembersTitle: "Kelola member",
+  dailySelling: "Penjualan hari ini",
+  monthlySelling: "Penjualan bulan ini",
+  salesTitle: "Penjualan harian / bulanan",
+  salesNote: "Penjualan harian reset setiap hari dan penjualan bulanan reset setiap bulan — keduanya dihitung otomatis dari tanggal nota.",
+  sortLabel: "Urutkan by tanggal",
+  sortNewest: "Terbaru dulu",
+  sortOldest: "Terlama dulu",
+  sortName: "Nama A–Z",
+  scanBarcodeNote: "Tunjukkan barcode ini di toko — kasir memindainya untuk menemukan kamu dengan cepat",
+  scanNote: "Pindai barcode di kartu member dengan kamera, atau ketik kode member di kotak — scanner gun barcode juga mengetik ke kotak ini. Member ditemukan dari kode member mereka.",
+  scanStart: "Pindai dengan kamera",
+  scanStop: "Stop kamera",
+  scanUnsupported: "Pemindaian barcode dengan kamera tidak didukung di browser ini — ketik kode member atau pakai scanner gun di kotak saja.",
+  scanCameraError: "Kamera tidak bisa dibuka. Ketik kode member di kotak saja.",
+  scanPointNote: "Arahkan kamera ke barcode di kartu member…",
+  scanNoCode39: "Pemindai kamera browser ini tidak mendukung barcode Code 39, jadi tidak bisa membaca barcode kartu member. Ketik kode member di kotak atau pakai scanner gun saja.",
+  scanFallback: "Kalau pemindaian kamera tidak jalan di HP ini, ketik kode member di kotak di bawah atau pakai scanner gun barcode — dua-duanya sama cepatnya menemukan member.",
+  joinedWord: "Bergabung",
+  resetAppBtn: "Reset aplikasi",
+  resetAppWarn: "Ini menghapus SEMUA member, nota, stempel dan aktivitas dan memulai aplikasi dari awal. Ini tidak bisa dibatalkan.",
+  resetAppTypePh: "Ketik RESET untuk konfirmasi",
+  resetAppConfirm: "Reset semua",
+  resetAppDone: "Aplikasi direset — semua data dihapus dan aplikasi mulai dari awal.",
+  cancelWord: "Batal",
+  resetting: "Mereset…",
+  errBAD_LOGIN: "Kode member atau PIN salah.",
+  errNOT_FOUND: "Tidak ditemukan.",
+  errNOTA_NOT_FOUND: "No. Nota itu belum terdaftar — tanya kasir.",
+  errNOTA_USED: "Nota itu sudah diklaim.",
+  errNOTA_EXISTS: "No. Nota itu sudah terdaftar.",
+  errCARD_FULL: "Kartumu penuh — tukar dulu item gratisnya.",
+  errNOT_FULL: "Kartu belum penuh.",
+  errBAD_PIN: "PIN kasir salah.",
+  errPIN_EQUALS_OWNER_CODE: "PIN kasir tidak boleh sama dengan kode owner — pilih PIN lain.",
+  errREDEEMED_AFTER_CLAIM: "Nota ini tidak bisa dibatalkan lagi: member sudah menukar hadiah setelah mengklaimnya, jadi kartu sudah pindah ke siklus baru.",
+  defaultCodeWarning: "Kode owner kamu masih kode bawaan. Ganti sekarang di bawah — siapa pun yang tahu kode bawaan bisa membuka meja owner ini.",
+  errGENERIC: "Ada yang salah — coba lagi.",
+};
+const zh = {
+  tagline: "一张卡。一张小票每满 Rp 40,000 得 1 个印章 (yì zhāng kǎ. yì zhāng xiǎopiào měi mǎn Rp 40,000 dé yí gè yìnzhāng)。",
+  language: "语言 (yǔyán)",
+  theme: "主题 (zhǔtí)",
+  themes: THEME_NAMES,
+  memberTab: "会员 (huìyuán)",
+  cashierTab: "收银台 (shōuyíntái)",
+  signIn: "登录 (dēnglù)",
+  register: "注册 (zhùcè)",
+  name: "姓名 (xìngmíng)",
+  pin: "密码 (4–6 位) (mìmǎ sì dào liù wèi)",
+  memberCode: "会员编号 (huìyuán biānhào)",
+  signInBtn: "登录 (dēnglù)",
+  registerBtn: "创建我的卡 (chuàngjiàn wǒ de kǎ)",
+  noAccount: "新来的？注册即可获得你的卡 (xīn lái de? zhùcè jí kě huòdé nǐ de kǎ)。",
+  haveAccount: "已经有卡了？登录 (yǐjīng yǒu kǎ le? dēnglù)。",
+  yourCard: "你的卡 (nǐ de kǎ)",
+  member: "会员 (huìyuán)",
+  promo: "买 10 · 免费任选 (mǎi shí · miǎnfèi rèn xuǎn)",
+  stampsOf: "已集 {x} / 10 个印章 (yǐ jí {x} / shí gè yìnzhāng)",
+  savedFull: "卡已集满 — 在下方兑换你的免费项目 (kǎ yǐ jí mǎn — zài xiàfāng duìhuàn nǐ de miǎnfèi xiàngmù)",
+  active: "生效 (shēngxiào)",
+  expires: "到期 (dàoqī)",
+  statusActive: "有效 (yǒuxiào)",
+  statusFull: "已集满 — 可以兑换 (yǐ jí mǎn — kěyǐ duìhuàn)",
+  statusExpired: "已过期 — 领取一张小票开启新卡 (yǐ guòqī — lǐngqǔ yì zhāng xiǎopiào kāiqǐ xīn kǎ)",
+  claimTitle: "领取小票 (lǐngqǔ xiǎopiào)",
+  notaPh: "小票编号 (如 TRX-1001) (xiǎopiào biānhào, rú TRX-1001)",
+  claimBtn: "领取小票 (lǐngqǔ xiǎopiào)",
+  claimOk: "小票 {nota} 已领取：+{added} 个印章，Rp {total} 已计入 (xiǎopiào {nota} yǐ lǐngqǔ: +{added} gè yìnzhāng, Rp {total} yǐ jìrù)。",
+  redeemTitle: "兑换你的免费项目 — 由你选择 (duìhuàn nǐ de miǎnfèi xiàngmù — yóu nǐ xuǎnzé)",
+  freeMeal: "免费薯条 (miǎnfèi shǔtiáo)",
+  mealChoice: "餐食 (cānshí)",
+  freeBev: "免费饮料 (miǎnfèi yǐnliào)",
+  bevChoice: "饮料 (yǐnliào)",
+  pickDrink: "选择你的饮料 (xuǎnzé nǐ de yǐnliào)",
+  redeemBtn: "立即兑换 (lìjí duìhuàn)",
+  redeemOkMeal: "请享用你的免费薯条！新卡已开始 (qǐng xiǎngyòng nǐ de miǎnfèi shǔtiáo! xīn kǎ yǐ kāishǐ)。",
+  redeemOkBev: "请享用你的免费 {drink}！新卡已开始 (qǐng xiǎngyòng nǐ de miǎnfèi {drink}! xīn kǎ yǐ kāishǐ)。",
+  activityTitle: "我的记录 (wǒ de jìlù)",
+  noActivity: "暂无记录 (zàn wú jìlù)。",
+  actRegistered: "卡已创建 (kǎ yǐ chuàngjiàn)",
+  actClaim: "领取小票 {nota} (Rp {total}) · +{added} 个印章 (lǐngqǔ xiǎopiào {nota} (Rp {total}) · +{added} gè yìnzhāng)",
+  actRedeemMeal: "兑换了免费薯条 (duìhuàn le miǎnfèi shǔtiáo)",
+  actRedeemBev: "兑换了免费 {drink} (duìhuàn le miǎnfèi {drink})",
+  actCycle: "新卡周期开始 (xīn kǎ zhōuqī kāishǐ)",
+  actStampsSet: "店主把印章设为 {stamps} (diànzhǔ bǎ yìnzhāng shè wéi {stamps})",
+  actNotaRemoved: "店主删除了小票 {nota} 并撤销了它的印章 (diànzhǔ shānchú le xiǎopiào {nota} bìng chèxiāo le tā de yìnzhāng)",
+  signOut: "退出登录 (tuìchū dēnglù)",
+  cashierTitle: "收银台 (shōuyíntái)",
+  cashierPinPh: "收银员密码 (shōuyínyuán mìmǎ)",
+  enterDesk: "打开收银台 (dǎkāi shōuyíntái)",
+  wrongPin: "密码错误 (mìmǎ cuòwù)。",
+  regNotaTitle: "登记小票 (dēngjì xiǎopiào)",
+  notaLabel: "小票编号 (xiǎopiào biānhào)",
+  totalLabel: "总额 (Rp) (zǒng'é)",
+  registerNotaBtn: "登记小票 (dēngjì xiǎopiào)",
+  notaRegistered: "小票已登记 — 会员现在可以领取 (xiǎopiào yǐ dēngjì — huìyuán xiànzài kěyǐ lǐngqǔ)。",
+  receiptsTitle: "全部小票 (quánbù xiǎopiào)",
+  available: "可领取 (kě lǐngqǔ)",
+  used: "已使用 (yǐ shǐyòng)",
+  claimedBy: "由 {name} ({code}) 领取 (yóu {name} ({code}) lǐngqǔ)",
+  noReceipts: "还没有登记的小票 (hái méiyǒu dēngjì de xiǎopiào)。",
+  lookupTitle: "查找会员 (cházhǎo huìyuán)",
+  codePh: "会员编号 (如 POS-000001) (huìyuán biānhào, rú POS-000001)",
+  lookupBtn: "查找 (cházhǎo)",
+  memberNotFound: "没有这个编号的会员 (méiyǒu zhège biānhào de huìyuán)。",
+  stampsLabel: "印章 (0–10) (yìnzhāng)",
+  saveStampsBtn: "保存印章 (bǎocún yìnzhāng)",
+  stampsSaved: "印章已保存 (yìnzhāng yǐ bǎocún)。",
+  newPinPh: "新密码 (4–6 位) (xīn mìmǎ sì dào liù wèi)",
+  resetPinBtn: "重置密码 (chóngzhì mìmǎ)",
+  pinReset: "密码已重置 (mìmǎ yǐ chóngzhì)。",
+  ownerCodeLabel: "店主代码 (diànzhǔ dàimǎ)",
+  ownerCodePh: "店主代码 (diànzhǔ dàimǎ)",
+  openOwnerBtn: "打开店主后台 (dǎkāi diànzhǔ hòutái)",
+  wrongCode: "代码错误 (dàimǎ cuòwù)。",
+  ownerTitle: "店主后台 (diànzhǔ hòutái)",
+  profitIn: "利润收入 (全部小票) (lìrùn shōurù (quánbù xiǎopiào))",
+  profitOut: "支出 (费用) (zhīchū (fèiyòng))",
+  balanceProfit: "利润余额 (lìrùn yú'é)",
+  addExpenseTitle: "添加支出 (tiānjiā zhīchū)",
+  expenseLabelPh: "用途？(如 牛奶和咖啡豆) (yòngtú? (rú niúnǎi hé kāfēi dòu))",
+  expenseAmountPh: "金额 (Rp) (jīn'é)",
+  addBtn: "添加 (tiānjiā)",
+  expenseAdded: "支出已添加 (zhīchū yǐ tiānjiā)。",
+  allNota: "全部小票 (quánbù xiǎopiào)",
+  allRedeems: "全部兑换 (quánbù duìhuàn)",
+  allExpenses: "全部支出 (出) (quánbù zhīchū (chū))",
+  allMembers: "全部会员 (quánbù huìyuán)",
+  deleteBtn: "删除 (shānchú)",
+  noExpenses: "暂无支出 (zàn wú zhīchū)。",
+  noRedeems: "暂无兑换 (zàn wú duìhuàn)。",
+  noMembers: "暂无会员 (zàn wú huìyuán)。",
+  choiceCol: "选择 (xuǎnzé)",
+  dateCol: "日期 (rìqī)",
+  backBtn: "返回收银台 (fǎnhuí shōuyíntái)",
+  closeOwnerBtn: "关闭店主后台 (guānbì diànzhǔ hòutái)",
+  redeemHistoryTitle: "我的兑换记录 (wǒ de duìhuàn jìlù)",
+  noRedeemsYet: "暂无兑换 — 你的免费项目会显示在这里 (zàn wú duìhuàn — nǐ de miǎnfèi xiàngmù huì xiǎnshì zài zhèlǐ)。",
+  memberListTitle: "会员名单 (huìyuán míngdān)",
+  findMemberPh: "按姓名或编号查找… (àn xìngmíng huò biānhào cházhǎo…)",
+  noMatch: "没有符合的会员 (méiyǒu fúhé de huìyuán)。",
+  makeCashierPinTitle: "设置收银员密码 (shèzhì shōuyínyuán mìmǎ)",
+  makeCashierPinNote: "先设置收银员密码 — 收银员用它打开收银台 (xiān shèzhì shōuyínyuán mìmǎ — shōuyínyuán yòng tā dǎkāi shōuyíntái)。",
+  changeCashierPinTitle: "收银员密码 (shōuyínyuán mìmǎ)",
+  cashierPinSetNote: "收银员密码已设置。随时可在这里更改 (shōuyínyuán mìmǎ yǐ shèzhì. suíshí kě zài zhèlǐ gēnggǎi)。",
+  newCashierPinPh: "新收银员密码 (4–6 位) (xīn shōuyínyuán mìmǎ sì dào liù wèi)",
+  savePinBtn: "保存密码 (bǎocún mìmǎ)",
+  pinSaved: "收银员密码已保存 (shōuyínyuán mìmǎ yǐ bǎocún)。",
+  changeOwnerCodeTitle: "店主代码 (diànzhǔ dàimǎ)",
+  changeOwnerCodeNote: "更改打开这个店主后台的隐藏代码 (gēnggǎi dǎkāi zhège diànzhǔ hòutái de yǐncáng dàimǎ)。",
+  newOwnerCodePh: "新店主代码 (4–12 位) (xīn diànzhǔ dàimǎ sì dào shí'èr wèi)",
+  saveCodeBtn: "保存代码 (bǎocún dàimǎ)",
+  codeSaved: "店主代码已保存 — 下次请用新代码 (diànzhǔ dàimǎ yǐ bǎocún — xià cì qǐng yòng xīn dàimǎ)。",
+  manageMembersTitle: "管理会员 (guǎnlǐ huìyuán)",
+  dailySelling: "今日销售 (jīnrì xiāoshòu)",
+  monthlySelling: "本月销售 (běnyuè xiāoshòu)",
+  salesTitle: "每日 / 每月销售 (měirì / měiyuè xiāoshòu)",
+  salesNote: "每日销售每天重置，每月销售每月重置 — 两者都按单据日期自动计算 (měirì xiāoshòu měitiān chóngzhì, měiyuè xiāoshòu měiyuè chóngzhì — liǎng zhě dōu àn dānjù rìqī zìdòng jìsuàn)。",
+  sortLabel: "按日期排序 (àn rìqī páixù)",
+  sortNewest: "最新优先 (zuìxīn yōuxiān)",
+  sortOldest: "最旧优先 (zuìjiù yōuxiān)",
+  sortName: "姓名 A–Z (xìngmíng A–Z)",
+  scanBarcodeNote: "在店里出示此条码 — 收银员扫描后可快速找到您 (zài diàn lǐ chūshì cǐ tiáomǎ — shōuyínyuán sǎomiáo hòu kě kuàisù zhǎodào nín)",
+  scanNote: "用相机扫描会员卡上的条码，或在框中输入会员代码 — 扫码枪也可以输入到框中。系统按会员代码查找会员 (yòng xiàngjī sǎomiáo huìyuán kǎ shàng de tiáomǎ, huò zài kuāng zhōng shūrù huìyuán dàimǎ — sǎomǎ qiāng yě kěyǐ shūrù dào kuāng zhōng. xìtǒng àn huìyuán dàimǎ cházhǎo huìyuán)。",
+  scanStart: "用相机扫描 (sǎomiáo)",
+  scanStop: "停止相机 (tíngzhǐ xiàngjī)",
+  scanUnsupported: "此浏览器不支持相机扫码 — 请在框中输入会员代码或使用扫码枪 (cǐ liúlǎnqì bù zhīchí xiàngjī sǎomǎ — qǐng zài kuāng zhōng shūrù huìyuán dàimǎ huò shǐyòng sǎomǎ qiāng)。",
+  scanCameraError: "无法打开相机。请在框中输入会员代码 (wúfǎ dǎkāi xiàngjī. qǐng zài kuāng zhōng shūrù huìyuán dàimǎ)。",
+  scanPointNote: "将相机对准会员卡上的条码… (jiāng xiàngjī duìzhǔn huìyuán kǎ shàng de tiáomǎ…)",
+  scanNoCode39: "此浏览器的相机扫码不支持 Code 39 条码，无法读取会员卡条码 (cǐ liúlǎnqì de xiàngjī sǎomǎ bù zhīchí Code 39 tiáomǎ, wúfǎ dúqǔ huìyuán kǎ tiáomǎ)。请在框中输入会员代码或使用扫码枪 (qǐng zài kuāng zhōng shūrù huìyuán dàimǎ huò shǐyòng sǎomǎ qiāng)。",
+  scanFallback: "如果这部手机无法用相机扫码，请在下方框中输入会员代码，或使用条码扫码枪 — 两者都能同样快速地找到会员 (rúguǒ zhè bù shǒujī wúfǎ yòng xiàngjī sǎomǎ, qǐng zài xiàfāng kuāng zhōng shūrù huìyuán dàimǎ, huò shǐyòng tiáomǎ sǎomǎ qiāng — liǎng zhě dōu néng tóngyàng kuàisù de zhǎodào huìyuán)。",
+  joinedWord: "加入日期 (jiārù rìqī)",
+  resetAppBtn: "重置应用 (chóngzhì yìngyòng)",
+  resetAppWarn: "这将删除所有会员、单据、印章和活动记录，并重新开始。此操作无法撤销 (zhè jiāng shānchú suǒyǒu huìyuán, dānjù, yìnzhāng hé huódòng jìlù, bìng chóngxīn kāishǐ. cǐ cāozuò wúfǎ chèxiāo)。",
+  resetAppTypePh: "输入 RESET 确认 (shūrù RESET quèrèn)",
+  resetAppConfirm: "全部重置 (quánbù chóngzhì)",
+  resetAppDone: "应用已重置 — 所有数据已删除，应用重新开始 (yìngyòng yǐ chóngzhì — suǒyǒu shùjù yǐ shānchú, yìngyòng chóngxīn kāishǐ)。",
+  cancelWord: "取消 (qǔxiāo)",
+  resetting: "正在重置… (zhèngzài chóngzhì…)",
+  errBAD_LOGIN: "会员编号或密码错误 (huìyuán biānhào huò mìmǎ cuòwù)。",
+  errNOT_FOUND: "找不到 (zhǎobúdào)。",
+  errNOTA_NOT_FOUND: "这个小票编号还没登记 — 请问收银员 (zhège xiǎopiào biānhào hái méi dēngjì — qǐng wèn shōuyínyuán)。",
+  errNOTA_USED: "这张小票已经被领取了 (zhè zhāng xiǎopiào yǐjīng bèi lǐngqǔ le)。",
+  errNOTA_EXISTS: "这个小票编号已经登记过了 (zhège xiǎopiào biānhào yǐjīng dēngjì guò le)。",
+  errCARD_FULL: "你的卡已集满 — 先兑换免费项目 (nǐ de kǎ yǐ jí mǎn — xiān duìhuàn miǎnfèi xiàngmù)。",
+  errNOT_FULL: "卡还没集满 (kǎ hái méi jí mǎn)。",
+  errBAD_PIN: "收银员密码错误 (shōuyínyuán mìmǎ cuòwù)。",
+  errPIN_EQUALS_OWNER_CODE: "收银员密码不能与店主代码相同 — 请选择其他密码 (shōuyínyuán mìmǎ bù néng yǔ diànzhǔ dàimǎ xiāngtóng — qǐng xuǎnzé qítā mìmǎ)。",
+  errREDEEMED_AFTER_CLAIM: "这张小票已无法撤销：会员领取后已经兑换过奖励，卡已进入新周期 (zhè zhāng xiǎopiào yǐ wúfǎ chèxiāo: huìyuán lǐngqǔ hòu yǐjīng duìhuàn guò jiǎnglì, kǎ yǐ jìnrù xīn zhōuqī)。",
+  defaultCodeWarning: "你的店主代码仍是默认代码。请立即在下方更改 — 知道默认代码的任何人都能打开这个店主后台 (nǐ de diànzhǔ dàimǎ réng shì mòrèn dàimǎ. qǐng lìjí zài xiàfāng gēnggǎi — zhīdào mòrèn dàimǎ de rènhé rén dōu néng dǎkāi zhège diànzhǔ hòutái)。",
+  errGENERIC: "出了点问题 — 请再试一次 (chū le diǎn wèntí — qǐng zài shì yí cì)。",
+};
+const nan = {
+  tagline: "一張卡。一張單據逐滿 Rp 40,000 得一印 (chit-tiuⁿ khah. chit-tiuⁿ toaⁿ-kù ta̍k boán Rp 40,000 tio̍h chit ìn)。",
+  language: "語言 (gí-giân)",
+  theme: "主題 (chú-tê)",
+  themes: THEME_NAMES,
+  memberTab: "會員 (hōe-oân)",
+  cashierTab: "收銀台 (siu-gîn-tâi)",
+  signIn: "入來 (ji̍p-lâi)",
+  register: "登記 (teng-kì)",
+  name: "名姓 (miâ-sèng)",
+  pin: "密碼 (4–6 碼) (bi̍t-bé sì kàu la̍k bé)",
+  memberCode: "會員編號 (hōe-oân pian-hō)",
+  signInBtn: "入來 (ji̍p-lâi)",
+  registerBtn: "做我的卡 (chò góa ê khah)",
+  noAccount: "新來的？登記就會有你的卡 (sin lâi ê? teng-kì chiū ē ū lí ê khah)。",
+  haveAccount: "已經有卡矣？入來 (í-keng ū khah ah? ji̍p-lâi)。",
+  yourCard: "你的卡 (lí ê khah)",
+  member: "會員 (hōe-oân)",
+  promo: "買 10 · 免費家己揀 (bé cha̍p · bián-hùi ka-kī kéng)",
+  stampsOf: "已經集 {x} / 10 印 (í-keng chi̍p {x} / cha̍p ìn)",
+  savedFull: "卡已經滿矣 — 佇下面換你的免費物件 (khah í-keng boán ah — tī ē-bīn ōaⁿ lí ê bián-hùi mi̍h-kiāⁿ)",
+  active: "開始 (khai-sí)",
+  expires: "到期 (kàu-kî)",
+  statusActive: "有效 (ū-hāu)",
+  statusFull: "已經滿 — 會使換矣 (í-keng boán — ē-sái ōaⁿ ah)",
+  statusExpired: "已經過期 — 領一張單據開新卡 (í-keng kòe-kî — niá chit-tiuⁿ toaⁿ-kù khui sin khah)",
+  claimTitle: "領單據 (niá toaⁿ-kù)",
+  notaPh: "單據編號 (親像 TRX-1001) (toaⁿ-kù pian-hō (chhin-chhiūⁿ TRX-1001))",
+  claimBtn: "領單據 (niá toaⁿ-kù)",
+  claimOk: "單據 {nota} 領好矣：+{added} 印，Rp {total} 已經算入去 (toaⁿ-kù {nota} niá hó ah: +{added} ìn, Rp {total} í-keng sǹg ji̍p-khì)。",
+  redeemTitle: "換你的免費物件 — 你家己揀 (ōaⁿ lí ê bián-hùi mi̍h-kiāⁿ — lí ka-kī kéng)",
+  freeMeal: "免費薯條 (bián-hùi chî-tiâu)",
+  mealChoice: "食的 (chia̍h ê)",
+  freeBev: "免費飲料 (bián-hùi ím-liāu)",
+  bevChoice: "啉的 (lim ê)",
+  pickDrink: "揀你愛啉的 (kéng lí ài lim ê)",
+  redeemBtn: "隨換 (sûi ōaⁿ)",
+  redeemOkMeal: "請享用你的免費薯條！新卡開始矣 (chhiáⁿ hióng-iōng lí ê bián-hùi chî-tiâu! sin khah khai-sí ah)。",
+  redeemOkBev: "請享用你的免費 {drink}！新卡開始矣 (chhiáⁿ hióng-iōng lí ê bián-hùi {drink}! sin khah khai-sí ah)。",
+  activityTitle: "我的記錄 (góa ê kì-lo̍k)",
+  noActivity: "猶未有記錄 (iáu-bōe ū kì-lo̍k)。",
+  actRegistered: "卡做好矣 (khah chò hó ah)",
+  actClaim: "領單據 {nota} (Rp {total}) · +{added} 印 (niá toaⁿ-kù {nota} (Rp {total}) · +{added} ìn)",
+  actRedeemMeal: "換了免費薯條 (ōaⁿ liáu bián-hùi chî-tiâu)",
+  actRedeemBev: "換了免費 {drink} (ōaⁿ liáu bián-hùi {drink})",
+  actCycle: "新卡周期開始 (sin khah chiu-kî khai-sí)",
+  actStampsSet: "頭家共印仔設做 {stamps} (thâu-ke kā ìn-á siat chò {stamps})",
+  actNotaRemoved: "頭家刪除單據 {nota}，共伊的印仔取消 (thâu-ke san-tû toaⁿ-kù {nota}, kā i ê ìn-á chhú-siau)",
+  signOut: "出去 (chhut-khì)",
+  cashierTitle: "收銀台 (siu-gîn-tâi)",
+  cashierPinPh: "收銀員密碼 (siu-gîn-oân bi̍t-bé)",
+  enterDesk: "拍開收銀台 (phah-khui siu-gîn-tâi)",
+  wrongPin: "密碼毋著 (bi̍t-bé m̄-tio̍h)。",
+  regNotaTitle: "登記單據 (teng-kì toaⁿ-kù)",
+  notaLabel: "單據編號 (toaⁿ-kù pian-hō)",
+  totalLabel: "總額 (Rp) (chóng-gia̍h)",
+  registerNotaBtn: "登記單據 (teng-kì toaⁿ-kù)",
+  notaRegistered: "單據登記好矣 — 會員這馬會使領 (toaⁿ-kù teng-kì hó ah — hōe-oân chit-má ē-sái niá)。",
+  receiptsTitle: "全部單據 (choân-pō͘ toaⁿ-kù)",
+  available: "會使領 (ē-sái niá)",
+  used: "用過矣 (iōng kòe ah)",
+  claimedBy: "由 {name} ({code}) 領的 (iû {name} ({code}) niá ê)",
+  noReceipts: "猶未有登記的單據 (iáu-bōe ū teng-kì ê toaⁿ-kù)。",
+  lookupTitle: "揣會員 (chhōe hōe-oân)",
+  codePh: "會員編號 (親像 POS-000001) (hōe-oân pian-hō (chhin-chhiūⁿ POS-000001))",
+  lookupBtn: "揣 (chhōe)",
+  memberNotFound: "無這个編號的會員 (bô chit-kò pian-hō ê hōe-oân)。",
+  stampsLabel: "印仔 (0–10) (ìn-á)",
+  saveStampsBtn: "保存印仔 (pó-chûn ìn-á)",
+  stampsSaved: "印仔保存好矣 (ìn-á pó-chûn hó ah)。",
+  newPinPh: "新密碼 (4–6 碼) (sin bi̍t-bé sì kàu la̍k bé)",
+  resetPinBtn: "重設密碼 (tāng-tì bi̍t-bé)",
+  pinReset: "密碼重設好矣 (bi̍t-bé tāng-tì hó ah)。",
+  ownerCodeLabel: "頭家代碼 (thâu-ke tāi-bé)",
+  ownerCodePh: "頭家代碼 (thâu-ke tāi-bé)",
+  openOwnerBtn: "拍開頭家後台 (phah-khui thâu-ke āu-tâi)",
+  wrongCode: "代碼毋著 (tāi-bé m̄-tio̍h)。",
+  ownerTitle: "頭家後台 (thâu-ke āu-tâi)",
+  profitIn: "趁入 (全部單據) (thàn-ji̍p (choân-pō͘ toaⁿ-kù))",
+  profitOut: "開銷 (支出) (khai-siau (chi-chhut))",
+  balanceProfit: "賰的錢 (結餘) (chhun ê chîⁿ (kiat-û))",
+  addExpenseTitle: "加開銷 (ke khai-siau)",
+  expenseLabelPh: "用佇佗位？(親像 牛奶佮咖啡豆) (iōng tī tó-ūi? (chhin-chhiūⁿ gû-leng kah ka-pi-tāu))",
+  expenseAmountPh: "金額 (Rp) (kim-gia̍h)",
+  addBtn: "加 (ke)",
+  expenseAdded: "開銷加好矣 (khai-siau ke hó ah)。",
+  allNota: "全部單據 (choân-pō͘ toaⁿ-kù)",
+  allRedeems: "全部兌換 (choân-pō͘ tōe-ōaⁿ)",
+  allExpenses: "全部開銷 (出) (choân-pō͘ khai-siau (chhut))",
+  allMembers: "全部會員 (choân-pō͘ hōe-oân)",
+  deleteBtn: "刪除 (san-tû)",
+  noExpenses: "猶未有開銷 (iáu-bōe ū khai-siau)。",
+  noRedeems: "猶未有兌換 (iáu-bōe ū tōe-ōaⁿ)。",
+  noMembers: "猶未有會員 (iáu-bōe ū hōe-oân)。",
+  choiceCol: "揀選 (kéng-soán)",
+  dateCol: "日期 (ji̍t-kî)",
+  backBtn: "轉去收銀台 (tńg-khì siu-gîn-tâi)",
+  closeOwnerBtn: "關頭家後台 (koaiⁿ thâu-ke āu-tâi)",
+  redeemHistoryTitle: "我換過的記錄 (góa ōaⁿ kòe ê kì-lo̍k)",
+  noRedeemsYet: "猶未有換過 — 你的免費物件會出現佇遮 (iáu-bōe ū ōaⁿ kòe — lí ê bián-hùi mi̍h-kiāⁿ ē chhut-hiān tī chia)。",
+  memberListTitle: "會員名單 (hōe-oân miâ-toaⁿ)",
+  findMemberPh: "用名姓抑是編號揣… (iōng miâ-sèng ia̍h-sī pian-hō chhōe…)",
+  noMatch: "無符合的會員 (bô hû-ha̍p ê hōe-oân)。",
+  makeCashierPinTitle: "做收銀員密碼 (chò siu-gîn-oân bi̍t-bé)",
+  makeCashierPinNote: "先做收銀員密碼 — 收銀員用伊拍開收銀台 (seng chò siu-gîn-oân bi̍t-bé — siu-gîn-oân iōng i phah-khui siu-gîn-tâi)。",
+  changeCashierPinTitle: "收銀員密碼 (siu-gîn-oân bi̍t-bé)",
+  cashierPinSetNote: "收銀員密碼已經做好矣。啥物時佇遮改攏會使 (siu-gîn-oân bi̍t-bé í-keng chò hó ah. siáⁿ-mih sî tī chia kái lóng ē-sái)。",
+  newCashierPinPh: "新收銀員密碼 (4–6 碼) (sin siu-gîn-oân bi̍t-bé sì kàu la̍k bé)",
+  savePinBtn: "保存密碼 (pó-chûn bi̍t-bé)",
+  pinSaved: "收銀員密碼保存好矣 (siu-gîn-oân bi̍t-bé pó-chûn hó ah)。",
+  changeOwnerCodeTitle: "頭家代碼 (thâu-ke tāi-bé)",
+  changeOwnerCodeNote: "改拍開這个頭家後台的秘密代碼 (kái phah-khui chit-kò thâu-ke āu-tâi ê pì-bi̍t tāi-bé)。",
+  newOwnerCodePh: "新頭家代碼 (4–12 碼) (sin thâu-ke tāi-bé sì kàu cha̍p-jī bé)",
+  saveCodeBtn: "保存代碼 (pó-chûn tāi-bé)",
+  codeSaved: "頭家代碼保存好矣 — 後改用新代碼 (thâu-ke tāi-bé pó-chûn hó ah — āu-kái iōng sin tāi-bé)。",
+  manageMembersTitle: "管理會員 (koán-lí hōe-oân)",
+  dailySelling: "今仔日銷售 (kin-á-ji̍t siau-siū)",
+  monthlySelling: "這個月銷售 (chit-kò-goe̍h siau-siū)",
+  salesTitle: "每日 / 每月銷售 (múi-ji̍t / múi-goe̍h siau-siū)",
+  salesNote: "每日銷售逐日重置，每月銷售逐月重置 — 攏是按單據日期自動算 (múi-ji̍t siau-siū ta̍k-ji̍t tāng-tì, múi-goe̍h siau-siū ta̍k-goe̍h tāng-tì — lóng sī àn toaⁿ-kù ji̍t-kî chū-tōng sǹg)。",
+  sortLabel: "按日期排 (àn ji̍t-kî pâi)",
+  sortNewest: "上新先 (siōng sin seng)",
+  sortOldest: "上舊先 (siōng kū seng)",
+  sortName: "名 A–Z (miâ A–Z)",
+  scanBarcodeNote: "佇店內出示這个條碼 — 收銀員掃了就會使緊找著你 (tī tiàm lāi chhut-sī chit-kò tiâu-bé — siu-gîn-oân sàu liáu chiū ē-sái kín chhōe-tio̍h lí)",
+  scanNote: "用相機掃會員卡頂懸的條碼，抑是佇框內拍會員代碼 — 掃碼槍嘛會使拍入框內。系統用會員代碼找會員 (iōng siòng-ki sàu hōe-oân khah téng-koân ê tiâu-bé, ia̍h-sī tī kheng lāi phah hōe-oân tāi-bé — sàu-bé-chhèng mā ē-sái phah ji̍p kheng lāi. hē-thóng iōng hōe-oân tāi-bé chhōe hōe-oân)。",
+  scanStart: "用相機掃 (sàu)",
+  scanStop: "停相機 (thêng siòng-ki)",
+  scanUnsupported: "這个瀏覽器無支持相機掃碼 — 佇框內拍會員代碼抑是用掃碼槍 (chit-kò liû-lám-khì bô chi-chhî siòng-ki sàu-bé — tī kheng lāi phah hōe-oân tāi-bé ia̍h-sī iōng sàu-bé-chhèng)。",
+  scanCameraError: "相機拍袂開。佇框內拍會員代碼就好 (siòng-ki phah bē khui. tī kheng lāi phah hōe-oân tāi-bé chiū hó)。",
+  scanPointNote: "相機對準會員卡頂懸的條碼… (siòng-ki tùi-chún hōe-oân khah téng-koân ê tiâu-bé…)",
+  scanNoCode39: "這个瀏覽器的相機掃碼無支持 Code 39 條碼，袂使讀會員卡的條碼 (chit-kò liû-lám-khì ê siòng-ki sàu-bé bô chi-chhî Code 39 tiâu-bé, bē-sái tha̍k hōe-oân khah ê tiâu-bé)。佇框內拍會員代碼抑是用掃碼槍就好 (tī kheng lāi phah hōe-oân tāi-bé ia̍h-sī iōng sàu-bé-chhèng chiū hó)。",
+  scanFallback: "若是這支手機相機掃碼袂行，佇下跤的框內拍會員代碼，抑是用條碼掃碼槍 — 兩種攏仝款緊找著會員 (nā-sī chit-ki chhiú-ki siòng-ki sàu-bé bē kiâⁿ, tī ē-kha ê kheng lāi phah hōe-oân tāi-bé, ia̍h-sī iōng tiâu-bé sàu-bé-chhèng — nn̄g chióng lóng kāng-khoán kín chhōe-tio̍h hōe-oân)。",
+  joinedWord: "加入日期 (ka-ji̍p ji̍t-kî)",
+  resetAppBtn: "重置應用 (tāng-tì èng-iōng)",
+  resetAppWarn: "這會刪除所有會員、單據、印仔佮活動，應用重新開始。袂使倒轉 (che ē san-tû só͘-ū hōe-oân, toaⁿ-kù, ìn-á kah oa̍h-tāng, èng-iōng tiông-sin khai-sí. bē-sái tò-tńg)。",
+  resetAppTypePh: "拍 RESET 確認 (phah RESET khak-jīn)",
+  resetAppConfirm: "攏重置 (lóng tāng-tì)",
+  resetAppDone: "應用已經重置 — 所有資料攏刪除，重新開始 (èng-iōng í-keng tāng-tì — só͘-ū chu-liāu lóng san-tû, tiông-sin khai-sí)。",
+  cancelWord: "取消 (chhú-siau)",
+  resetting: "當咧重設… (tng-teh tāng-tì…)",
+  errBAD_LOGIN: "會員編號抑是密碼毋著 (hōe-oân pian-hō ia̍h-sī bi̍t-bé m̄-tio̍h)。",
+  errNOT_FOUND: "揣無 (chhōe bô)。",
+  errNOTA_NOT_FOUND: "這个單據編號猶未登記 — 請問收銀員 (chit-kò toaⁿ-kù pian-hō iáu-bōe teng-kì — chhiáⁿ-mn̄g siu-gîn-oân)。",
+  errNOTA_USED: "這張單據已經予人領矣 (chit-tiuⁿ toaⁿ-kù í-keng hō͘ lâng niá ah)。",
+  errNOTA_EXISTS: "這个單據編號已經登記過矣 (chit-kò toaⁿ-kù pian-hō í-keng teng-kì kòe ah)。",
+  errCARD_FULL: "你的卡已經滿矣 — 先換免費物件 (lí ê khah í-keng boán ah — seng ōaⁿ bián-hùi mi̍h-kiāⁿ)。",
+  errNOT_FULL: "卡猶未滿 (khah iáu-bōe boán)。",
+  errBAD_PIN: "收銀員密碼毋著 (siu-gîn-oân bi̍t-bé m̄-tio̍h)。",
+  errPIN_EQUALS_OWNER_CODE: "收銀員密碼袂使佮頭家代碼仝款 — 請揀別个密碼 (siu-gîn-oân bi̍t-bé bē-sái kah thâu-ke tāi-bé kāng-khoán — chhiáⁿ kéng pa̍t-kò bi̍t-bé)。",
+  errREDEEMED_AFTER_CLAIM: "這張單據已經袂使取消矣：會員領了後已經換過獎品，卡已經入去新周期矣 (chit-tiuⁿ toaⁿ-kù í-keng bē-sái chhú-siau ah: hōe-oân niá liáu-āu í-keng ōaⁿ kòe chióng-phín, khah í-keng ji̍p-khì sin chiu-kî ah)。",
+  defaultCodeWarning: "你的頭家代碼猶是預設代碼。請隨佇下面改 — 知影預設代碼的人攏會使拍開這个頭家後台 (lí ê thâu-ke tāi-bé iáu sī ū-siat tāi-bé. chhiáⁿ sûi tī ē-bīn kái — chai-iáⁿ ū-siat tāi-bé ê lâng lóng ē-sái phah-khui chit-kò thâu-ke āu-tâi)。",
+  errGENERIC: "有淡薄仔問題 — 請閣試一擺 (ū tām-po̍h-á bûn-tê — chhiáⁿ koh chhì chit-pái)。",
+};
+const STRINGS = { en: en, id: id, zh: zh, nan: nan };
 
-// ---------- api ----------
-const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('en-US');
-const fmtNum = n => Number(n || 0).toLocaleString('en-US');
-async function api(path, opts){
-  const r = await fetch(path, { headers: {'Content-Type':'application/json'}, ...(opts||{}) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || ('Error ' + r.status));
+function fmt(template, params) {
+  return template.replace(/\{(\w+)\}/g, function(_, key) {
+    return params[key] != null ? String(params[key]) : '{' + key + '}';
+  });
+}
+function rp(lang, n) { return new Intl.NumberFormat(LOCALES[lang]).format(n); }
+function fmtDate(lang, iso) {
+  return new Intl.DateTimeFormat(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+}
+function errText(t, code) {
+  var v = t['err' + code];
+  return typeof v === 'string' ? v : t.errGENERIC;
+}
+/* Map a raw API error to a display string: known error codes get the
+   translated message, anything else is shown as-is. */
+function apiErr(t, e) {
+  var m = (e && e.message) || '';
+  if (m && t['err' + m]) return errText(t, m);
+  return m || t.errGENERIC;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+</script>
+<script>
+/* ---------- API ---------- */
+async function api(path, opts) {
+  var r;
+  try {
+    r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts || {}));
+  } catch (e) {
+    var net = new Error('Failed to fetch');
+    net.status = 0;
+    throw net;
+  }
+  var j = await r.json().catch(function() { return {}; });
+  if (!r.ok || j.ok === false) {
+    var err = new Error(j.error || ('Error ' + r.status));
+    err.status = r.status;
+    throw err;
+  }
   return j;
 }
-function fmtTotal(el){ const d = el.value.replace(/\D/g,''); el.value = d ? Number(d).toLocaleString('en-US') : ''; }
-const parseTotal = s => Math.floor(Number(String(s||'').replace(/\D/g,'')) || 0);
-function showTab(tab){
-  if (tab === 'owner' && IS_INSTALL) tab = 'member'; // Installable has no Owner section
-  ['member','cashier','owner'].forEach(x => {
-    const v = document.getElementById('view-'+x);
-    if (v) v.classList.toggle('hidden', x !== tab);
-    const vt = document.getElementById('vt-'+x);
-    if (vt) vt.classList.toggle('on', x === tab);
-  });
-  closeMenus();
-  if (tab === 'cashier') loadSales();
-  if (tab === 'owner' && ownerCode) loadOwnerDash();
-}
-function goView(tab){ showTab(tab); }
-function toggleSignin(show){
-  document.getElementById('register-card').classList.toggle('hidden', show);
-  document.getElementById('signin-card').classList.toggle('hidden', !show);
-  document.getElementById('s-err').textContent = '';
-}
-// Member's own card only appears after register / sign-in — never before.
-function showMyCard(){
-  document.getElementById('register-card').classList.add('hidden');
-  document.getElementById('signin-card').classList.add('hidden');
-  document.getElementById('my-card').classList.remove('hidden');
-}
-function signOutMember(){
-  currentMember = null;
-  document.getElementById('member-card').innerHTML = '';
-  document.getElementById('my-card').classList.add('hidden');
-  document.getElementById('signin-card').classList.add('hidden');
-  document.getElementById('register-card').classList.remove('hidden');
+function memberCode(m) { return (m && (m.code || m.id)) || ''; }
+
+/* ---------- Code 39 barcode (copied from the Space) ---------- */
+var CODE39 = {
+  '0': '000110100', '1': '100100001', '2': '001100001', '3': '101100000',
+  '4': '000110001', '5': '100110000', '6': '001110000', '7': '000100101',
+  '8': '100100100', '9': '001100100',
+  A: '100001001', B: '001001001', C: '101001000', D: '000011001',
+  E: '100011000', F: '001011000', G: '000001101', H: '100001100',
+  I: '001001100', J: '000011100', K: '100000011', L: '001000011',
+  M: '101000010', N: '000010011', O: '100010010', P: '001010010',
+  Q: '000000111', R: '100000110', S: '001000110', T: '000010110',
+  U: '110000001', V: '011000001', W: '111000000', X: '010010001',
+  Y: '110010000', Z: '011010000',
+  '-': '010000101', '.': '110000100', ' ': '011000100',
+  '$': '010101000', '/': '010100010', '+': '010001010', '%': '000101010',
+  '*': '010010100'
+};
+function barcodeSvg(code) {
+  var text = '*' + String(code || '').toUpperCase().split('').filter(function(c) { return CODE39[c]; }).join('') + '*';
+  var bars = '';
+  var x = 0;
+  for (var ci = 0; ci < text.length; ci++) {
+    var pattern = CODE39[text[ci]] || CODE39['*'];
+    for (var i = 0; i < pattern.length; i++) {
+      var w = pattern[i] === '1' ? 2.4 : 1.1;
+      if (i % 2 === 0) bars += '<rect x="' + x.toFixed(1) + '" y="0" width="' + w + '" height="30" fill="currentColor"/>';
+      x += w;
+    }
+    x += 1.1;
+  }
+  return '<svg viewBox="0 0 ' + Math.max(x, 1).toFixed(1) + ' 30" preserveAspectRatio="none" role="img" aria-label="Member barcode for code ' + esc(code) + '">' + bars + '</svg>';
 }
 
-// ---------- member ----------
-let currentMember = null;
-async function registerMember(){
-  const name = document.getElementById('r-name').value.trim();
-  const pin = document.getElementById('r-pin').value.trim();
-  const err = document.getElementById('r-err'), ok = document.getElementById('r-ok');
-  err.textContent = ''; ok.textContent = '';
-  if (!/^\d{4,6}$/.test(pin)) { err.textContent = t('pinRequired'); return; }
+/* ---------- state ---------- */
+var S = {
+  lang: localStorage.getItem('pos-owner-lang') || 'en',
+  theme: localStorage.getItem('pos-owner-theme') || 'espresso',
+  tab: 'member',
+  authMode: 'signin',
+  authName: '', authCode: '', authPin: '', authErr: '',
+  member: null, memberActivity: [], memberRedeems: [],
+  nota: '', claimMsg: '', claimErr: '',
+  choice: 'meal', drink: 'Blue Mist', redeemMsg: '', redeemErr: '',
+  activitySort: 'newest',
+  pinInput: '', pinErr: '', cashierPin: '',
+  regNota: '', regTotal: '', regMsg: '', regErr: '',
+  lookupCode: '', found: null, lookupErr: '', newPin: '', memberMsg: '', memberErr: '',
+  memberSearch: '', memberSort: 'name', receiptSort: 'newest',
+  sales: null, members: [], receipts: [],
+  resetOpen: false, resetText: '', resetMsg: '', resetErr: '', resetting: false,
+  scanning: false, scanError: '',
+  ownerCode: '', dash: null, dashErr: '',
+  expLabel: '', expAmount: '', expMsg: '', expErr: '',
+  cashierPinInput: '', ownerPinMsg: '', ownerPinErr: '',
+  newCodeInput: '', codeMsg: '', codeErr: '',
+  ownerMemberSearch: '', ownerMemberSort: 'name', ownerReceiptSort: 'newest',
+  selectedCode: null, stampsInput: '0', memberPinInput: '', ownerMemberMsg: '', ownerMemberErr: '',
+  receiptErr: ''
+};
+function t() { return STRINGS[S.lang] || STRINGS.en; }
+function applyTheme() {
+  document.documentElement.dataset.theme = S.theme;
+  localStorage.setItem('pos-owner-theme', S.theme);
+}
+function setLang(v) { S.lang = v; localStorage.setItem('pos-owner-lang', v); render(); }
+function setTheme(v) { S.theme = v; applyTheme(); render(); }
+function goTab(tab) { stopScan(); S.tab = tab; render(); }
+
+function parseDetail(detail) {
   try {
-    const j = await api('/api/members/register', { method:'POST', body: JSON.stringify({ name, pin }) });
-    ok.textContent = 'Welcome, ' + j.member.name + '! Your member ID is ' + j.member.id;
-    document.getElementById('r-name').value = ''; document.getElementById('r-pin').value = '';
-    currentMember = j.member; renderMemberCard(j.member); showMyCard();
-  } catch(e){ err.textContent = e.message; }
+    var v = JSON.parse(detail);
+    return (typeof v === 'object' && v != null) ? v : {};
+  } catch (e) { return {}; }
 }
-async function signInMember(){
-  const query = document.getElementById('s-name').value.trim();
-  const pin = document.getElementById('s-pin').value.trim();
-  const err = document.getElementById('s-err'); err.textContent = '';
-  if (!query) return;
-  try {
-    const j = await api('/api/members/login', { method:'POST', body: JSON.stringify({ query, pin }) });
-    currentMember = j.member; renderMemberCard(j.member, j.receipts, j.redemptions);
-    showMyCard();
-  } catch(e){ err.textContent = e.message; }
+function activityText(a) {
+  var tt = t();
+  var d = parseDetail(a.detail);
+  var s = function(k) { return typeof d[k] === 'string' ? d[k] : ''; };
+  var n = function(k) { return typeof d[k] === 'number' ? d[k] : 0; };
+  switch (a.kind) {
+    case 'registered': return tt.actRegistered;
+    case 'claim': return fmt(tt.actClaim, { nota: s('nota'), total: rp(S.lang, n('total')), added: n('stampsAdded') });
+    case 'redeem': return s('choice') === 'beverage' ? fmt(tt.actRedeemBev, { drink: s('drink') }) : tt.actRedeemMeal;
+    case 'cycle': return tt.actCycle;
+    case 'stamps_set': return fmt(tt.actStampsSet, { stamps: n('stamps') });
+    case 'nota_removed': return fmt(tt.actNotaRemoved, { nota: s('nota') });
+    default: return a.kind;
+  }
 }
-function dots(n){ let h = ''; for (let i=0;i<10;i++) h += `<span class="dot ${i<n?'full':''}">${i<n?'✓':i+1}</span>`; return `<div class="dots">${h}</div>`; }
-function passBlock(member, type){
-  const n = type === 'meal' ? member.mealStamps : member.bevStamps;
-  const can = n >= 10;
-  return `<div class="pass"><b>${t(type)} — ${n}/10 ${t('stamps')}</b>${dots(n)}
-    <button class="primary" style="margin-top:8px" ${can?'':'disabled'} onclick="redeem('${member.id}','${type}')">${t('redeem')} (${t(type)})</button></div>`;
+function sortedByDate(list, sort) {
+  var arr = (list || []).slice();
+  arr.sort(function(a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+  if (sort === 'newest') arr.reverse();
+  return arr;
 }
-function renderMemberCard(member, receipts, redemptions){
-  receipts = receipts || []; redemptions = redemptions || [];
-  const unclaimed = receipts.filter(r => !r.claimed);
-  document.getElementById('member-card').innerHTML = `
-  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
-    <h3>${member.name} <span class="badge">${member.id}</span></h3>
-    <p class="muted small">${t('joined')}: ${new Date(member.joinedAt).toLocaleDateString()}</p>
-    <div class="passgrid">${passBlock(member,'meal')}${passBlock(member,'beverage')}</div>
-    <h3>${t('receiptsTitle')}</h3>
-    ${receipts.length ? receipts.map(r => `<div class="row" style="border-top:1px solid var(--line);padding:8px 0">
-        <span><b>${r.id}</b> — ${fmtRp(r.total)}<br><span class="muted small">${r.claimed ? t('claimed') + ' · ' + t(r.passType) + ' · +' + r.stamps : t('unclaimed')}</span></span>
-        ${r.claimed ? '<span class="badge green">✓</span>' : `<span><button class="ghost" onclick="claim('${r.id}','meal')">${t('claim')} ${t('meal')}</button> <button class="ghost" onclick="claim('${r.id}','beverage')">${t('claim')} ${t('beverage')}</button></span>`}
-      </div>`).join('') : '<p class="muted">—</p>'}
-    ${redemptions.length ? `<h3>Redeems</h3>` + redemptions.map(r => `<p class="muted small">✓ ${t(r.passType)} — ${new Date(r.createdAt).toLocaleString()}</p>`).join('') : ''}
-  </div>`;
+function sortedMembers(list, sort) {
+  var arr = (list || []).slice();
+  if (sort === 'name') arr.sort(function(a, b) { return String(a.name).localeCompare(String(b.name)); });
+  else {
+    arr.sort(function(a, b) { return new Date(a.createdAt) - new Date(b.createdAt); });
+    if (sort === 'newest') arr.reverse();
+  }
+  return arr;
 }
-async function claim(id, passType){
-  try { const j = await api('/api/receipts/' + id + '/claim', { method:'POST', body: JSON.stringify({ passType }) });
-    currentMember = j.member;
-    if (j.warnWaste) alert('0 stamps — total was under Rp 40,000. Leftover does not carry over.');
-    const r = await api('/api/members/' + j.member.id); renderMemberCard(r.member, r.receipts, r.redemptions);
-  } catch(e){ alert(e.message); }
+function sortSelectHtml(id, value, withName, onChange) {
+  var tt = t();
+  return '<label><span>' + esc(tt.sortLabel) + '</span><select class="sel" aria-label="' + esc(tt.sortLabel) + '" onchange="' + onChange + '">' +
+    (withName ? '<option value="name"' + (value === 'name' ? ' selected' : '') + '>' + esc(tt.sortName) + '</option>' : '') +
+    '<option value="newest"' + (value === 'newest' ? ' selected' : '') + '>' + esc(tt.sortNewest) + '</option>' +
+    '<option value="oldest"' + (value === 'oldest' ? ' selected' : '') + '>' + esc(tt.sortOldest) + '</option></select></label>';
 }
-async function redeem(memberId, passType){
-  try { const j = await api('/api/redeem', { method:'POST', body: JSON.stringify({ memberId, passType }) });
-    alert('🎉 Free ' + passType + ' redeemed!'); currentMember = j.member;
-    const r = await api('/api/members/' + j.member.id); renderMemberCard(r.member, r.receipts, r.redemptions);
-  } catch(e){ alert(e.message); }
+</script>
+<script>
+/* ---------- render ---------- */
+function render() {
+  var tt = t();
+  var themeOpts = ['espresso', 'clean', 'dark', 'mint', 'sand', 'receipt'].map(function(th) {
+    return '<option value="' + th + '"' + (S.theme === th ? ' selected' : '') + '>' + esc(tt.themes[th] || th) + '</option>';
+  }).join('');
+  var langOpts = LANGS.map(function(l) {
+    return '<option value="' + l.code + '"' + (S.lang === l.code ? ' selected' : '') + '>' + esc(l.label) + '</option>';
+  }).join('');
+  var html = '<header><h1>POS COFFEE</h1><p class="tagline">' + esc(tt.tagline) + '</p>' +
+    '<div class="ctlrow">' +
+    '<label><span>' + esc(tt.language) + '</span><select class="sel" aria-label="' + esc(tt.language) + '" onchange="setLang(this.value)">' + langOpts + '</select></label>' +
+    '<label><span>' + esc(tt.theme) + '</span><select class="sel" aria-label="' + esc(tt.theme) + '" onchange="setTheme(this.value)">' + themeOpts + '</select></label>' +
+    '</div>' +
+    '<div class="tabs" role="tablist" aria-label="Role">' +
+    '<button role="tab" aria-selected="' + (S.tab === 'member') + '" class="' + (S.tab === 'member' ? 'btn' : 'ghost full') + '" onclick="goTab(\'member\')">' + esc(tt.memberTab) + '</button>' +
+    '<button role="tab" aria-selected="' + (S.tab === 'cashier') + '" class="' + (S.tab === 'cashier' ? 'btn' : 'ghost full') + '" onclick="goTab(\'cashier\')">' + esc(tt.cashierTab) + '</button>' +
+    '</div></header>';
+  html += S.tab === 'member' ? memberHtml() : cashierHtml();
+  document.getElementById('app').innerHTML = html;
 }
 
-// ---------- cashier ----------
-let cashierPin = sessionStorage.getItem('pos-pin') || '';
-let cashierMember = null;
-async function cashierLogin(){
-  const pin = document.getElementById('c-pin').value.trim();
-  const err = document.getElementById('c-err'); err.textContent = '';
-  // The hidden owner code goes in this same PIN field, like the Owner Space:
-  // it opens the Owner desk instead of the Cashier desk. (Owner app only —
-  // the Installable app has no Owner section, so the code never matches.)
+function stampCardHtml(member) {
+  var tt = t();
+  var receipt = S.theme === 'receipt';
+  var status = member.expired ? tt.statusExpired : (member.stamps >= 10 ? tt.statusFull : tt.statusActive);
+  var circles = '';
+  for (var i = 0; i < 10; i++) {
+    circles += '<div class="stamp' + (i < member.stamps ? ' on' : '') + '">' + (i === 9 ? 'FREE' : (i + 1)) + '</div>';
+  }
+  return '<section aria-label="' + esc(tt.yourCard) + '" style="overflow:hidden;border-radius:var(--radius);border:' + (receipt ? '2px dashed' : '1px solid var(--border)') + ';background:var(--surface);margin-top:16px">' +
+    '<div style="padding:20px">' +
+    '<div class="cardtop"><p class="brand">POS COFFEE</p><p class="promo">' + esc(tt.promo) + '</p></div>' +
+    '<div class="cardmeta"' + (receipt ? ' style="border-top:1px dashed var(--border);border-bottom:1px dashed var(--border);padding:8px 0"' : '') + '>' +
+    '<p style="margin:0"><span class="dim">' + esc(tt.member) + ': </span><span style="font-weight:600">' + esc(member.name) + '</span></p>' +
+    '<p class="right" style="margin:0"><span class="dim">' + esc(tt.memberCode) + ': </span><span class="mono" style="font-weight:600;white-space:nowrap">' + esc(memberCode(member)) + '</span></p>' +
+    '</div>' +
+    '<div class="stampgrid" role="img" aria-label="' + esc(fmt(tt.stampsOf, { x: member.stamps })) + '">' + circles + '</div>' +
+    '<p style="margin:12px 0 0;font-family:var(--card-font);font-size:20px;font-weight:700">' + esc(fmt(tt.stampsOf, { x: member.stamps })) + '</p>' +
+    (member.stamps >= 10 ? '<p class="muted-sm" style="margin:4px 0 0">' + esc(tt.savedFull) + '</p>' : '') +
+    '<div class="cardmeta"><p style="margin:0"><span class="dim">' + esc(tt.active) + ': </span><span style="font-weight:500">' + esc(fmtDate(S.lang, member.cycleStart)) + '</span></p>' +
+    '<p class="right" style="margin:0"><span class="dim">' + esc(tt.expires) + ': </span><span style="font-weight:500">' + esc(fmtDate(S.lang, member.expires)) + '</span></p></div>' +
+    '<p class="pill">' + esc(status) + '</p>' +
+    '<div style="margin-top:16px;border-top:1px dashed var(--border);padding-top:12px">' +
+    '<div class="barcode">' + barcodeSvg(memberCode(member)) + '</div>' +
+    '<p class="barcode-note">' + esc(tt.scanBarcodeNote) + '</p>' +
+    '</div></div>' +
+    (receipt ? '<div class="receipt-edge" aria-hidden="true"></div>' : '') +
+    '</section>';
+}
+
+function memberHtml() {
+  var tt = t();
+  if (!S.member) {
+    var isReg = S.authMode === 'register';
+    return '<section class="section"><h2>' + esc(isReg ? tt.register : tt.signIn) + '</h2>' +
+      '<form onsubmit="return doAuth(event)">' +
+      (isReg
+        ? '<label class="lbl" for="auth-name">' + esc(tt.name) + '</label><input id="auth-name" class="input" value="' + esc(S.authName) + '" oninput="S.authName=this.value">'
+        : '<label class="lbl" for="auth-code">' + esc(tt.memberCode) + '</label><input id="auth-code" class="input" placeholder="POS-000001" value="' + esc(S.authCode) + '" oninput="S.authCode=this.value">') +
+      '<label class="lbl" for="auth-pin">' + esc(tt.pin) + '</label>' +
+      '<input id="auth-pin" class="input" type="password" inputmode="numeric" value="' + esc(S.authPin) + '" oninput="S.authPin=this.value">' +
+      (S.authErr ? '<p class="err" role="alert">' + esc(S.authErr) + '</p>' : '') +
+      '<button type="submit" class="btn full" style="margin-top:14px">' + esc(isReg ? tt.registerBtn : tt.signInBtn) + '</button>' +
+      '</form>' +
+      '<button class="linklike" onclick="setAuthMode(\'' + (isReg ? 'signin' : 'register') + '\')">' + esc(isReg ? tt.haveAccount : tt.noAccount) + '</button>' +
+      '</section>';
+  }
+  var m = S.member;
+  var html = stampCardHtml(m);
+  if (m.stamps >= 10) {
+    html += '<section class="section"><h2>' + esc(tt.redeemTitle) + '</h2>' +
+      '<div class="rowflex" role="radiogroup" aria-label="' + esc(tt.redeemTitle) + '" style="margin-top:12px">' +
+      '<button role="radio" aria-checked="' + (S.choice === 'meal') + '" class="' + (S.choice === 'meal' ? 'btn full' : 'ghost full') + '" onclick="setChoice(\'meal\')">' + esc(tt.mealChoice) + ' · ' + esc(tt.freeMeal) + '</button>' +
+      '<button role="radio" aria-checked="' + (S.choice === 'beverage') + '" class="' + (S.choice === 'beverage' ? 'btn full' : 'ghost full') + '" onclick="setChoice(\'beverage\')">' + esc(tt.bevChoice) + ' · ' + esc(tt.freeBev) + '</button>' +
+      '</div>' +
+      (S.choice === 'beverage'
+        ? '<label class="lbl" for="drink-pick">' + esc(tt.pickDrink) + '</label>' +
+          '<select id="drink-pick" class="input" onchange="S.drink=this.value">' +
+          '<option value="Blue Mist"' + (S.drink === 'Blue Mist' ? ' selected' : '') + '>Blue Mist</option>' +
+          '<option value="Squeeze Mee"' + (S.drink === 'Squeeze Mee' ? ' selected' : '') + '>Squeeze Mee</option></select>'
+        : '') +
+      (S.redeemErr ? '<p class="err" role="alert">' + esc(S.redeemErr) + '</p>' : '') +
+      (S.redeemMsg ? '<p class="okmsg">' + esc(S.redeemMsg) + '</p>' : '') +
+      '<button class="btn full" style="margin-top:12px" onclick="doRedeem()">' + esc(tt.redeemBtn) + '</button></section>';
+  }
+  html += '<section class="section"><h2>' + esc(tt.claimTitle) + '</h2>' +
+    '<form onsubmit="return doClaim(event)" style="margin-top:12px"><div class="rowflex">' +
+    '<input class="input" aria-label="' + esc(tt.claimTitle) + '" placeholder="' + esc(tt.notaPh) + '" value="' + esc(S.nota) + '" oninput="S.nota=this.value">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.claimBtn) + '</button></div></form>' +
+    (S.claimErr ? '<p class="err" role="alert">' + esc(S.claimErr) + '</p>' : '') +
+    (S.claimMsg ? '<p class="okmsg">' + esc(S.claimMsg) + '</p>' : '') +
+    '</section>';
+  html += '<section class="section"><h2>' + esc(tt.redeemHistoryTitle) + '</h2>' +
+    (S.memberRedeems.length === 0
+      ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noRedeemsYet) + '</p>'
+      : '<ul class="list">' + S.memberRedeems.map(function(r) {
+          return '<li><span>' + esc(r.choice === 'beverage' ? tt.bevChoice + ' · ' + tt.freeBev + ' (' + (r.drink || '') + ')' : tt.mealChoice + ' · ' + tt.freeMeal) + '</span><span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></li>';
+        }).join('') + '</ul>') +
+    '</section>';
+  var activity = sortedByDate(S.memberActivity, S.activitySort);
+  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.activityTitle) + '</h2>' +
+    sortSelectHtml('act-sort', S.activitySort, false, 'S.activitySort=this.value;render()') + '</div>' +
+    (activity.length === 0
+      ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noActivity) + '</p>'
+      : '<ul class="list">' + activity.map(function(a) {
+          return '<li><span>' + esc(activityText(a)) + '</span><span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, a.createdAt)) + '</span></li>';
+        }).join('') + '</ul>') +
+    '<button class="ghost" style="margin-top:16px" onclick="signOutMember()">' + esc(tt.signOut) + '</button></section>';
+  return html;
+}
+</script>
+<script>
+/* ---------- cashier ---------- */
+function cashierHtml() {
+  var tt = t();
+  if (S.ownerCode) return ownerHtml();
+  if (!S.cashierPin) {
+    return '<section class="section"><h2>' + esc(tt.cashierTitle) + '</h2>' +
+      '<form onsubmit="return doCashierLogin(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
+      '<input class="input" aria-label="' + esc(tt.cashierPinPh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.cashierPinPh) + '" value="' + esc(S.pinInput) + '" oninput="S.pinInput=this.value">' +
+      '<button type="submit" class="btn shrink">' + esc(tt.enterDesk) + '</button></div></form>' +
+      (S.pinErr ? '<p class="err" role="alert">' + esc(S.pinErr) + '</p>' : '') +
+      '</section>';
+  }
+  var html = '<section class="section" aria-label="' + esc(tt.salesTitle) + '"><h2>' + esc(tt.salesTitle) + '</h2><div id="sales-tiles">' + salesTilesHtml() + '</div>' +
+    '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.salesNote) + '</p></section>';
+  html += '<section class="section"><h2>' + esc(tt.regNotaTitle) + '</h2>' +
+    '<form onsubmit="return doRegisterNota(event)">' +
+    '<label class="lbl" for="reg-nota">' + esc(tt.notaLabel) + '</label>' +
+    '<input id="reg-nota" class="input" placeholder="' + esc(tt.notaPh) + '" value="' + esc(S.regNota) + '" oninput="S.regNota=this.value">' +
+    '<label class="lbl" for="reg-total">' + esc(tt.totalLabel) + '</label>' +
+    '<input id="reg-total" class="input" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 40,000" value="' + esc(S.regTotal) + '" oninput="formatTotal(this)">' +
+    (S.regErr ? '<p class="err" role="alert">' + esc(S.regErr) + '</p>' : '') +
+    (S.regMsg ? '<p class="okmsg">' + esc(S.regMsg) + '</p>' : '') +
+    '<button type="submit" class="btn full" style="margin-top:12px">' + esc(tt.registerNotaBtn) + '</button></form></section>';
+  html += '<section class="section"><h2>' + esc(tt.lookupTitle) + '</h2>' +
+    '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.scanNote) + '</p>' +
+    '<p class="small dim" style="margin:4px 0 0">' + esc(tt.scanFallback) + '</p>' +
+    (S.scanning ? '<div style="margin-top:12px"><video id="scan-video" aria-label="' + esc(tt.lookupTitle) + '" muted playsinline></video><p style="margin:8px 0 0;font-size:14px;font-weight:600">' + esc(tt.scanPointNote) + '</p></div>' : '') +
+    (S.scanError ? '<p class="err" role="alert">' + esc(S.scanError) + '</p>' : '') +
+    '<div style="margin-top:12px">' +
+    (S.scanning
+      ? '<button type="button" class="ghost" onclick="stopScan();render()">' + esc(tt.scanStop) + '</button>'
+      : '<button type="button" class="btn" aria-label="' + esc(tt.scanStart) + '" onclick="startScan()">' + esc(tt.scanStart) + '</button>') +
+    '</div>' +
+    '<form onsubmit="return doLookup(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
+    '<input class="input" aria-label="' + esc(tt.lookupTitle) + '" placeholder="' + esc(tt.codePh) + '" value="' + esc(S.lookupCode) + '" oninput="S.lookupCode=this.value">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.lookupBtn) + '</button></div></form>' +
+    (S.lookupErr ? '<p class="err" role="alert">' + esc(S.lookupErr) + '</p>' : '') +
+    (S.found ? foundMemberHtml() : '') +
+    '</section>';
+  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.memberListTitle) + '</h2>' +
+    sortSelectHtml('member-sort', S.memberSort, true, 'S.memberSort=this.value;render()') + '</div>' +
+    '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.memberListTitle) + '" placeholder="' + esc(tt.findMemberPh) + '" value="' + esc(S.memberSearch) + '" oninput="S.memberSearch=this.value;updateMemberList()">' +
+    '<div id="cashier-member-list">' + memberListHtml() + '</div></section>';
+  html += '<section class="section"><div class="sortrow"><h2>' + esc(tt.receiptsTitle) + '</h2>' +
+    sortSelectHtml('receipt-sort', S.receiptSort, false, 'S.receiptSort=this.value;render()') + '</div>' +
+    '<div id="cashier-receipt-list">' + receiptListHtml() + '</div></section>';
+  html += '<button class="ghost full" style="margin-top:16px" onclick="exitCashier()">' + esc(tt.signOut) + '</button>';
+  html += '<div class="secret">' +
+    (S.resetOpen ? resetBoxHtml() : '<button type="button" aria-label="' + esc(tt.resetAppBtn) + '" onclick="S.resetMsg=\'\';S.resetErr=\'\';S.resetOpen=true;render()">' + esc(tt.resetAppBtn) + '</button>') +
+    '</div>';
+  if (S.resetMsg) html += '<p class="okmsg" role="status">' + esc(S.resetMsg) + '</p>';
+  if (S.resetErr && !S.resetOpen) html += '<p class="err" role="alert">' + esc(S.resetErr) + '</p>';
+  return html;
+}
+function salesTilesHtml() {
+  var tt = t();
+  var d = S.sales ? S.sales.daily : { count: 0, total: 0 };
+  var mo = S.sales ? S.sales.monthly : { count: 0, total: 0 };
+  return '<div class="tiles"><div class="tile"><p>' + esc(tt.dailySelling) + '</p><b>Rp ' + esc(rp(S.lang, d.total || 0)) + '</b><p class="small dim">' + esc((d.count || 0) + ' nota') + '</p></div>' +
+    '<div class="tile"><p>' + esc(tt.monthlySelling) + '</p><b>Rp ' + esc(rp(S.lang, mo.total || 0)) + '</b><p class="small dim">' + esc((mo.count || 0) + ' nota') + '</p></div></div>';
+}
+function foundMemberHtml() {
+  var tt = t();
+  var f = S.found;
+  return '<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">' +
+    '<p style="font-weight:600;margin:0">' + esc(f.name) + ' · <span class="mono">' + esc(memberCode(f)) + '</span> · ' + esc(fmt(tt.stampsOf, { x: f.stamps })) + '</p>' +
+    '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:12px"><div style="flex:1">' +
+    '<label class="lbl" for="reset-pin">' + esc(tt.pin) + '</label>' +
+    '<input id="reset-pin" class="input" type="password" inputmode="numeric" placeholder="' + esc(tt.newPinPh) + '" value="' + esc(S.newPin) + '" oninput="S.newPin=this.value"></div>' +
+    '<button class="btn" onclick="doCashierResetPin()">' + esc(tt.resetPinBtn) + '</button></div>' +
+    (S.memberErr ? '<p class="err" role="alert">' + esc(S.memberErr) + '</p>' : '') +
+    (S.memberMsg ? '<p class="okmsg">' + esc(S.memberMsg) + '</p>' : '') +
+    '</div>';
+}
+function memberListHtml() {
+  var tt = t();
+  var q = S.memberSearch.trim().toLowerCase();
+  var rows = sortedMembers(S.members, S.memberSort);
+  if (q) rows = rows.filter(function(m) { return String(m.name).toLowerCase().indexOf(q) !== -1 || String(memberCode(m)).toLowerCase().indexOf(q) !== -1; });
+  if (rows.length === 0) return '<p class="muted-sm" style="margin:8px 0 0">' + esc(S.members.length === 0 ? tt.noMembers : tt.noMatch) + '</p>';
+  return '<ul class="list">' + rows.map(function(m) {
+    return '<li><span><span style="font-weight:600">' + esc(m.name) + '</span> <span class="mono dim" style="white-space:nowrap">' + esc(memberCode(m)) + '</span>' +
+      '<span style="display:block" class="dim">' + esc(tt.joinedWord) + ': ' + esc(fmtDate(S.lang, m.createdAt)) + '</span></span>' +
+      '<span style="flex:0 0 auto">' + esc(fmt(tt.stampsOf, { x: m.stamps })) + '</span></li>';
+  }).join('') + '</ul>';
+}
+function updateMemberList() {
+  var el = document.getElementById('cashier-member-list');
+  if (el) el.innerHTML = memberListHtml();
+  var oe = document.getElementById('owner-member-list');
+  if (oe) oe.innerHTML = ownerMemberListHtml();
+}
+function receiptListHtml() {
+  var tt = t();
+  var rows = sortedByDate(S.receipts, S.receiptSort);
+  if (rows.length === 0) return '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noReceipts) + '</p>';
+  return '<ul class="list">' + rows.map(function(r) {
+    return '<li><span><span class="mono" style="font-weight:600">' + esc(r.nota) + '</span> · Rp ' + esc(rp(S.lang, r.total)) +
+      (r.status === 'used' && r.memberName ? '<span style="display:block" class="dim">' + esc(fmt(tt.claimedBy, { name: r.memberName, code: r.memberCode || '' })) + '</span>' : '') +
+      '<span style="display:block" class="dim">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></span>' +
+      '<span style="flex:0 0 auto;font-weight:600;color:' + (r.status === 'used' ? 'var(--dim)' : 'var(--good)') + '">' + esc(r.status === 'used' ? tt.used : tt.available) + '</span></li>';
+  }).join('') + '</ul>';
+}
+function resetBoxHtml() {
+  var tt = t();
+  return '<div class="resetbox"><p class="title">' + esc(tt.resetAppBtn) + '</p>' +
+    '<p class="warn">' + esc(tt.resetAppWarn) + '</p>' +
+    '<form onsubmit="return doResetApp(event)" style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px">' +
+    '<div style="flex:1;min-width:176px"><label for="reset-app-confirm" class="lbl" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + esc(tt.resetAppTypePh) + '</label>' +
+    '<input id="reset-app-confirm" class="input upper" placeholder="' + esc(tt.resetAppTypePh) + '" aria-label="' + esc(tt.resetAppTypePh) + '" autocomplete="off" value="' + esc(S.resetText) + '" oninput="S.resetText=this.value"></div>' +
+    '<button type="submit" class="dangerbtn"' + (S.resetting ? ' disabled' : '') + '>' + esc(S.resetting ? tt.resetting : tt.resetAppConfirm) + '</button>' +
+    '<button type="button" class="ghost" onclick="S.resetOpen=false;S.resetText=\'\';S.resetErr=\'\';render()">' + esc(tt.cancelWord) + '</button></form>' +
+    (S.resetErr ? '<p class="err" role="alert">' + esc(S.resetErr) + '</p>' : '') +
+    '</div>';
+}
+</script>
+<script>
+/* ---------- owner ---------- */
+function ownerHtml() {
+  var tt = t();
+  var d = S.dash;
+  var html = '<div class="headrow" style="margin-top:16px"><h2>' + esc(tt.ownerTitle) + '</h2>' +
+    '<button class="ghost" onclick="closeOwner()">' + esc(tt.closeOwnerBtn) + '</button></div>';
+  if (!d) {
+    html += S.dashErr ? '<p class="err" style="margin-top:16px" role="alert">' + esc(S.dashErr) + '</p>' : '<p style="padding:24px 0;text-align:center" class="dim">…</p>';
+    return html;
+  }
+  if (d.ownerCodeIsDefault) {
+    html += '<p class="warnbox" style="margin-top:16px" role="alert">' + esc(tt.defaultCodeWarning) + '</p>';
+  }
+  var income = d.income != null ? d.income : d.profitIn;
+  var expArr = Array.isArray(d.expenses) ? d.expenses : [];
+  var out = typeof d.expenses === 'number' ? d.expenses : (d.profitOut != null ? d.profitOut : expArr.reduce(function(a, e) { return a + (Number(e.amount) || 0); }, 0));
+  var balance = d.profit != null ? d.profit : d.balance;
+  html += '<section class="tiles3">' +
+    '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitIn) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--good)">Rp ' + esc(rp(S.lang, income || 0)) + '</p></div>' +
+    '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.profitOut) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:600;color:var(--bad)">Rp ' + esc(rp(S.lang, out || 0)) + '</p></div>' +
+    '<div class="section" style="margin-top:0"><p class="muted-sm" style="margin:0">' + esc(tt.balanceProfit) + '</p><p class="mono" style="margin:4px 0 0;font-size:24px;font-weight:700">Rp ' + esc(rp(S.lang, balance || 0)) + '</p></div></section>';
+  html += '<section class="section"><h3>' + esc(d.cashierPinSet ? tt.changeCashierPinTitle : tt.makeCashierPinTitle) + '</h3>' +
+    '<p class="muted-sm" style="margin:4px 0 0">' + esc(d.cashierPinSet ? tt.cashierPinSetNote : tt.makeCashierPinNote) + '</p>' +
+    '<form onsubmit="return doSetCashierPin(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
+    '<input class="input" aria-label="' + esc(tt.newCashierPinPh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newCashierPinPh) + '" value="' + esc(S.cashierPinInput) + '" oninput="S.cashierPinInput=this.value">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.savePinBtn) + '</button></div></form>' +
+    (S.ownerPinErr ? '<p class="err" role="alert">' + esc(S.ownerPinErr) + '</p>' : '') +
+    (S.ownerPinMsg ? '<p class="okmsg">' + esc(S.ownerPinMsg) + '</p>' : '') + '</section>';
+  html += '<section class="section"><h3>' + esc(tt.changeOwnerCodeTitle) + '</h3>' +
+    '<p class="muted-sm" style="margin:4px 0 0">' + esc(tt.changeOwnerCodeNote) + '</p>' +
+    '<form onsubmit="return doChangeCode(event)" style="margin-top:12px"><div class="rowflex" style="flex-wrap:wrap">' +
+    '<input class="input" aria-label="' + esc(tt.newOwnerCodePh) + '" type="password" inputmode="numeric" placeholder="' + esc(tt.newOwnerCodePh) + '" value="' + esc(S.newCodeInput) + '" oninput="S.newCodeInput=this.value">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.saveCodeBtn) + '</button></div></form>' +
+    (S.codeErr ? '<p class="err" role="alert">' + esc(S.codeErr) + '</p>' : '') +
+    (S.codeMsg ? '<p class="okmsg">' + esc(S.codeMsg) + '</p>' : '') + '</section>';
+  html += '<section class="section"><h3>' + esc(tt.addExpenseTitle) + '</h3>' +
+    '<form onsubmit="return doAddExpense(event)">' +
+    '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.addExpenseTitle) + '" placeholder="' + esc(tt.expenseLabelPh) + '" value="' + esc(S.expLabel) + '" oninput="S.expLabel=this.value">' +
+    '<div class="rowflex" style="margin-top:8px"><input class="input" aria-label="' + esc(tt.expenseAmountPh) + '" inputmode="numeric" placeholder="' + esc(tt.expenseAmountPh) + '" value="' + esc(S.expAmount) + '" oninput="S.expAmount=this.value.replace(/[^0-9]/g,\'\')">' +
+    '<button type="submit" class="btn shrink">' + esc(tt.addBtn) + '</button></div>' +
+    (S.expErr ? '<p class="err" role="alert">' + esc(S.expErr) + '</p>' : '') +
+    (S.expMsg ? '<p class="okmsg">' + esc(S.expMsg) + '</p>' : '') + '</form></section>';
+  var receipts = sortedByDate(d.receipts, S.ownerReceiptSort);
+  html += '<section class="section"><div class="sortrow"><h3>' + esc(tt.allNota) + '</h3>' +
+    sortSelectHtml('owner-receipt-sort', S.ownerReceiptSort, false, 'S.ownerReceiptSort=this.value;render()') + '</div>' +
+    (S.receiptErr ? '<p class="err" role="alert">' + esc(S.receiptErr) + '</p>' : '') +
+    (receipts.length === 0 ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noReceipts) + '</p>'
+      : '<ul class="list">' + receipts.map(function(r) {
+          return '<li><span style="min-width:0;overflow-wrap:break-word"><span class="mono" style="font-weight:600">' + esc(r.nota) + '</span> · Rp ' + esc(rp(S.lang, r.total)) + ' · ' + esc(r.status === 'used' ? tt.used : tt.available) +
+            (r.status === 'used' && r.memberName ? '<span style="display:block" class="dim">' + esc(fmt(tt.claimedBy, { name: r.memberName, code: r.memberCode || '' })) + '</span>' : '') +
+            '<span style="display:block" class="dim">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></span>' +
+            '<button class="ghost shrink" aria-label="' + esc(tt.deleteBtn + ' ' + r.nota) + '" data-id="' + esc(r.id) + '" onclick="doDeleteReceipt(this.dataset.id)">' + esc(tt.deleteBtn) + '</button></li>';
+        }).join('') + '</ul>') + '</section>';
+  html += '<section class="section"><h3>' + esc(tt.allRedeems) + '</h3>' +
+    ((d.redemptions || []).length === 0 ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noRedeems) + '</p>'
+      : '<ul class="list">' + d.redemptions.map(function(r) {
+          return '<li><span><span style="font-weight:600">' + esc(r.memberName) + '</span> <span class="mono dim">' + esc(r.memberCode || '') + '</span>' +
+            '<span style="display:block">' + esc(tt.choiceCol) + ': ' + esc(r.choice === 'beverage' ? tt.bevChoice + ' · ' + tt.freeBev + ' (' + (r.drink || '') + ')' : tt.mealChoice + ' · ' + tt.freeMeal) + '</span></span>' +
+            '<span class="dim" style="flex:0 0 auto">' + esc(fmtDate(S.lang, r.createdAt)) + '</span></li>';
+        }).join('') + '</ul>') + '</section>';
+  var expList = Array.isArray(d.expenses) ? d.expenses : (d.expenseList || d.expenseItems || []);
+  html += '<section class="section"><h3>' + esc(tt.allExpenses) + '</h3>' +
+    (expList.length === 0 ? '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noExpenses) + '</p>'
+      : '<ul class="list">' + expList.map(function(e) {
+          return '<li><span>' + esc(e.label) + ' · <span class="mono">Rp ' + esc(rp(S.lang, e.amount)) + '</span>' +
+            '<span style="display:block" class="dim">' + esc(fmtDate(S.lang, e.createdAt)) + '</span></span>' +
+            '<button class="ghost shrink" aria-label="' + esc(tt.deleteBtn + ' ' + e.label) + '" data-id="' + esc(e.id) + '" onclick="doDeleteExpense(this.dataset.id)">' + esc(tt.deleteBtn) + '</button></li>';
+        }).join('') + '</ul>') + '</section>';
+  html += '<section class="section"><div class="sortrow"><h3>' + esc(tt.manageMembersTitle) + '</h3>' +
+    sortSelectHtml('owner-member-sort', S.ownerMemberSort, true, 'S.ownerMemberSort=this.value;render()') + '</div>' +
+    '<input class="input" style="margin-top:12px" aria-label="' + esc(tt.manageMembersTitle) + '" placeholder="' + esc(tt.findMemberPh) + '" value="' + esc(S.ownerMemberSearch) + '" oninput="S.ownerMemberSearch=this.value;updateMemberList()">' +
+    '<div id="owner-member-list">' + ownerMemberListHtml() + '</div>' +
+    (selectedOwnerMember() ? ownerMemberManageHtml() : '') + '</section>';
+  return html;
+}
+function ownerMemberListHtml() {
+  var tt = t();
+  var d = S.dash;
+  if (!d) return '';
+  var q = S.ownerMemberSearch.trim().toLowerCase();
+  var rows = sortedMembers(d.members, S.ownerMemberSort);
+  if (q) rows = rows.filter(function(m) { return String(m.name).toLowerCase().indexOf(q) !== -1 || String(memberCode(m)).toLowerCase().indexOf(q) !== -1; });
+  if ((d.members || []).length === 0) return '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noMembers) + '</p>';
+  if (rows.length === 0) return '<p class="muted-sm" style="margin:8px 0 0">' + esc(tt.noMatch) + '</p>';
+  return '<ul class="list">' + rows.map(function(m) {
+    var code = memberCode(m);
+    return '<li><button class="memberpick' + (code === S.selectedCode ? ' sel' : '') + '" aria-pressed="' + (code === S.selectedCode) + '" onclick="selectOwnerMember(\'' + esc(code) + '\',' + m.stamps + ')">' +
+      '<span><span style="font-weight:600">' + esc(m.name) + '</span> <span class="mono dim" style="white-space:nowrap">' + esc(code) + '</span>' +
+      '<span style="display:block;font-weight:400" class="dim">' + esc(tt.joinedWord) + ': ' + esc(fmtDate(S.lang, m.createdAt)) + '</span></span>' +
+      '<span style="flex:0 0 auto">' + esc(fmt(tt.stampsOf, { x: m.stamps })) + '</span></button></li>';
+  }).join('') + '</ul>';
+}
+function selectedOwnerMember() {
+  if (!S.dash || !S.selectedCode) return null;
+  var found = null;
+  (S.dash.members || []).forEach(function(m) { if (memberCode(m) === S.selectedCode) found = m; });
+  return found;
+}
+function ownerMemberManageHtml() {
+  var tt = t();
+  var m = selectedOwnerMember();
+  return '<div style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">' +
+    '<p style="font-weight:600;margin:0">' + esc(m.name) + ' · <span class="mono">' + esc(memberCode(m)) + '</span> · ' + esc(fmt(tt.stampsOf, { x: m.stamps })) + '</p>' +
+    '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:12px"><div style="flex:1">' +
+    '<label class="lbl" for="owner-fix-stamps">' + esc(tt.stampsLabel) + '</label>' +
+    '<input id="owner-fix-stamps" class="input" value="' + esc(S.stampsInput) + '" oninput="S.stampsInput=this.value"></div>' +
+    '<button class="btn" onclick="doSetStamps()">' + esc(tt.saveStampsBtn) + '</button></div>' +
+    '<div style="display:flex;align-items:flex-end;gap:8px;margin-top:12px"><div style="flex:1">' +
+    '<label class="lbl" for="owner-reset-pin">' + esc(tt.pin) + '</label>' +
+    '<input id="owner-reset-pin" class="input" type="password" inputmode="numeric" placeholder="' + esc(tt.newPinPh) + '" value="' + esc(S.memberPinInput) + '" oninput="S.memberPinInput=this.value"></div>' +
+    '<button class="btn" onclick="doOwnerResetPin()">' + esc(tt.resetPinBtn) + '</button></div>' +
+    (S.ownerMemberErr ? '<p class="err" role="alert">' + esc(S.ownerMemberErr) + '</p>' : '') +
+    (S.ownerMemberMsg ? '<p class="okmsg">' + esc(S.ownerMemberMsg) + '</p>' : '') +
+    '</div>';
+}
+function selectOwnerMember(code, stamps) {
+  S.selectedCode = code;
+  S.stampsInput = String(stamps);
+  S.ownerMemberMsg = '';
+  S.ownerMemberErr = '';
+  render();
+}
+</script>
+<script>
+/* ---------- member actions ---------- */
+function setAuthMode(mode) { S.authMode = mode; S.authErr = ''; render(); }
+async function loadMember(code) {
+  var j = await api('/api/members/' + encodeURIComponent(code));
+  S.member = j.member;
+  S.memberActivity = j.activity || [];
+  S.memberRedeems = j.redeems || [];
+}
+function doAuth(e) {
+  e.preventDefault();
+  var tt = t();
+  S.authErr = '';
+  if (S.authMode === 'register') {
+    if (!S.authName.trim() || !/^\d{4,6}$/.test(S.authPin)) { S.authErr = tt.errGENERIC; render(); return false; }
+    api('/api/members/register', { method: 'POST', body: JSON.stringify({ name: S.authName.trim(), pin: S.authPin }) })
+      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = []; S.memberRedeems = []; render(); })
+      .catch(function(err) { S.authErr = apiErr(tt, err); render(); });
+  } else {
+    if (!S.authCode.trim() || !S.authPin) { S.authErr = errText(tt, 'BAD_LOGIN'); render(); return false; }
+    api('/api/members/login', { method: 'POST', body: JSON.stringify({ query: S.authCode.trim(), pin: S.authPin }) })
+      .then(function(j) { S.authErr = ''; S.authPin = ''; S.member = j.member; S.memberActivity = j.activity || []; S.memberRedeems = j.redeems || []; render(); })
+      .catch(function(err) { S.authErr = apiErr(tt, err); render(); });
+  }
+  return false;
+}
+function signOutMember() {
+  S.member = null; S.memberActivity = []; S.memberRedeems = [];
+  S.claimMsg = ''; S.claimErr = ''; S.redeemMsg = ''; S.redeemErr = '';
+  render();
+}
+function setChoice(c) { S.choice = c; S.redeemErr = ''; S.redeemMsg = ''; render(); }
+function doClaim(e) {
+  e.preventDefault();
+  var tt = t();
+  if (!S.nota.trim()) { S.claimErr = errText(tt, 'NOTA_NOT_FOUND'); S.claimMsg = ''; render(); return false; }
+  var nota = S.nota.trim();
+  api('/api/receipts/claim', { method: 'POST', body: JSON.stringify({ memberId: memberCode(S.member), nota: nota }) })
+    .then(function(j) {
+      S.claimErr = '';
+      S.claimMsg = fmt(tt.claimOk, { nota: nota, added: j.stampsAdded, total: rp(S.lang, j.total) });
+      S.nota = '';
+      return loadMember(memberCode(S.member)).then(function() { render(); });
+    })
+    .catch(function(err) { S.claimMsg = ''; S.claimErr = apiErr(tt, err); render(); });
+  return false;
+}
+function doRedeem() {
+  var tt = t();
+  var body = { memberId: memberCode(S.member), choice: S.choice };
+  if (S.choice === 'beverage') body.drink = S.drink;
+  api('/api/redeem', { method: 'POST', body: JSON.stringify(body) })
+    .then(function() {
+      S.redeemErr = '';
+      S.redeemMsg = S.choice === 'beverage' ? fmt(tt.redeemOkBev, { drink: S.drink }) : tt.redeemOkMeal;
+      return loadMember(memberCode(S.member)).then(function() { render(); });
+    })
+    .catch(function(err) { S.redeemMsg = ''; S.redeemErr = apiErr(tt, err); render(); });
+}
+
+/* ---------- cashier actions ---------- */
+function doCashierLogin(e) {
+  e.preventDefault();
+  var tt = t();
+  var pin = S.pinInput;
+  if (!pin) { S.pinErr = tt.wrongPin; render(); return false; }
+  S.pinErr = '';
+  var tryCashier = function() {
+    return api('/api/info').then(function(info) {
+      if (!info.cashierPinSet) { S.pinErr = 'No cashier PIN set yet — please ask the shop to set one first.'; render(); return; }
+      return api('/api/sales?pin=' + encodeURIComponent(pin)).then(function() {
+        S.cashierPin = pin;
+        S.pinInput = '';
+        render();
+        refreshCashier();
+      });
+    }).catch(function(err) { S.pinErr = apiErr(tt, err); render(); });
+  };
   if (!IS_INSTALL) {
+    api('/api/owner/login', { method: 'POST', body: JSON.stringify({ code: pin }) })
+      .then(function() {
+        S.ownerCode = pin;
+        S.pinInput = '';
+        S.pinErr = '';
+        render();
+        loadOwnerDash();
+      })
+      .catch(function(err) {
+        // 403 "Wrong code." means not the owner — fall through to the
+        // cashier PIN check. 404/500/network means the shop server cannot
+        // check the owner code at all: say so plainly and stop, instead
+        // of the misleading "No cashier PIN set yet" message.
+        if (err.status === 403) { tryCashier(); return; }
+        S.pinErr = 'Owner sign-in is not available right now — the shop server needs updating. Please try again later.';
+        render();
+      });
+  } else {
+    tryCashier();
+  }
+  return false;
+}
+function exitCashier() {
+  stopScan();
+  S.cashierPin = ''; S.pinInput = ''; S.found = null; S.lookupCode = '';
+  S.memberMsg = ''; S.memberErr = ''; S.sales = null; S.members = []; S.receipts = [];
+  render();
+}
+function closeOwner() {
+  S.ownerCode = ''; S.dash = null; S.dashErr = '';
+  render();
+}
+/* Fresh member/receipt lists every time the desk opens and on a 5-second
+   poll while it is open, so a member registered after the desk opened
+   shows up — never a stale empty list. */
+function refreshCashier() {
+  if (!S.cashierPin || S.ownerCode) return;
+  var salesP = api('/api/sales?pin=' + encodeURIComponent(S.cashierPin)).catch(function() { return null; });
+  var stateP = api('/api/state').catch(function() { return null; });
+  Promise.all([salesP, stateP]).then(function(res) {
+    if (!S.cashierPin || S.ownerCode) return;
+    if (res[0]) S.sales = res[0];
+    if (res[1]) { S.members = res[1].members || []; S.receipts = res[1].receipts || []; }
+    var tiles = document.getElementById('sales-tiles');
+    if (tiles) tiles.innerHTML = salesTilesHtml();
+    var ml = document.getElementById('cashier-member-list');
+    if (ml) ml.innerHTML = memberListHtml();
+    var rl = document.getElementById('cashier-receipt-list');
+    if (rl) rl.innerHTML = receiptListHtml();
+  });
+}
+setInterval(function() { if (S.cashierPin && !S.ownerCode && S.tab === 'cashier') refreshCashier(); }, 5000);
+
+function formatTotal(el) {
+  var raw = el.value;
+  var caret = el.selectionStart != null ? el.selectionStart : raw.length;
+  var digitsBeforeCaret = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+  var digits = raw.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+  while (digits.length > 1 && Number(digits) > 1000000000) digits = digits.slice(0, -1);
+  var formatted = digits ? Number(digits).toLocaleString('en-US') : '';
+  var seen = 0, pos = 0;
+  while (pos < formatted.length && seen < digitsBeforeCaret) { if (/\d/.test(formatted[pos] || '')) seen++; pos++; }
+  S.regTotal = formatted;
+  el.value = formatted;
+  if (document.activeElement === el) {
+    try { el.setSelectionRange(Math.min(digits ? pos : 0, el.value.length), Math.min(digits ? pos : 0, el.value.length)); } catch (e) {}
+  }
+}
+function doRegisterNota(e) {
+  e.preventDefault();
+  var tt = t();
+  var totalNum = Number(S.regTotal.replace(/[^0-9]/g, ''));
+  if (!S.regNota.trim() || !Number.isInteger(totalNum) || totalNum <= 0) { S.regMsg = ''; S.regErr = tt.errGENERIC; render(); return false; }
+  api('/api/receipts', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, nota: S.regNota.trim(), total: totalNum }) })
+    .then(function() { S.regErr = ''; S.regMsg = tt.notaRegistered; S.regNota = ''; S.regTotal = ''; render(); refreshCashier(); })
+    .catch(function(err) { S.regMsg = ''; S.regErr = apiErr(tt, err); render(); });
+  return false;
+}
+function doLookup(e) {
+  if (e) e.preventDefault();
+  var tt = t();
+  var code = S.lookupCode.trim();
+  if (!code) { S.lookupErr = tt.memberNotFound; render(); return false; }
+  lookupMember(code);
+  return false;
+}
+function lookupMember(code) {
+  var tt = t();
+  api('/api/members/' + encodeURIComponent(code))
+    .then(function(j) { S.lookupErr = ''; S.found = j.member; S.memberMsg = ''; S.memberErr = ''; render(); })
+    .catch(function() { S.found = null; S.lookupErr = tt.memberNotFound; render(); });
+}
+function doCashierResetPin() {
+  var tt = t();
+  if (!/^\d{4,6}$/.test(S.newPin)) { S.memberMsg = ''; S.memberErr = tt.errGENERIC; render(); return; }
+  api('/api/members/reset-pin', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, memberId: memberCode(S.found), newPin: S.newPin }) })
+    .then(function() { S.newPin = ''; S.memberErr = ''; S.memberMsg = tt.pinReset; render(); })
+    .catch(function(err) { S.memberMsg = ''; S.memberErr = apiErr(tt, err); render(); });
+}
+function doResetApp(e) {
+  e.preventDefault();
+  var tt = t();
+  if (S.resetText.trim().toUpperCase() !== 'RESET') { S.resetMsg = ''; S.resetErr = tt.resetAppTypePh; render(); return false; }
+  S.resetting = true;
+  render();
+  api('/api/reset', { method: 'POST', body: JSON.stringify({ pin: S.cashierPin, confirm: 'RESET' }) })
+    .then(function() {
+      S.resetting = false; S.resetErr = ''; S.resetMsg = tt.resetAppDone; S.resetOpen = false; S.resetText = '';
+      S.found = null; S.lookupCode = ''; S.memberSearch = ''; S.sales = null; S.members = []; S.receipts = [];
+      S.cashierPin = '';
+      render();
+    })
+    .catch(function(err) { S.resetting = false; S.resetMsg = ''; S.resetErr = apiErr(tt, err); render(); });
+  return false;
+}
+</script>
+<script>
+/* ---------- owner actions ---------- */
+function loadOwnerDash() {
+  var tt = t();
+  var code = S.ownerCode;
+  api('/api/owner/dashboard?code=' + encodeURIComponent(code))
+    .then(function(d) { if (S.ownerCode === code) { S.dash = d; S.dashErr = ''; render(); } })
+    .catch(function(err) { if (S.ownerCode === code) { S.dash = null; S.dashErr = apiErr(tt, err); render(); } });
+}
+function doSetCashierPin(e) {
+  e.preventDefault();
+  var tt = t();
+  if (!/^\d{4,6}$/.test(S.cashierPinInput)) { S.ownerPinMsg = ''; S.ownerPinErr = tt.errGENERIC; render(); return false; }
+  api('/api/owner/cashier-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, pin: S.cashierPinInput }) })
+    .then(function() { S.ownerPinErr = ''; S.ownerPinMsg = tt.pinSaved; S.cashierPinInput = ''; loadOwnerDash(); })
+    .catch(function(err) { S.ownerPinMsg = ''; S.ownerPinErr = apiErr(tt, err); render(); });
+  return false;
+}
+function doChangeCode(e) {
+  e.preventDefault();
+  var tt = t();
+  if (!/^\d{4,12}$/.test(S.newCodeInput)) { S.codeMsg = ''; S.codeErr = tt.errGENERIC; render(); return false; }
+  api('/api/owner/change-code', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, newCode: S.newCodeInput }) })
+    .then(function() { S.codeErr = ''; S.codeMsg = tt.codeSaved; S.ownerCode = S.newCodeInput; S.newCodeInput = ''; render(); })
+    .catch(function(err) { S.codeMsg = ''; S.codeErr = apiErr(tt, err); render(); });
+  return false;
+}
+function doAddExpense(e) {
+  e.preventDefault();
+  var tt = t();
+  var amt = Number(S.expAmount);
+  if (!S.expLabel.trim() || !Number.isInteger(amt) || amt <= 0) { S.expMsg = ''; S.expErr = tt.errGENERIC; render(); return false; }
+  api('/api/owner/expenses', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, label: S.expLabel.trim(), amount: amt }) })
+    .then(function() { S.expErr = ''; S.expMsg = tt.expenseAdded; S.expLabel = ''; S.expAmount = ''; loadOwnerDash(); })
+    .catch(function(err) { S.expMsg = ''; S.expErr = apiErr(tt, err); render(); });
+  return false;
+}
+function doDeleteReceipt(id) {
+  var tt = t();
+  api('/api/receipts/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
+    .then(function() { S.receiptErr = ''; loadOwnerDash(); })
+    .catch(function(err) { S.receiptErr = apiErr(tt, err); render(); });
+}
+function doDeleteExpense(id) {
+  var tt = t();
+  api('/api/owner/expenses/' + encodeURIComponent(id), { method: 'DELETE', body: JSON.stringify({ code: S.ownerCode }) })
+    .then(function() { loadOwnerDash(); })
+    .catch(function(err) { S.expErr = apiErr(tt, err); render(); });
+}
+function doSetStamps() {
+  var tt = t();
+  var n = Number(S.stampsInput);
+  if (!Number.isInteger(n) || n < 0 || n > 10 || !S.selectedCode) { S.ownerMemberMsg = ''; S.ownerMemberErr = tt.errGENERIC; render(); return; }
+  api('/api/owner/set-stamps', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode, stamps: n }) })
+    .then(function() { S.ownerMemberErr = ''; S.ownerMemberMsg = tt.stampsSaved; loadOwnerDash(); })
+    .catch(function(err) { S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
+}
+function doOwnerResetPin() {
+  var tt = t();
+  if (!/^\d{4,6}$/.test(S.memberPinInput) || !S.selectedCode) { S.ownerMemberMsg = ''; S.ownerMemberErr = tt.errGENERIC; render(); return; }
+  api('/api/owner/reset-pin', { method: 'POST', body: JSON.stringify({ code: S.ownerCode, memberId: S.selectedCode, newPin: S.memberPinInput }) })
+    .then(function() { S.memberPinInput = ''; S.ownerMemberErr = ''; S.ownerMemberMsg = tt.pinReset; render(); })
+    .catch(function(err) { S.ownerMemberMsg = ''; S.ownerMemberErr = apiErr(tt, err); render(); });
+}
+
+/* ---------- barcode scan ---------- */
+var scanStream = null;
+var scanTimer = null;
+function stopScan() {
+  if (scanTimer !== null) { window.clearInterval(scanTimer); scanTimer = null; }
+  if (scanStream) { scanStream.getTracks().forEach(function(tr) { tr.stop(); }); scanStream = null; }
+  S.scanning = false;
+}
+function findByBarcode(raw) {
+  var code = raw.replace(/\*/g, '').trim().toUpperCase();
+  if (!code) return;
+  S.lookupCode = code;
+  S.scanError = null;
+  lookupMember(code);
+}
+async function startScan() {
+  var tt = t();
+  S.scanError = null;
+  var DetectorCtor = window.BarcodeDetector;
+  if (!DetectorCtor || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    S.scanError = tt.scanUnsupported;
+    render();
+    return;
+  }
+  if (typeof DetectorCtor.getSupportedFormats === 'function') {
     try {
-      await api('/api/owner/login', { method:'POST', body: JSON.stringify({ code: pin }) });
-      ownerCode = pin; sessionStorage.setItem('pos-owner', pin);
-      document.getElementById('c-pin').value = '';
-      document.getElementById('owner-desk').classList.remove('hidden');
-      showTab('owner'); // loads the owner dashboard (ownerCode is set)
-      return;
-    } catch(e){ /* not the owner code — try the cashier PIN below */ }
+      var formats = await DetectorCtor.getSupportedFormats();
+      if (formats.indexOf('code_39') === -1) { S.scanError = tt.scanNoCode39; render(); return; }
+    } catch (e) { /* fall through and try scanning */ }
   }
   try {
-    const info = await api('/api/info');
-    if (!info.cashierPinSet) { err.textContent = 'No cashier PIN set yet — please ask the shop to set one first.'; return; }
-    await api('/api/sales?pin=' + encodeURIComponent(pin)); // PIN check
-    cashierPin = pin; sessionStorage.setItem('pos-pin', pin);
-    document.getElementById('cashier-gate').classList.add('hidden');
-    document.getElementById('cashier-desk').classList.remove('hidden');
-    loadSales(); renderCashierLists();
-  } catch(e){ err.textContent = e.message; }
-}
-function exitCashier(){ cashierPin=''; sessionStorage.removeItem('pos-pin');
-  document.getElementById('cashier-desk').classList.add('hidden');
-  document.getElementById('cashier-gate').classList.remove('hidden'); }
-async function loadSales(){
-  if (!cashierPin) return;
-  try { const s = await api('/api/sales?pin=' + encodeURIComponent(cashierPin));
-    document.getElementById('sale-daily').textContent = fmtRp(s.daily.total);
-    document.getElementById('sale-daily-n').textContent = s.daily.count + ' nota';
-    document.getElementById('sale-monthly').textContent = fmtRp(s.monthly.total);
-    document.getElementById('sale-monthly-n').textContent = s.monthly.count + ' nota';
-  } catch(e){}
-}
-async function findCashierMember(){
-  const q = document.getElementById('c-member').value.trim();
-  if (!q) return;
-  try {
-    const s = await api('/api/state?search=' + encodeURIComponent(q));
-    if (!s.members.length) { document.getElementById('c-member-pick').textContent = t('noMember'); cashierMember = null; return; }
-    cashierMember = s.members[0];
-    document.getElementById('c-member-pick').innerHTML = `✓ <b>${cashierMember.name}</b> <span class="badge">${cashierMember.id}</span> — Meal ${cashierMember.mealStamps}/10 · Beverage ${cashierMember.bevStamps}/10`;
-  } catch(e){ document.getElementById('c-member-pick').textContent = e.message; }
-}
-async function registerReceipt(){
-  const ok = document.getElementById('c-ok'), err = document.getElementById('c-err2');
-  ok.textContent=''; err.textContent='';
-  if (!cashierMember) { err.textContent = 'Find the member first.'; return; }
-  const total = parseTotal(document.getElementById('c-total').value);
-  const nota = document.getElementById('c-nota').value.trim();
-  try {
-    const j = await api('/api/receipts', { method:'POST', body: JSON.stringify({ pin: cashierPin, memberId: cashierMember.id, total, nota }) });
-    ok.textContent = `✓ ${j.receipt.id} — ${fmtRp(total)} registered. Worth ${j.potentialStamps} stamp${j.potentialStamps===1?'':'s'} when the member claims it.`;
-    document.getElementById('c-total').value=''; document.getElementById('c-nota').value='';
-    loadSales(); renderCashierLists();
-  } catch(e){ err.textContent = e.message; }
-}
-async function cashierFindList(){
-  const q = document.getElementById('c-find').value.trim();
-  const s = await api('/api/state?search=' + encodeURIComponent(q));
-  document.getElementById('c-find-result').innerHTML = s.members.length
-    ? s.members.map(m => `<p style="margin:6px 0"><b>${m.name}</b> <span class="badge">${m.id}</span> — Meal ${m.mealStamps}/10 · Beverage ${m.bevStamps}/10</p>`).join('')
-    : '<p class="muted">' + t('noMember') + '</p>';
-}
-async function renderCashierLists(){
-  if (!cashierPin) return;
-  const sort = document.getElementById('c-sort').value;
-  const s = await api('/api/state?sort=' + sort);
-  let ms = s.members.slice();
-  if (sort === 'name') ms.sort((a,b) => a.name.localeCompare(b.name));
-  if (sort === 'oldest') ms.sort((a,b) => a.joinedAt.localeCompare(b.joinedAt));
-  if (sort === 'newest') ms.sort((a,b) => b.joinedAt.localeCompare(a.joinedAt));
-  document.getElementById('c-members').innerHTML = ms.map(m =>
-    `<li><span><b>${m.name}</b> <span class="badge">${m.id}</span><br><span class="muted small">${t('joined')} ${new Date(m.joinedAt).toLocaleDateString()} · Meal ${m.mealStamps}/10 · Beverage ${m.bevStamps}/10</span></span></li>`).join('') || '<li class="muted">—</li>';
-  document.getElementById('c-activity').innerHTML = s.activity.slice(0,20).map(a =>
-    `<li><span>${a.text}</span><span class="muted small">${new Date(a.createdAt).toLocaleString()}</span></li>`).join('') || '<li class="muted">—</li>';
-}
-function showReset(){ document.getElementById('reset-card').classList.remove('hidden'); }
-async function doReset(){
-  const err = document.getElementById('reset-err'), ok = document.getElementById('reset-ok');
-  err.textContent=''; ok.textContent='';
-  try {
-    await api('/api/reset', { method:'POST', body: JSON.stringify({ pin: document.getElementById('reset-pin').value.trim(), confirm: document.getElementById('reset-confirm').value.trim() }) });
-    ok.textContent = 'App reset to a fresh start.'; exitCashier(); renderCashierLists();
-  } catch(e){ err.textContent = e.message; }
+    var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    scanStream = stream;
+    S.scanning = true;
+    render();
+    requestAnimationFrame(function() {
+      var video = document.getElementById('scan-video');
+      if (!video) return;
+      video.srcObject = stream;
+      video.play().catch(function() {});
+      var detector = new DetectorCtor({ formats: ['code_39', 'code_128', 'qr_code', 'ean_13', 'upc_a'] });
+      scanTimer = window.setInterval(function() {
+        detector.detect(video).then(function(codes) {
+          var value = codes[0] && codes[0].rawValue;
+          if (value) { stopScan(); findByBarcode(value); }
+        }).catch(function() {});
+      }, 350);
+    });
+  } catch (e) {
+    S.scanning = false;
+    S.scanError = tt.scanCameraError;
+    render();
+  }
 }
 
-// ---------- owner ----------
-let ownerCode = sessionStorage.getItem('pos-owner') || '';
-function exitOwner(){ ownerCode=''; sessionStorage.removeItem('pos-owner');
-  document.getElementById('owner-desk').classList.add('hidden');
-  showTab('cashier'); } // back to the Cashier PIN gate, like the Owner Space
-async function loadOwnerDash(){
-  if (!ownerCode) return;
-  try { const d = await api('/api/owner/dashboard?code=' + encodeURIComponent(ownerCode));
-    document.getElementById('o-income').textContent = fmtRp(d.income);
-    document.getElementById('o-exp').textContent = fmtRp(d.expenses);
-    document.getElementById('o-profit').textContent = fmtRp(d.profit);
-    const s = await api('/api/state');
-    document.getElementById('o-receipts').innerHTML = s.receipts.map(r =>
-      `<li><span><b>${r.id}</b> — ${fmtRp(r.total)} · ${r.claimed ? t('claimed') + ' ' + t(r.passType) : t('unclaimed')}</span>
-       <button class="ghost danger" onclick="deleteReceipt('${r.id}')">✕</button></li>`).join('') || '<li class="muted">—</li>';
-  } catch(e){}
-}
-async function setCashierPin(){
-  const ok = document.getElementById('o-pin-ok'), err = document.getElementById('o-pin-err');
-  ok.textContent=''; err.textContent='';
-  try { await api('/api/owner/cashier-pin', { method:'POST', body: JSON.stringify({ code: ownerCode, pin: document.getElementById('o-pin').value.trim() }) });
-    ok.textContent = 'Cashier PIN set.'; } catch(e){ err.textContent = e.message; }
-}
-async function changeOwnerCode(){
-  const ok = document.getElementById('o-code-ok'), err = document.getElementById('o-code-err');
-  ok.textContent=''; err.textContent='';
-  try { await api('/api/owner/change-code', { method:'POST', body: JSON.stringify({ code: ownerCode, newCode: document.getElementById('o-newcode').value.trim() }) });
-    ok.textContent = 'Owner code changed. Remember your new code!'; ownerCode = document.getElementById('o-newcode').value.trim(); sessionStorage.setItem('pos-owner', ownerCode);
-  } catch(e){ err.textContent = e.message; }
-}
-async function setStamps(){
-  const ok = document.getElementById('o-st-ok'), err = document.getElementById('o-st-err');
-  ok.textContent=''; err.textContent='';
-  try { await api('/api/owner/set-stamps', { method:'POST', body: JSON.stringify({ code: ownerCode, memberId: document.getElementById('o-member').value.trim().toUpperCase(), passType: document.getElementById('o-pass').value, stamps: Number(document.getElementById('o-stamps').value) }) });
-    ok.textContent = 'Stamps set.'; } catch(e){ err.textContent = e.message; }
-}
-async function addExpense(){
-  const ok = document.getElementById('o-ex-ok'), err = document.getElementById('o-ex-err');
-  ok.textContent=''; err.textContent='';
-  try { await api('/api/owner/expenses', { method:'POST', body: JSON.stringify({ code: ownerCode, label: document.getElementById('o-ex-label').value.trim(), amount: parseTotal(document.getElementById('o-ex-amount').value) }) });
-    ok.textContent = 'Expense added.'; loadOwnerDash(); } catch(e){ err.textContent = e.message; }
-}
-async function deleteReceipt(id){
-  if (!confirm('Delete receipt ' + id + '? Claimed stamps will be reversed.')) return;
-  try { await api('/api/receipts/' + id, { method:'DELETE', body: JSON.stringify({ code: ownerCode }) }); loadOwnerDash(); }
-  catch(e){ alert(e.message); }
-}
-
-// ---------- barcode scan ----------
-let scanStream = null;
-async function scanBarcode(targetInputId){
-  const videoId = targetInputId === 'c-find' ? 'c-find-video' : 'c-video';
-  const video = document.getElementById(videoId);
-  if (!('BarcodeDetector' in window)) { alert('Camera scan not supported on this phone — type the member ID instead.'); return; }
-  try {
-    const detector = new BarcodeDetector({ formats: ['code_39','code_128','ean_13','qr_code'] });
-    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    video.srcObject = scanStream; video.classList.remove('hidden'); await video.play();
-    const tick = async () => {
-      if (!scanStream) return;
-      try { const codes = await detector.detect(video);
-        if (codes.length) { stopScan(videoId); document.getElementById(targetInputId).value = codes[0].rawValue;
-          if (targetInputId === 'c-find') cashierFindList(); else findCashierMember(); return; }
-      } catch(e){}
-      requestAnimationFrame(tick);
-    };
-    tick();
-    setTimeout(() => stopScan(videoId), 30000);
-  } catch(e){ alert('Camera unavailable: ' + e.message); }
-}
-function stopScan(videoId){ if (scanStream) { scanStream.getTracks().forEach(tr => tr.stop()); scanStream = null; }
-  if (videoId) document.getElementById(videoId).classList.add('hidden'); }
-
-// ---------- init ----------
-(async function init(){
-  const themeSel = document.getElementById('themeSel');
-  themeSel.innerHTML = Object.keys(THEMES).map(n => `<option value="${n}">${n}</option>`).join('');
-  applyTheme(themeName);
-  try { const info = await api('/api/info');
-    document.getElementById('pin-not-set').textContent = info.cashierPinSet ? '' :
-      'No cashier PIN yet — please ask the shop to set one first.';
-  } catch(e){}
-  applyLang();
-  setInterval(() => { if (cashierPin) { loadSales(); renderCashierLists(); } }, 5000); // live shared view
-})();
+/* ---------- init ---------- */
+applyTheme();
+render();
 </script>
 </body>
 </html>

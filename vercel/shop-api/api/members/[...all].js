@@ -1,15 +1,17 @@
 // POS COFFEE — /api/members/* catch-all (one Serverless Function for the
 // whole members group, to stay under Vercel Hobby's 12-function limit).
 // Dispatches on the path after /api/members/: POST register, POST login,
-// GET :id. Route logic is copied verbatim from the old per-route files
-// (api/members/register.js, login.js, [id].js) — same validation, same PIN
-// rules, same responses. Member PINs are never sent to any client.
-// URLs unchanged: /api/members/register, /api/members/login, /api/members/:id.
-const { createHandler, send, readBody, nextId, log, pub, nowISO, memberById, routeParam, store } = require('../_helpers');
+// POST reset-pin, GET :id. Single-card model: one stamps number per member,
+// cycle starts at registration, PINs never sent to any client.
+// URLs: /api/members/register, /api/members/login, /api/members/reset-pin,
+// /api/members/:id.
+const { createHandler, send, readBody, nextMemberCode, log, pub, memberActivity,
+  redemptionPub, nowISO, needCashierPin, memberById, routeParam, store } = require('../_helpers');
 
 // POST /api/members/register: member registration WITH PIN.
 // New member signs up with Name + PIN (4–6 digits); the PIN is stored
-// server-side and never sent to any client.
+// server-side and never sent to any client. Code is the next unused
+// POS-000001-style sequence.
 async function registerHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
@@ -17,15 +19,17 @@ async function registerHandler(req, res, ctx) {
   const name = String(b.name || '').trim();
   if (!name) return send(res, 400, { ok: false, error: 'Name is required.' });
   if (!/^\d{4,6}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–6 digits.' });
-  const member = { id: nextId(db, 'member', 'POS-'), name, pin: String(b.pin),
-    joinedAt: nowISO(), mealStamps: 0, bevStamps: 0 };
+  const joinedAt = nowISO();
+  const member = { id: nextMemberCode(db), name, pin: String(b.pin),
+    joinedAt, stamps: 0, cycleStart: joinedAt, savedRp: 0 };
   db.members.push(member);
-  log(db, `${name} (${member.id}) registered.`);
+  log(db, `${name} (${member.id}) registered.`, member.id);
   await store.save(db);
   return send(res, 200, { ok: true, member: pub(member) });
 }
 
-// POST /api/members/login: member sign-in, name or member ID + PIN.
+// POST /api/members/login: member sign-in, member code (POS-...) or name
+// (case-insensitive) + PIN.
 async function loginHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
@@ -38,11 +42,11 @@ async function loginHandler(req, res, ctx) {
   if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
   if (member.pin !== pin) return send(res, 403, { ok: false, error: 'Wrong PIN.' });
   return send(res, 200, { ok: true, member: pub(member),
-    receipts: db.receipts.filter(r => r.memberId === member.id),
-    redemptions: db.redemptions.filter(r => r.memberId === member.id) });
+    activity: memberActivity(db, member).slice(0, 30),
+    redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
 }
 
-// GET /api/members/<id>: member lookup by id (also used by barcode scan).
+// GET /api/members/<id>: member lookup by POS code (also used by barcode scan).
 async function lookupHandler(req, res, ctx) {
   if (req.method !== 'GET') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
@@ -50,8 +54,25 @@ async function lookupHandler(req, res, ctx) {
   const member = memberById(db, id);
   if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
   return send(res, 200, { ok: true, member: pub(member),
-    receipts: db.receipts.filter(r => r.memberId === id),
-    redemptions: db.redemptions.filter(r => r.memberId === id) });
+    activity: memberActivity(db, member).slice(0, 30),
+    redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
+}
+
+// POST /api/members/reset-pin: cashier resets a member's PIN (4–6 digits).
+// Cashier PIN gated; only the owner can set stamps, but the cashier can
+// reset a member PIN.
+async function resetPinHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const pin = needCashierPin(db, b); if (!pin.ok) return send(res, 403, pin);
+  const member = memberById(db, String(b.memberId || ''));
+  if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
+  if (!/^\d{4,6}$/.test(String(b.newPin || ''))) return send(res, 400, { ok: false, error: 'New PIN must be 4–6 digits.' });
+  member.pin = String(b.newPin);
+  log(db, `${member.name} (${member.id}) PIN was reset.`, member.id);
+  await store.save(db);
+  return send(res, 200, { ok: true });
 }
 
 module.exports = createHandler(async (req, res, ctx) => {
@@ -59,6 +80,7 @@ module.exports = createHandler(async (req, res, ctx) => {
   const sub = parts.slice(2); // after 'api', 'members'
   if (sub.length === 1 && sub[0] === 'register') return registerHandler(req, res, ctx);
   if (sub.length === 1 && sub[0] === 'login') return loginHandler(req, res, ctx);
+  if (sub.length === 1 && sub[0] === 'reset-pin') return resetPinHandler(req, res, ctx);
   if (sub.length === 1) return lookupHandler(req, res, ctx);
   return send(res, 404, { ok: false, error: 'Not found.' });
 });

@@ -1,14 +1,16 @@
 // POS COFFEE — /api/owner/* catch-all (one Serverless Function for the
 // whole owner group, to stay under Vercel Hobby's 12-function limit).
 // Dispatches on the path after /api/owner/: POST login, POST cashier-pin,
-// POST change-code, POST set-stamps, POST expenses, GET dashboard.
-// Route logic is copied verbatim from the old per-route files
-// (api/owner/login.js, cashier-pin.js, change-code.js, set-stamps.js,
-// expenses.js, dashboard.js) — same owner-code checks, same responses.
-// URLs unchanged: /api/owner/login, /api/owner/cashier-pin,
-// /api/owner/change-code, /api/owner/set-stamps, /api/owner/expenses,
-// /api/owner/dashboard.
-const { createHandler, send, readBody, needOwner, memberById, pub, nextId, log, fmtRp, nowISO, store } = require('../_helpers');
+// POST change-code, POST set-stamps, POST reset-pin, POST expenses,
+// DELETE expenses/:id, GET dashboard.
+// Single-card model: the owner is the only role that can set stamps
+// (0–10, no passType); the owner can also reset a member PIN. Cashier PIN
+// must be 4–6 digits and != owner code; owner code change is 4–12 digits.
+// URLs: /api/owner/login, /api/owner/cashier-pin, /api/owner/change-code,
+// /api/owner/set-stamps, /api/owner/reset-pin, /api/owner/expenses,
+// /api/owner/expenses/:id, /api/owner/dashboard.
+const { createHandler, send, readBody, needOwner, memberById, pub, nextId, log, fmtRp, nowISO, freshCycleStart,
+  receiptPub, redemptionPub, memberSummary, routeParam, store } = require('../_helpers');
 
 // POST /api/owner/login: owner sign-in with the owner code.
 async function ownerLoginHandler(req, res, ctx) {
@@ -19,44 +21,65 @@ async function ownerLoginHandler(req, res, ctx) {
   return send(res, 200, { ok: true });
 }
 
-// POST /api/owner/cashier-pin: owner sets the cashier PIN (4–8 digits).
+// POST /api/owner/cashier-pin: owner sets the cashier PIN (4–6 digits,
+// must differ from the owner code). Until the owner sets one, the cashier
+// desk stays locked for every PIN.
 async function cashierPinHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
-  if (!/^\d{4,8}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–8 digits.' });
+  if (!/^\d{4,6}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–6 digits.' });
+  if (String(b.pin) === db.settings.ownerCode) return send(res, 400, { ok: false, error: 'PIN_EQUALS_OWNER_CODE' });
   db.settings.cashierPin = String(b.pin); db.settings.cashierPinSet = true;
   log(db, 'Cashier PIN was set.'); await store.save(db);
   return send(res, 200, { ok: true });
 }
 
-// POST /api/owner/change-code: owner changes the owner code (4–8 digits).
+// POST /api/owner/change-code: owner changes the owner code (4–12 digits).
 async function changeCodeHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
-  if (!/^\d{4,8}$/.test(String(b.newCode || ''))) return send(res, 400, { ok: false, error: 'New code must be 4–8 digits.' });
+  if (!/^\d{4,12}$/.test(String(b.newCode || ''))) return send(res, 400, { ok: false, error: 'New code must be 4–12 digits.' });
   db.settings.ownerCode = String(b.newCode); await store.save(db);
   return send(res, 200, { ok: true });
 }
 
-// POST /api/owner/set-stamps: owner sets a member's stamps (0–10)
-// on one pass (Meal or Beverage).
+// POST /api/owner/set-stamps: owner sets a member's stamps (0–10) on the
+// single card. Setting to 10 restarts the cycle (cycleStart = now);
+// savedRp is always cleared to 0.
 async function setStampsHandler(req, res, ctx) {
   if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
   const member = memberById(db, String(b.memberId || ''));
-  if (!member) return send(res, 400, { ok: false, error: 'Member not found.' });
+  if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
   const n = Math.floor(Number(b.stamps));
   if (isNaN(n) || n < 0 || n > 10) return send(res, 400, { ok: false, error: 'Stamps must be 0–10.' });
-  if (b.passType === 'meal') member.mealStamps = n; else if (b.passType === 'beverage') member.bevStamps = n;
-  else return send(res, 400, { ok: false, error: 'Choose Meal or Beverage.' });
-  log(db, `${member.name}'s ${b.passType} stamps were set to ${n}.`); await store.save(db);
+  member.stamps = n;
+  member.savedRp = 0;
+  if (n >= 10) member.cycleStart = freshCycleStart(member.cycleStart);
+  log(db, `${member.name}'s stamps were set to ${n}.`, member.id);
+  await store.save(db);
   return send(res, 200, { ok: true, member: pub(member) });
+}
+
+// POST /api/owner/reset-pin: owner resets a member's PIN (4–6 digits).
+async function ownerResetPinHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
+  const member = memberById(db, String(b.memberId || ''));
+  if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
+  if (!/^\d{4,6}$/.test(String(b.newPin || ''))) return send(res, 400, { ok: false, error: 'New PIN must be 4–6 digits.' });
+  member.pin = String(b.newPin);
+  log(db, `${member.name} (${member.id}) PIN was reset by the owner.`, member.id);
+  await store.save(db);
+  return send(res, 200, { ok: true });
 }
 
 // POST /api/owner/expenses: owner adds an expense (for profit).
@@ -65,24 +88,61 @@ async function expensesHandler(req, res, ctx) {
   const db = ctx.db;
   const b = await readBody(req);
   const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
+  const label = String(b.label || '').trim();
+  if (!label) return send(res, 400, { ok: false, error: 'Label is required.' });
+  if (label.length > 80) return send(res, 400, { ok: false, error: 'Label is too long.' });
   const amount = Math.floor(Number(b.amount));
   if (!amount || amount <= 0) return send(res, 400, { ok: false, error: 'Amount must be more than 0.' });
-  const ex = { id: nextId(db, 'expense', 'EXP-'), label: String(b.label || 'Expense').trim(), amount, createdAt: nowISO() };
+  if (amount > 1000000000) return send(res, 400, { ok: false, error: 'Amount is too large.' });
+  const ex = { id: nextId(db, 'expense', 'EXP-'), label, amount, createdAt: nowISO() };
   db.expenses.unshift(ex); log(db, `Expense added — ${ex.label}: ${fmtRp(amount)}.`); await store.save(db);
   return send(res, 200, { ok: true, expense: ex });
 }
 
-// GET /api/owner/dashboard: owner income / expenses / profit.
+// DELETE /api/owner/expenses/:id with JSON body {code}: owner deletes one expense.
+async function deleteExpenseHandler(req, res, ctx) {
+  if (req.method !== 'DELETE') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req).catch(() => ({}));
+  const o = needOwner(db, b); if (!o.ok) return send(res, 403, o);
+  const id = routeParam(req, 'id', 3);
+  const i = db.expenses.findIndex(e => String(e.id) === String(id));
+  if (i < 0) return send(res, 404, { ok: false, error: 'Expense not found.' });
+  db.expenses.splice(i, 1);
+  await store.save(db);
+  return send(res, 200, { ok: true });
+}
+
+// GET /api/owner/dashboard?code=&sort=&memberSort=: owner income /
+// expenses / profit, plus receipts, redemptions, expenses and members.
+// Receipts newest first by default (sort=oldest flips it); members by
+// name by default (memberSort=newest/oldest sorts by joinedAt).
+// NOTE: "expenses" is the expense list; the totals are also exposed as
+// expensesTotal / profitOut numbers.
 async function dashboardHandler(req, res, ctx) {
   if (req.method !== 'GET') return send(res, 404, { ok: false, error: 'Not found.' });
   const db = ctx.db;
   const url = new URL(req.url, 'http://x');
   const code = url.searchParams.get('code') || '';
   if (code !== db.settings.ownerCode) return send(res, 403, { ok: false, error: 'Wrong code.' });
+  const sort = url.searchParams.get('sort') || 'newest';
+  const memberSort = url.searchParams.get('memberSort') || 'name';
+  const byDate = (a, b) => sort === 'oldest' ? a.createdAt.localeCompare(b.createdAt) : b.createdAt.localeCompare(a.createdAt);
+  const receipts = db.receipts.slice().sort(byDate).map(r => receiptPub(db, r));
+  const redemptions = db.redemptions.slice().sort(byDate).map(r => redemptionPub(db, r));
+  const expenses = db.expenses.slice().sort(byDate);
+  let members = db.members.slice();
+  if (memberSort === 'newest') members.sort((a, b) => b.joinedAt.localeCompare(a.joinedAt));
+  else if (memberSort === 'oldest') members.sort((a, b) => a.joinedAt.localeCompare(b.joinedAt));
+  else members.sort((a, b) => a.name.localeCompare(b.name));
   const income = db.receipts.reduce((s, r) => s + r.total, 0);
-  const out = db.expenses.reduce((s, e) => s + e.amount, 0);
-  return send(res, 200, { ok: true, income, expenses: out, profit: income - out,
-    expensesList: db.expenses.slice(0, 50) });
+  const expensesTotal = db.expenses.reduce((s, e) => s + e.amount, 0);
+  return send(res, 200, { ok: true, income, expenses, expensesTotal, profitOut: expensesTotal,
+    profit: income - expensesTotal,
+    cashierPinSet: db.settings.cashierPinSet,
+    ownerCodeIsDefault: db.settings.ownerCode === '666666',
+    receipts, redemptions,
+    members: members.map(memberSummary) });
 }
 
 module.exports = createHandler(async (req, res, ctx) => {
@@ -94,9 +154,11 @@ module.exports = createHandler(async (req, res, ctx) => {
       case 'cashier-pin': return cashierPinHandler(req, res, ctx);
       case 'change-code': return changeCodeHandler(req, res, ctx);
       case 'set-stamps': return setStampsHandler(req, res, ctx);
+      case 'reset-pin': return ownerResetPinHandler(req, res, ctx);
       case 'expenses': return expensesHandler(req, res, ctx);
       case 'dashboard': return dashboardHandler(req, res, ctx);
     }
   }
+  if (sub.length === 2 && sub[0] === 'expenses') return deleteExpenseHandler(req, res, ctx);
   return send(res, 404, { ok: false, error: 'Not found.' });
 });

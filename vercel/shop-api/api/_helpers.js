@@ -1,22 +1,88 @@
 // POS COFFEE — shared helpers for the explicit per-route Vercel functions.
-// Same behaviour, validation and rules as the old single catch-all function:
-// 1 stamp per full Rp 40,000 in ONE receipt, leftover never carries over,
-// redeem only after 10 stamps, member picks Meal/Beverage when claiming,
-// no savings, no TRX-0000, secret reset (PIN-gated, type RESET), owner-only
-// powers. Member PINs are stored server-side and NEVER sent to any client.
+// SINGLE-CARD MODEL (same as the Space Owner app): 1 stamp per full
+// Rp 40,000 in ONE receipt, leftover never carries over, redeem only
+// after 10 stamps, member picks Meal/Beverage when redeeming, no savings,
+// no TRX-0000, secret reset (PIN-gated, type RESET), owner-only powers.
+// Member PINs are stored server-side and NEVER sent to any client.
 // Data lives in ./_store.js (Vercel KV when attached, in-memory otherwise).
 // Zero dependencies. Files starting with _ are helpers, not routes.
 
 const store = require('./_store');
 
+const DRINKS = ['Blue Mist', 'Squeeze Mee'];
 const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('en-US'); // commas, no .00
 const nowISO = () => new Date().toISOString();
 
+function addOneMonth(d) {
+  const next = new Date(d);
+  next.setMonth(next.getMonth() + 1);
+  return next;
+}
+
+// Start of a new card cycle: now, but always strictly after the previous
+// cycleStart, so a restart is observable even if two restarts land in the
+// same millisecond (ISO timestamps only have ms resolution).
+function freshCycleStart(prevISO) {
+  const prev = prevISO ? new Date(prevISO).getTime() : 0;
+  const now = Date.now();
+  return new Date(Math.max(now, prev + 1)).toISOString();
+}
+
 function nextId(db, kind, prefix) { db.counters[kind] += 1; return prefix + String(db.counters[kind]).padStart(6, '0'); }
-function log(db, text) { db.activity.unshift({ id: nextId(db, 'activity', 'ACT-'), text, createdAt: nowISO() }); }
-function memberById(db, id) { return db.members.find(m => m.id === id); }
+// Next unused member code: POS- + zero-padded 6-digit sequence, skipping
+// codes already in use (e.g. after deletions or a migration).
+function nextMemberCode(db) {
+  let n = (db.counters.member || 0) + 1;
+  let code = 'POS-' + String(n).padStart(6, '0');
+  while (db.members.some(m => m.id === code)) { n += 1; code = 'POS-' + String(n).padStart(6, '0'); }
+  db.counters.member = n;
+  return code;
+}
+function log(db, text, memberId) {
+  const row = { id: nextId(db, 'activity', 'ACT-'), text, createdAt: nowISO() };
+  if (memberId) row.memberId = memberId;
+  db.activity.unshift(row);
+}
+function memberById(db, id) {
+  if (id == null) return undefined;
+  const key = String(id).toUpperCase();
+  return db.members.find(m => String(m.id).toUpperCase() === key);
+}
 // Public member shape — the member PIN is NEVER sent to any client.
-function pub(m) { if (!m) return m; const { pin, ...rest } = m; return rest; }
+// Includes the card cycle: expires = cycleStart + 1 calendar month.
+function pub(m) {
+  if (!m) return m;
+  const { pin, ...rest } = m;
+  const cycleStart = rest.cycleStart || rest.joinedAt;
+  const expires = addOneMonth(cycleStart).toISOString();
+  return { ...rest, cycleStart, savedRp: 0, expires, expired: Date.now() > new Date(expires).getTime() };
+}
+// Short member summary for owner/cashier lists.
+function memberSummary(m) {
+  if (!m) return m;
+  return { id: m.id, name: m.name, code: m.id, stamps: m.stamps, savedRp: 0, createdAt: m.joinedAt };
+}
+// Activity rows for one member. New rows carry memberId; old rows are
+// matched by the member name/code in their text ("Fen (POS-000001) ...").
+function memberActivity(db, member) {
+  return db.activity.filter(a =>
+    a.memberId === member.id ||
+    (a.memberId == null && typeof a.text === 'string' &&
+      (a.text.startsWith(member.name + ' ') || a.text.startsWith(member.name + ' (') ||
+       a.text.includes('(' + member.id + ')'))));
+}
+// Public receipt shape, with the claiming member's name/code resolved.
+function receiptPub(db, r) {
+  const m = r.claimedBy ? memberById(db, r.claimedBy) : null;
+  return { id: r.id, nota: r.nota, total: r.total, status: r.status,
+    memberName: m ? m.name : null, memberCode: m ? m.id : null, createdAt: r.createdAt };
+}
+// Public redemption shape, with the member's name/code resolved.
+function redemptionPub(db, r) {
+  const m = r.memberId ? memberById(db, r.memberId) : null;
+  return { id: r.id, memberId: r.memberId, memberName: m ? m.name : '—', memberCode: m ? m.id : '—',
+    choice: r.choice, drink: r.drink || null, createdAt: r.createdAt };
+}
 
 function send(res, status, obj) {
   const body = JSON.stringify(obj);
@@ -59,15 +125,15 @@ function handleOptions(req, res) {
 
 // Wraps a route handler: loads the shop state into ctx.db, answers CORS
 // preflights, and turns any thrown error into a JSON 500 (as before).
-// Handlers may replace ctx.db (the reset route does: fresh state, owner
-// code kept) — always use ctx.db, never a cached copy.
+// Handlers may replace ctx.db (the reset route does) — always use ctx.db,
+// never a cached copy.
 function createHandler(fn) {
-  return async (req, res) => {
+  return async (req, res, ctx) => {
     if (handleOptions(req, res)) return;
-    const ctx = { db: null };
+    const ctx2 = ctx || { db: null };
     try {
-      ctx.db = await store.load();
-      await fn(req, res, ctx);
+      ctx2.db = await store.load();
+      await fn(req, res, ctx2);
     } catch (e) {
       if (res.writableEnded) return;
       return send(res, 500, { ok: false, error: String(e.message || e) });
@@ -90,4 +156,6 @@ function routeParam(req, name, index) {
   } catch { return ''; }
 }
 
-module.exports = { store, fmtRp, nowISO, nextId, log, memberById, pub, send, readBody, needCashierPin, needOwner, handleOptions, createHandler, routeParam };
+module.exports = { store, DRINKS, fmtRp, nowISO, addOneMonth, freshCycleStart, nextId, nextMemberCode,
+  log, memberById, pub, memberSummary, memberActivity, receiptPub, redemptionPub,
+  send, readBody, needCashierPin, needOwner, handleOptions, createHandler, routeParam };

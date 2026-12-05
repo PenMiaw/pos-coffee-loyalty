@@ -1,5 +1,9 @@
-// POS COFFEE — POST /api/reset: secret reset. PIN-gated, must type RESET.
-// Wipes everything back to a fresh start; the owner code survives.
+// POS COFFEE — POST /api/reset: secret reset. Cashier PIN gated, must
+// type RESET. Wipes members, receipts, redemptions and activity; settings
+// survive (the owner code AND the cashier PIN keep working) and owner
+// expenses are KEPT. Counters reset so the next member is POS-000001
+// again (the expense counter is kept ahead of the kept expenses so their
+// ids never collide).
 const { createHandler, send, readBody, needCashierPin, store } = require('./_helpers');
 
 module.exports = createHandler(async (req, res, ctx) => {
@@ -8,9 +12,11 @@ module.exports = createHandler(async (req, res, ctx) => {
   const b = await readBody(req);
   const pin = needCashierPin(db, b); if (!pin.ok) return send(res, 403, pin);
   if (String(b.confirm || '') !== 'RESET') return send(res, 400, { ok: false, error: 'Type RESET to confirm.' });
-  const ownerCode = db.settings.ownerCode;
-  ctx.db = store.freshState();
-  ctx.db.settings.ownerCode = ownerCode; // owner code survives a reset
+  const fresh = store.freshState();
+  fresh.settings = db.settings;          // owner code + cashier PIN survive
+  fresh.expenses = db.expenses;          // expenses are kept
+  fresh.counters.expense = db.counters.expense || 0; // kept expense ids never reused
+  ctx.db = fresh;
   await store.save(ctx.db);
   return send(res, 200, { ok: true, message: 'App reset to a fresh start.' });
 });
