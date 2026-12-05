@@ -1,4 +1,7 @@
 // POS COFFEE — GET /api/sales: cashier Daily / Monthly selling totals.
+// PIN check: a named cashier's PIN or the legacy shared PIN. As before,
+// when no cashier PIN is set at all (and no cashier accounts exist yet)
+// the totals are open — the desk locks only once a PIN exists.
 const { createHandler, send } = require('./_helpers');
 
 module.exports = createHandler(async (req, res, ctx) => {
@@ -6,7 +9,10 @@ module.exports = createHandler(async (req, res, ctx) => {
   const db = ctx.db;
   const url = new URL(req.url, 'http://x');
   const pin = url.searchParams.get('pin') || '';
-  if (db.settings.cashierPinSet && pin !== db.settings.cashierPin) return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
+  const anyPinConfigured = db.settings.cashierPinSet || (db.cashiers || []).length > 0;
+  const pinOk = (db.cashiers || []).some(c => String(c.pin) === pin)
+    || (db.settings.cashierPinSet && pin === db.settings.cashierPin);
+  if (anyPinConfigured && !pinOk) return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
   const today = new Date().toISOString().slice(0, 10);
   const month = today.slice(0, 7);
   const daily = db.receipts.filter(r => r.createdAt.slice(0, 10) === today);

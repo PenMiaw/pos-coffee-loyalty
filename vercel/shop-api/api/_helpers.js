@@ -55,12 +55,12 @@ function pub(m) {
   const { pin, ...rest } = m;
   const cycleStart = rest.cycleStart || rest.joinedAt;
   const expires = addOneMonth(cycleStart).toISOString();
-  return { ...rest, cycleStart, savedRp: 0, expires, expired: Date.now() > new Date(expires).getTime() };
+  return { ...rest, blocked: Boolean(m.blocked), cycleStart, savedRp: 0, expires, expired: Date.now() > new Date(expires).getTime() };
 }
 // Short member summary for owner/cashier lists.
 function memberSummary(m) {
   if (!m) return m;
-  return { id: m.id, name: m.name, code: m.id, stamps: m.stamps, savedRp: 0, createdAt: m.joinedAt };
+  return { id: m.id, name: m.name, code: m.id, stamps: m.stamps, blocked: Boolean(m.blocked), savedRp: 0, createdAt: m.joinedAt };
 }
 // Activity rows for one member. New rows carry memberId; old rows are
 // matched by the member name/code in their text ("Fen (POS-000001) ...").
@@ -72,9 +72,12 @@ function memberActivity(db, member) {
        a.text.includes('(' + member.id + ')'))));
 }
 // Public receipt shape, with the claiming member's name/code resolved.
+// registeredBy is the cashier name recorded when the nota was registered
+// (null on old receipts that predate cashier accounts).
 function receiptPub(db, r) {
   const m = r.claimedBy ? memberById(db, r.claimedBy) : null;
   return { id: r.id, nota: r.nota, total: r.total, status: r.status,
+    registeredBy: r.registeredBy || null,
     memberName: m ? m.name : null, memberCode: m ? m.id : null, createdAt: r.createdAt };
 }
 // Public redemption shape, with the member's name/code resolved.
@@ -104,10 +107,28 @@ function readBody(req) {
   });
 }
 
+// Cashier PIN check: accepts the legacy shared cashier PIN OR any named
+// cashier account's PIN (db.cashiers). A blocked cashier cannot use their
+// PIN at all — the check fails with CASHIER_BLOCKED, so a blocked cashier
+// cannot register notas (or reset member PINs). On success returns which
+// cashier it was, so the caller can record who did it (receipt registeredBy).
+// 'Cashier' is the name for the legacy shared PIN.
 function needCashierPin(db, body) {
-  if (!db.settings.cashierPinSet) return { ok: false, error: 'Cashier PIN not set yet — please ask the shop to set one first.' };
-  if (body.pin !== db.settings.cashierPin) return { ok: false, error: 'Wrong cashier PIN.' };
-  return { ok: true };
+  const pin = String((body && body.pin) || '');
+  const named = (db.cashiers || []).find(c => String(c.pin) === pin);
+  if (named) {
+    if (named.blocked) return { ok: false, error: 'CASHIER_BLOCKED' };
+    return { ok: true, cashier: { id: named.id, name: named.name } };
+  }
+  if (db.settings.cashierPinSet && pin === db.settings.cashierPin) {
+    const legacy = (db.cashiers || []).find(c => c.name.toLowerCase() === 'cashier');
+    if (legacy && legacy.blocked) return { ok: false, error: 'CASHIER_BLOCKED' };
+    return { ok: true, cashier: { id: 'legacy', name: 'Cashier' } };
+  }
+  if (!db.settings.cashierPinSet && !(db.cashiers || []).length) {
+    return { ok: false, error: 'Cashier PIN not set yet — please ask the shop to set one first.' };
+  }
+  return { ok: false, error: 'Wrong cashier PIN.' };
 }
 function needOwner(db, body) {
   if (body.code !== db.settings.ownerCode) return { ok: false, error: 'Wrong code.' };

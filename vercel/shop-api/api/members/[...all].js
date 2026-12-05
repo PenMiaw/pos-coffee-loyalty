@@ -1,10 +1,14 @@
 // POS COFFEE — /api/members/* catch-all (one Serverless Function for the
 // whole members group, to stay under Vercel Hobby's 12-function limit).
 // Dispatches on the path after /api/members/: POST register, POST login,
-// POST reset-pin, GET :id. Single-card model: one stamps number per member,
-// cycle starts at registration, PINs never sent to any client.
+// POST reset-pin, POST cashier-login, GET :id. Single-card model: one
+// stamps number per member, cycle starts at registration, PINs never sent
+// to any client.
 // URLs: /api/members/register, /api/members/login, /api/members/reset-pin,
-// /api/members/:id.
+// /api/members/cashier-login, /api/members/:id.
+// NOTE: /api/members/cashier-login lives here only to stay under Vercel
+// Hobby's 12-function limit (no new files) — it is a cashier route, not a
+// member route.
 const { createHandler, send, readBody, nextMemberCode, log, pub, memberActivity,
   redemptionPub, nowISO, needCashierPin, memberById, routeParam, store } = require('../_helpers');
 
@@ -18,10 +22,16 @@ async function registerHandler(req, res, ctx) {
   const b = await readBody(req);
   const name = String(b.name || '').trim();
   if (!name) return send(res, 400, { ok: false, error: 'Name is required.' });
+  // A blocked member cannot make a duplicate account under the same name
+  // to evade the block. Same-name registration of a non-blocked member
+  // stays allowed (existing behaviour).
+  if (db.members.some(x => x.name.toLowerCase() === name.toLowerCase() && x.blocked)) {
+    return send(res, 403, { ok: false, error: 'ACCOUNT_BLOCKED' });
+  }
   if (!/^\d{4,6}$/.test(String(b.pin || ''))) return send(res, 400, { ok: false, error: 'PIN must be 4–6 digits.' });
   const joinedAt = nowISO();
   const member = { id: nextMemberCode(db), name, pin: String(b.pin),
-    joinedAt, stamps: 0, cycleStart: joinedAt, savedRp: 0 };
+    joinedAt, stamps: 0, blocked: false, cycleStart: joinedAt, savedRp: 0 };
   db.members.push(member);
   log(db, `${name} (${member.id}) registered.`, member.id);
   await store.save(db);
@@ -40,10 +50,42 @@ async function loginHandler(req, res, ctx) {
     ? memberById(db, q.toUpperCase())
     : db.members.find(x => x.name.toLowerCase() === q.toLowerCase());
   if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
+  if (member.blocked) return send(res, 403, { ok: false, error: 'ACCOUNT_BLOCKED' });
   if (member.pin !== pin) return send(res, 403, { ok: false, error: 'Wrong PIN.' });
   return send(res, 200, { ok: true, member: pub(member),
     activity: memberActivity(db, member).slice(0, 30),
     redeems: db.redemptions.filter(r => r.memberId === member.id).map(r => redemptionPub(db, r)) });
+}
+
+// POST /api/members/cashier-login {name, pin}: cashier sign-in.
+// A named cashier account matching name (case-insensitive) is looked up
+// first: if it is blocked the answer is always 403 'CASHIER_BLOCKED',
+// checked BEFORE the PIN, so a blocked cashier always sees the blocked
+// message. If it is not blocked and the PIN matches, it signs in as that
+// cashier. Otherwise the legacy shared cashier PIN still works and signs
+// in as 'Cashier' (id 'legacy') — unless the migrated 'Cashier' account
+// itself is blocked, in which case that is CASHIER_BLOCKED too. Anything
+// else is 403 'Wrong cashier PIN.' The PIN is never returned.
+async function cashierLoginHandler(req, res, ctx) {
+  if (req.method !== 'POST') return send(res, 404, { ok: false, error: 'Not found.' });
+  const db = ctx.db;
+  const b = await readBody(req);
+  const name = String(b.name || '').trim();
+  const pin = String(b.pin || '');
+  const named = (db.cashiers || []).find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (named) {
+    if (named.blocked) return send(res, 403, { ok: false, error: 'CASHIER_BLOCKED' });
+    if (String(named.pin) === pin) {
+      return send(res, 200, { ok: true, cashier: { id: named.id, name: named.name, blocked: false } });
+    }
+    return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
+  }
+  if (db.settings.cashierPinSet && pin === db.settings.cashierPin) {
+    const legacy = (db.cashiers || []).find(c => c.name.toLowerCase() === 'cashier');
+    if (legacy && legacy.blocked) return send(res, 403, { ok: false, error: 'CASHIER_BLOCKED' });
+    return send(res, 200, { ok: true, cashier: { id: 'legacy', name: 'Cashier' } });
+  }
+  return send(res, 403, { ok: false, error: 'Wrong cashier PIN.' });
 }
 
 // GET /api/members/<id>: member lookup by POS code (also used by barcode scan).
@@ -81,6 +123,7 @@ module.exports = createHandler(async (req, res, ctx) => {
   if (sub.length === 1 && sub[0] === 'register') return registerHandler(req, res, ctx);
   if (sub.length === 1 && sub[0] === 'login') return loginHandler(req, res, ctx);
   if (sub.length === 1 && sub[0] === 'reset-pin') return resetPinHandler(req, res, ctx);
+  if (sub.length === 1 && sub[0] === 'cashier-login') return cashierLoginHandler(req, res, ctx);
   if (sub.length === 1) return lookupHandler(req, res, ctx);
   return send(res, 404, { ok: false, error: 'Not found.' });
 });

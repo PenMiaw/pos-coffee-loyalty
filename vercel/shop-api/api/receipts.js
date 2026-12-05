@@ -18,7 +18,17 @@ module.exports = createHandler(async (req, res, ctx) => {
   const total = Math.floor(Number(b.total));
   if (!total || total <= 0) return send(res, 400, { ok: false, error: 'Total must be more than 0.' });
   if (total > 1000000000) return send(res, 400, { ok: false, error: 'Total is too large.' });
-  const receipt = { id: nota, nota, total, status: 'available',
+  // Who registered this nota (audit trail): prefer an explicit
+  // cashierName in the body when it matches a cashier account whose PIN
+  // matches, else the cashier the PIN matched, else 'Cashier'.
+  let registeredBy = (pin.cashier && pin.cashier.name) || 'Cashier';
+  const wanted = String(b.cashierName || '').trim();
+  if (wanted) {
+    const match = (db.cashiers || []).find(c =>
+      c.name.toLowerCase() === wanted.toLowerCase() && String(c.pin) === String(b.pin || ''));
+    if (match) registeredBy = match.name;
+  }
+  const receipt = { id: nota, nota, total, status: 'available', registeredBy,
     claimedBy: null, claimedAt: null, claimStampsAdded: 0, claimCycleStart: null, createdAt: nowISO() };
   db.receipts.unshift(receipt);
   log(db, `Receipt ${nota} registered: ${fmtRp(total)} (not claimed yet).`);

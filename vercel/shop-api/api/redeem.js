@@ -10,6 +10,7 @@ module.exports = createHandler(async (req, res, ctx) => {
   const b = await readBody(req);
   const member = memberById(db, String(b.memberId || ''));
   if (!member) return send(res, 404, { ok: false, error: 'Member not found.' });
+  if (member.blocked) return send(res, 403, { ok: false, error: 'ACCOUNT_BLOCKED' });
   const choice = b.choice === 'meal' ? 'meal' : b.choice === 'beverage' ? 'beverage' : null;
   if (!choice) return send(res, 400, { ok: false, error: 'Choose Meal or Beverage.' });
   if (member.stamps < db.settings.redeemAt) {

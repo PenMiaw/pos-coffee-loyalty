@@ -15,6 +15,7 @@ const { createHandler, send, readBody, needOwner, memberById, pub, fmtRp, log, a
 async function claimCore(db, memberId, nota) {
   const member = memberById(db, String(memberId || ''));
   if (!member) return { status: 404, body: { ok: false, error: 'Member not found.' } };
+  if (member.blocked) return { status: 403, body: { ok: false, error: 'ACCOUNT_BLOCKED' } };
   const key = String(nota || '').trim().toLowerCase();
   const receipt = db.receipts.find(r => String(r.nota).toLowerCase() === key);
   if (!receipt) return { status: 404, body: { ok: false, error: 'NOTA_NOT_FOUND' } };

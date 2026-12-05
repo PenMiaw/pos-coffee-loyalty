@@ -2,7 +2,13 @@
 // SINGLE-CARD MODEL (same as the Space Owner app):
 //   Member:    {id:"POS-000001", name, pin (never sent to clients), joinedAt,
 //               stamps (0-10, single number), cycleStart (ISO), savedRp: 0}
-//   Receipt:   {id, nota, total, status:"available"|"used", claimedBy (POS code
+//   Cashier:   {id:"CSH-000001", name, pin (never sent to clients),
+//               blocked:false, createdAt}
+//               Named cashier accounts (audit trail: who registered each
+//               nota). The old shared cashier PIN still works as a
+//               'Cashier' account (see the migration below).
+//   Receipt:   {id, nota, total, status:"available"|"used", registeredBy
+//               (cashier name, or null on old receipts), claimedBy (POS code
 //               or null), claimedAt, claimStampsAdded, claimCycleStart, createdAt}
 //              id = the nota as typed; nota matched case-insensitively.
 //   Redemption:{id, memberId, choice:"meal"|"beverage", drink, createdAt}
@@ -55,11 +61,12 @@ function freshState() {
     settings: { shopName: 'POS COFFEE', stampValue: STAMP_VALUE, redeemAt: REDEEM_AT,
                 ownerCode: DEFAULT_OWNER_CODE, cashierPin: null, cashierPinSet: false },
     members: [],        // {id, name, pin (4-6 digits, never sent to clients), joinedAt, stamps, cycleStart, savedRp:0}
-    receipts: [],       // {id, nota, total, status, claimedBy, claimedAt, claimStampsAdded, claimCycleStart, createdAt}
+    cashiers: [],       // {id:"CSH-000001", name, pin (4-6 digits, never sent to clients), blocked:false, createdAt}
+    receipts: [],       // {id, nota, total, status, registeredBy (cashier name or null), claimedBy, claimedAt, claimStampsAdded, claimCycleStart, createdAt}
     redemptions: [],    // {id, memberId, choice, drink, createdAt}
     expenses: [],       // {id, label, amount, createdAt}
     activity: [],       // {id, text, createdAt}
-    counters: { member: 0, receipt: 0, redemption: 0, expense: 0, activity: 0 },
+    counters: { member: 0, cashier: 0, receipt: 0, redemption: 0, expense: 0, activity: 0 },
   };
 }
 
@@ -107,11 +114,12 @@ function migrate(s) {
       cashierPinSet: Boolean(s.settings && s.settings.cashierPinSet),
     },
     members: [],
+    cashiers: [],
     receipts: [],
     redemptions: [],
     expenses: Array.isArray(s.expenses) ? s.expenses : [],
     activity: Array.isArray(s.activity) ? s.activity : [],
-    counters: Object.assign({ member: 0, receipt: 0, redemption: 0, expense: 0, activity: 0 },
+    counters: Object.assign({ member: 0, cashier: 0, receipt: 0, redemption: 0, expense: 0, activity: 0 },
       (s.counters && typeof s.counters === 'object') ? s.counters : {}),
   };
   // Members: single stamps number, cycle starts at registration.
@@ -122,7 +130,7 @@ function migrate(s) {
       (Number(m.stamps) || 0) + (Number(m.mealStamps) || 0) + (Number(m.bevStamps) || 0)));
     state.members.push({
       id: m.id, name: m.name, pin: m.pin, joinedAt,
-      stamps, cycleStart: m.cycleStart || joinedAt, savedRp: 0,
+      stamps, blocked: Boolean(m.blocked), cycleStart: m.cycleStart || joinedAt, savedRp: 0,
     });
   }
   // Receipts: id becomes the nota; claimed state becomes status/claimedBy.
@@ -133,6 +141,7 @@ function migrate(s) {
     state.receipts.push({
       id: nota, nota, total: Number(r.total) || 0,
       status: claimed ? 'used' : 'available',
+      registeredBy: r.registeredBy || null,
       claimedBy: claimed ? (r.claimedBy || r.memberId || null) : null,
       claimedAt: r.claimedAt || null,
       claimStampsAdded: claimed ? (Number(r.claimStampsAdded ?? r.stamps) || 0) : 0,
@@ -150,6 +159,29 @@ function migrate(s) {
       createdAt: r.createdAt || new Date().toISOString(),
     });
   }
+  // Cashiers: keep any accounts already present. If the legacy shared
+  // cashier PIN is set and no cashier accounts exist yet, the shared PIN
+  // becomes one 'Cashier' account, so the old PIN keeps working and the
+  // owner is never locked out.
+  for (const c of (Array.isArray(s.cashiers) ? s.cashiers : [])) {
+    if (!c || typeof c !== 'object') continue;
+    state.cashiers.push({
+      id: c.id, name: c.name, pin: c.pin, blocked: Boolean(c.blocked),
+      createdAt: c.createdAt || new Date().toISOString(),
+    });
+  }
+  if (state.settings.cashierPinSet && state.cashiers.length === 0) {
+    state.cashiers.push({ id: 'CSH-000001', name: 'Cashier',
+      pin: state.settings.cashierPin, blocked: false, createdAt: new Date().toISOString() });
+  }
+  // Keep the cashier counter ahead of every CSH code already in use, so
+  // the next cashier never reuses an id.
+  let maxCashierSeq = state.counters.cashier || 0;
+  for (const c of state.cashiers) {
+    const n = /^CSH-(\d+)$/.exec(String(c.id || ''));
+    if (n) maxCashierSeq = Math.max(maxCashierSeq, parseInt(n[1], 10));
+  }
+  state.counters.cashier = maxCashierSeq;
   // Keep the member counter ahead of every code already in use, so the
   // next registration never reuses a POS code.
   let maxSeq = state.counters.member || 0;
@@ -161,11 +193,44 @@ function migrate(s) {
   return state;
 }
 
+// Normalizes a current-shape state that predates cashier accounts:
+// guarantees db.cashiers is an array and counters.cashier is a number,
+// creates the legacy 'Cashier' account when the shared PIN is set and no
+// accounts exist yet, and drops any stale cashierBlocked flag left over
+// from the short-lived block design (cashiers are never blocked).
+// Returns true when it changed anything (caller saves the state back).
+function normalizeCashiers(s) {
+  if (!s || typeof s !== 'object') return false;
+  let changed = false;
+  if (!Array.isArray(s.cashiers)) { s.cashiers = []; changed = true; }
+  for (const c of s.cashiers) {
+    if (c && typeof c === 'object' && typeof c.blocked !== 'boolean') { c.blocked = false; changed = true; }
+  }
+  if (!s.counters || typeof s.counters !== 'object') { s.counters = {}; changed = true; }
+  if (typeof s.counters.cashier !== 'number') {
+    let maxSeq = 0;
+    for (const c of s.cashiers) {
+      const n = /^CSH-(\d+)$/.exec(String(c.id || ''));
+      if (n) maxSeq = Math.max(maxSeq, parseInt(n[1], 10));
+    }
+    s.counters.cashier = maxSeq; changed = true;
+  }
+  if (s.settings && s.settings.cashierPinSet && s.cashiers.length === 0) {
+    s.cashiers.push({ id: 'CSH-000001', name: 'Cashier',
+      pin: s.settings.cashierPin, blocked: false, createdAt: new Date().toISOString() });
+    s.counters.cashier = Math.max(s.counters.cashier, 1);
+    changed = true;
+  }
+  if (s.settings && 'cashierBlocked' in s.settings) { delete s.settings.cashierBlocked; changed = true; }
+  return changed;
+}
+
 async function load() {
   if (useKv) {
     const s = await kvGet();
     if (s) {
       if (isOldShape(s)) { const migrated = migrate(s); await kvSet(migrated); return migrated; }
+      if (normalizeCashiers(s)) await kvSet(s);
       return s;
     }
     const fresh = freshState();
@@ -174,6 +239,7 @@ async function load() {
   }
   if (!mem) mem = freshState();
   if (isOldShape(mem)) mem = migrate(mem);
+  else normalizeCashiers(mem);
   return mem;
 }
 
@@ -182,4 +248,4 @@ async function save(state) {
   mem = state;
 }
 
-module.exports = { freshState, load, save, migrate, isOldShape, isPersistent: () => useKv };
+module.exports = { freshState, load, save, migrate, isOldShape, normalizeCashiers, isPersistent: () => useKv };
